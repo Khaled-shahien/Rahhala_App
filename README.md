@@ -316,6 +316,8 @@ flutter run --flavor staging --dart-define=APP_FLAVOR=staging
 flutter run --flavor production --dart-define=APP_FLAVOR=production
 ```
 
+Flavors work on Android and iOS. On iOS each flavor is an Xcode scheme with its own `Debug-`, `Profile-` and `Release-<flavor>` configurations. The bundle IDs match Android: `com.rahhala.app.dev`, `com.rahhala.app.staging` and `com.rahhala.app`.
+
 ### Useful Build Flags
 
 ```bash
