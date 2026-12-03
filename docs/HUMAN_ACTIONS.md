@@ -24,7 +24,7 @@ These steps can't be done from the codebase: they need console access, credentia
    - `ios/Runner/en.lproj/InfoPlist.strings` and `ios/Runner/ar.lproj/InfoPlist.strings`. Select the file and use *Localize…* in the File inspector so both languages appear as one localized resource.
 
    These files were created on a Windows machine, where the Xcode project can't be safely edited.
-7b. **iOS flavors.** `pubspec.yaml` sets `default-flavor: production`, which Android uses, but the iOS project has only the default `Runner` scheme. Either create Xcode schemes and build configurations named `development`, `staging` and `production` (see https://docs.flutter.dev/deployment/flavors-ios), or remove `default-flavor` before building iOS. Until then the CI iOS job removes `default-flavor` on the macOS runner before building, so it still verifies that the app compiles for iOS.
+7b. **iOS flavors.** Done: the Xcode project has `development`, `staging` and `production` schemes with `Debug-`, `Profile-` and `Release-<flavor>` configurations, mirroring Android (bundle IDs `com.rahhala.app.dev`, `com.rahhala.app.staging`, `com.rahhala.app`). Register the two extra bundle IDs in App Store Connect if you sign the dev or staging builds. CI builds `production` (release) and `development` (debug).
 
 ## Backend (API owner)
 
