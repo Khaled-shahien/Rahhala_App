@@ -6,31 +6,23 @@ The current app is built as a feature-first Flutter project using Cubit/BLoC, Ge
 
 ## Screenshots
 
-<p align="center">
-  <img src="assets/screenshots/splash.png" width="200" alt="Splash screen"/>
-  <img src="assets/screenshots/onboarding1.png" width="200" alt="Onboarding screen 1"/>
-  <img src="assets/screenshots/onboarding2.png" width="200" alt="Onboarding screen 2"/>
-  <img src="assets/screenshots/onboarding3.png" width="200" alt="Onboarding screen 3"/>
-</p>
+Captured from the running app on Android.
 
-<p align="center">
-  <img src="assets/screenshots/welcome.png" width="200" alt="Welcome screen"/>
-  <img src="assets/screenshots/Login.png" width="200" alt="Login screen"/>
-  <img src="assets/screenshots/signup.png" width="200" alt="Signup screen"/>
-  <img src="assets/screenshots/otp.png" width="200" alt="OTP screen"/>
-</p>
+| Splash | Onboarding 1 | Onboarding 2 | Onboarding 3 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-splash.png" width="200" alt="Splash screen"> | <img src="docs/screenshots/02-onboarding-1.png" width="200" alt="Onboarding screen 1"> | <img src="docs/screenshots/03-onboarding-2.png" width="200" alt="Onboarding screen 2"> | <img src="docs/screenshots/04-onboarding-3.png" width="200" alt="Onboarding screen 3"> |
 
-<p align="center">
-  <img src="assets/screenshots/home.png" width="200" alt="Home screen"/>
-  <img src="assets/screenshots/setting.png" width="200" alt="Settings screen"/>
-  <img src="assets/screenshots/AI-question1.png" width="200" alt="AI trip question screen 1"/>
-  <img src="assets/screenshots/AI-question2.png" width="200" alt="AI trip question screen 2"/>
-</p>
+| Welcome | Login | Sign up | OTP |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/05-welcome.png" width="200" alt="Welcome screen"> | <img src="docs/screenshots/06-login.png" width="200" alt="Login screen"> | <img src="docs/screenshots/07-sign-up.png" width="200" alt="Signup screen"> | <img src="docs/screenshots/08-otp.png" width="200" alt="OTP screen"> |
 
-<p align="center">
-  <img src="assets/screenshots/AI-question3.png" width="200" alt="AI trip question screen 3"/>
-  <img src="assets/screenshots/AI-splash.png" width="200" alt="AI loading screen"/>
-</p>
+| Home | Settings | AI trip 1 | AI trip 2 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/09-home.png" width="200" alt="Home screen"> | <img src="docs/screenshots/10-settings.png" width="200" alt="Settings screen"> | <img src="docs/screenshots/11-ai-question-1.png" width="200" alt="AI trip question screen 1"> | <img src="docs/screenshots/12-ai-question-2.png" width="200" alt="AI trip question screen 2"> |
+
+| AI trip 3 | AI loading |
+|:---:|:---:|
+| <img src="docs/screenshots/13-ai-question-3.png" width="200" alt="AI trip question screen 3"> | <img src="docs/screenshots/14-ai-loading.png" width="200" alt="AI loading screen"> |
 
 ## Features
 
