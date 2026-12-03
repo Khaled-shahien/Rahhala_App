@@ -4,16 +4,6 @@ Rahhala is a Flutter travel companion app for discovering places, planning trips
 
 The current app is built as a feature-first Flutter project using Cubit/BLoC, GetIt dependency injection, Dio networking, GoRouter routing, secure token storage, Arabic/English localization, and light/dark themes.
 
-## Current Status
-
-- App name: `Rahhala`
-- Version: `1.0.0+1`
-- Default flavor: `production`
-- Supported languages: Arabic and English
-- Supported theme modes: light and dark
-- Main API base URL: `https://rahhallaweb2026.runasp.net`
-- Chatbot API base URL: `https://express-js-on-vercel-ten-roan-21.vercel.app`
-
 ## Screenshots
 
 <p align="center">
@@ -42,7 +32,7 @@ The current app is built as a feature-first Flutter project using Cubit/BLoC, Ge
   <img src="assets/screenshots/AI-splash.png" width="200" alt="AI loading screen"/>
 </p>
 
-## Implemented Features
+## Features
 
 ### Startup, Routing, and Session
 
@@ -145,18 +135,7 @@ The current app is built as a feature-first Flutter project using Cubit/BLoC, Ge
 - Optional Firebase Crashlytics service.
 - Analytics and crash reporting are disabled by default and can be enabled with build flags.
 
-## Not Implemented Yet
-
-The following items are not currently part of the app, or are only partially present:
-
-- Subscriptions, premium paywalls, and in-app purchases.
-- Ads or rewarded-ad flows.
-- Offline trip downloads and offline navigation.
-- Full social login SDK integration.
-- Push/local notification pipeline.
-- Full CI/CD pipeline in the repository.
-
-## Technology Stack
+## Tech stack
 
 - Flutter
 - Dart `>=3.3.0 <4.0.0`
@@ -233,7 +212,7 @@ feature/
     cubit/
 ```
 
-## App Flow
+### App flow
 
 ```mermaid
 graph TD
@@ -257,7 +236,7 @@ graph TD
     O --> P[Trip History]
 ```
 
-## API Integration
+### API integration
 
 The app currently talks to two backend services:
 
@@ -266,7 +245,7 @@ The app currently talks to two backend services:
 
 Important endpoint groups are centralized in `lib/core/network/end_points.dart`.
 
-## Assets
+### Assets
 
 Configured asset folders:
 
@@ -285,7 +264,7 @@ Main asset groups:
 - `assets/screenshots/` for README screenshots.
 - `assets/fonts/` for Cairo and Aldhabi font files.
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
@@ -294,13 +273,13 @@ Main asset groups:
 - Android SDK for Android builds
 - Xcode for iOS builds on macOS
 
-### Install Dependencies
+### Install dependencies
 
 ```bash
 flutter pub get
 ```
 
-### Run the App
+### Run the app
 
 The project has `production` as the default Flutter flavor:
 
@@ -318,7 +297,7 @@ flutter run --flavor production --dart-define=APP_FLAVOR=production
 
 Flavors work on Android and iOS. On iOS each flavor is an Xcode scheme with its own `Debug-`, `Profile-` and `Release-<flavor>` configurations. The bundle IDs match Android: `com.rahhala.app.dev`, `com.rahhala.app.staging` and `com.rahhala.app`.
 
-### Useful Build Flags
+### Useful build flags
 
 ```bash
 --dart-define=DEBUG_MODE=true
@@ -334,7 +313,7 @@ Defaults:
 - `ENABLE_ANALYTICS=false`
 - `ENABLE_CRASH_REPORTING=false`
 
-## Development Commands
+### Development commands
 
 ```bash
 # Analyze code
@@ -353,7 +332,27 @@ dart format .
 flutter gen-l10n
 ```
 
-## Build Commands
+## Testing
+
+The repository includes unit and integration-style tests for several areas:
+
+- Startup/bootstrap behavior.
+- Auth Cubits and post-login session handling.
+- Profile and edit profile Cubits.
+- AI trip navigation Cubit.
+- Image search Cubit.
+- Chatbot and Gemini endpoint verification files.
+
+Run all tests with:
+
+```bash
+flutter test
+```
+
+GitHub Actions runs formatting, analysis and tests, an Android release bundle
+and an iOS build without code signing on every pull request to `main`.
+
+## Releasing
 
 ```bash
 # Android APK
@@ -371,31 +370,40 @@ flutter build windows --release --dart-define=APP_FLAVOR=production
 
 Release signing can be configured with a `key.properties` file. If release signing values are not present, the Android Gradle setup falls back to debug signing for local release builds.
 
-## Tests
+## Project status
 
-The repository includes unit and integration-style tests for several areas:
+The app is usable as a travel discovery and planning prototype with real
+backend integrations.
 
-- Startup/bootstrap behavior.
-- Auth Cubits and post-login session handling.
-- Profile and edit profile Cubits.
-- AI trip navigation Cubit.
-- Image search Cubit.
-- Chatbot and Gemini endpoint verification files.
+- App name: `Rahhala`
+- Version: `1.0.0+1`
+- Default flavor: `production`
+- Supported languages: Arabic and English
+- Supported theme modes: light and dark
+- Main API base URL: `https://rahhallaweb2026.runasp.net`
+- Chatbot API base URL: `https://express-js-on-vercel-ten-roan-21.vercel.app`
 
-Run all tests with:
+### Not implemented yet
 
-```bash
-flutter test
-```
+- Subscriptions, premium paywalls, and in-app purchases
+- Ads or rewarded-ad flows
+- Offline trip downloads and offline navigation
+- Full social login SDK integration
+- Push/local notification pipeline
 
-## Current Development Notes
+### Development notes
 
-- The app is usable as a travel discovery and planning prototype with real backend integrations.
 - Some heavy screens still contain mixed UI and orchestration logic and can be refactored later.
 - Route guards and secure token storage are already in place.
 - Localization and theme switching are functional.
-- Monetization, ads, offline mode, and push notifications are future work rather than current features.
 
----
+## License
 
-Made with Flutter.
+This repository does not include a license yet, so all rights are reserved by
+its authors. Adding one needs the agreement of every contributor.
+
+## Maintainer
+
+Maintained by [Khaled Shahien](https://github.com/Khaled-shahien). See the
+[contributors page](https://github.com/Khaled-shahien/Rahhala_App/graphs/contributors)
+for everyone who worked on the app.
