@@ -253,8 +253,9 @@ Main asset groups:
 - `assets/images/` for logos, illustrations, icons, and empty states.
 - `assets/animations/` for Lottie animation files.
 - `assets/config/trip_options.json` for local AI trip option fallback.
-- `assets/screenshots/` for README screenshots.
 - `assets/fonts/` for Cairo and Aldhabi font files.
+
+README screenshots live in `docs/screenshots/` and are not bundled with the app.
 
 ## Getting started
 
