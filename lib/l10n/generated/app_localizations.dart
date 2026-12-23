@@ -2419,6 +2419,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rerouting...'**
   String get tripNavRerouting;
+
+  /// No description provided for @tripNavStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start navigation'**
+  String get tripNavStart;
+
+  /// No description provided for @tripNavEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End trip'**
+  String get tripNavEnd;
+
+  /// No description provided for @tripNavMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get tripNavMute;
+
+  /// No description provided for @tripNavUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get tripNavUnmute;
+
+  /// No description provided for @tripNavVoiceMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice instructions muted'**
+  String get tripNavVoiceMuted;
+
+  /// No description provided for @tripNavVoiceEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice instructions enabled'**
+  String get tripNavVoiceEnabled;
+
+  /// No description provided for @nearbyOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get nearbyOpenNow;
+
+  /// No description provided for @nearbyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get nearbyClosed;
+
+  /// No description provided for @nearbyCategoryRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant'**
+  String get nearbyCategoryRestaurant;
+
+  /// No description provided for @nearbyCategoryCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Cafe'**
+  String get nearbyCategoryCafe;
+
+  /// No description provided for @nearbyCategoryShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get nearbyCategoryShopping;
+
+  /// No description provided for @nearbyCategoryEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get nearbyCategoryEmergency;
+
+  /// No description provided for @nearbyCategorySupermarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Supermarket'**
+  String get nearbyCategorySupermarket;
 }
 
 class _AppLocalizationsDelegate

@@ -193,3 +193,56 @@ class NumberCircle extends StatelessWidget {
     );
   }
 }
+
+/// Draws the line that joins the activities of a day beside [child].
+///
+/// The line takes its height from [child]. Measuring the child first with an
+/// `IntrinsicHeight` gave a height that was too small when a place name
+/// wrapped to a second line.
+class TimelineWrapper extends StatelessWidget {
+  const TimelineWrapper({
+    super.key,
+    required this.child,
+    required this.timelineColor,
+    this.isFirst = false,
+    this.isLast = false,
+  });
+
+  final Widget child;
+  final Color timelineColor;
+  final bool isFirst;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: 40.w,
+          child: Column(
+            children: [
+              Container(
+                height: 25.h,
+                width: 2,
+                color: isFirst ? Colors.transparent : timelineColor,
+              ),
+              Expanded(
+                child: Container(
+                  width: 2,
+                  color: isLast ? Colors.transparent : timelineColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: 40.w),
+          child: child,
+        ),
+      ],
+    );
+  }
+}

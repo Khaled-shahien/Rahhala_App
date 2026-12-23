@@ -1273,4 +1273,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripNavRerouting => 'Rerouting...';
+
+  @override
+  String get tripNavStart => 'Start navigation';
+
+  @override
+  String get tripNavEnd => 'End trip';
+
+  @override
+  String get tripNavMute => 'Mute';
+
+  @override
+  String get tripNavUnmute => 'Unmute';
+
+  @override
+  String get tripNavVoiceMuted => 'Voice instructions muted';
+
+  @override
+  String get tripNavVoiceEnabled => 'Voice instructions enabled';
+
+  @override
+  String get nearbyOpenNow => 'Open now';
+
+  @override
+  String get nearbyClosed => 'Closed';
+
+  @override
+  String get nearbyCategoryRestaurant => 'Restaurant';
+
+  @override
+  String get nearbyCategoryCafe => 'Cafe';
+
+  @override
+  String get nearbyCategoryShopping => 'Shopping';
+
+  @override
+  String get nearbyCategoryEmergency => 'Emergency';
+
+  @override
+  String get nearbyCategorySupermarket => 'Supermarket';
 }

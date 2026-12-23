@@ -10,8 +10,10 @@ import 'package:rahhala_app/core/constants/app_text_styles.dart';
 import 'package:rahhala_app/features/nearby/data/models/nearby_place_model.dart';
 import 'package:rahhala_app/features/nearby/domain/cubit/nearby_cubit.dart';
 import 'package:rahhala_app/features/nearby/domain/cubit/nearby_state.dart';
+import 'package:rahhala_app/features/nearby/presentation/nearby_category_label.dart';
 import 'package:rahhala_app/features/nearby/presentation/widgets/nearby_place_card.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/bidi.dart';
 
 class NearbyPlacesPage extends StatefulWidget {
   final double latitude;
@@ -436,7 +438,7 @@ class _NearbyPlacesPageState extends State<NearbyPlacesPage> {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            _selectedPlace!.formattedDistance,
+                            isolate(_selectedPlace!.formattedDistance),
                             style: AppTextStyles.cairoRegular(
                                 fontSize: 11, color: AppColors.textSecondary),
                           ),
@@ -537,7 +539,9 @@ class _NearbyPlacesPageState extends State<NearbyPlacesPage> {
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              // Centred, not padded: tall letters need the full height.
+              alignment: Alignment.center,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               decoration: BoxDecoration(
                 color: isSelected
                     ? color
@@ -561,7 +565,7 @@ class _NearbyPlacesPageState extends State<NearbyPlacesPage> {
                     : [],
               ),
               child: Text(
-                cat,
+                nearbyCategoryLabel(context.l10n, cat),
                 style: AppTextStyles.cairoMedium(
                   fontSize: 14,
                   color: isSelected

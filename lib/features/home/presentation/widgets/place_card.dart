@@ -53,9 +53,10 @@ class PlaceCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               bottom: 16.h,
-              left: 16.w,
+              start: 16.w,
+              end: 16.w,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

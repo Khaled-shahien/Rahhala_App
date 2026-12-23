@@ -546,5 +546,18 @@
   "tripNavTotalDistance": "Total distance",
   "tripNavRemaining": "Remaining",
   "tripNavEta": "ETA",
-  "tripNavRerouting": "Rerouting..."
+  "tripNavRerouting": "Rerouting...",
+  "tripNavStart": "Start navigation",
+  "tripNavEnd": "End trip",
+  "tripNavMute": "Mute",
+  "tripNavUnmute": "Unmute",
+  "tripNavVoiceMuted": "Voice instructions muted",
+  "tripNavVoiceEnabled": "Voice instructions enabled",
+  "nearbyOpenNow": "Open now",
+  "nearbyClosed": "Closed",
+  "nearbyCategoryRestaurant": "Restaurant",
+  "nearbyCategoryCafe": "Cafe",
+  "nearbyCategoryShopping": "Shopping",
+  "nearbyCategoryEmergency": "Emergency",
+  "nearbyCategorySupermarket": "Supermarket"
 }

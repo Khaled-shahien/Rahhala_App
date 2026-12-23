@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rahhala_app/core/crash/app_error_reporter.dart';
@@ -70,6 +71,7 @@ class RahhalaApp extends StatelessWidget {
               supportedLocales: AppLocaleController.supportedLocales,
               localizationsDelegates: const [
                 AppLocalizations.delegate,
+                CountryLocalizations.delegate,
                 GlobalMaterialLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,

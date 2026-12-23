@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/bidi.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/logging/app_logger.dart';
 import 'package:rahhala_app/core/network/api_consumer.dart';
@@ -121,6 +122,7 @@ class _DayDetailsContent extends StatelessWidget {
             final index = entry.key;
             final act = entry.value;
             return TimelineWrapper(
+              timelineColor: timelineColor,
               isFirst: index == 0,
               isLast: index == activities.length - 1,
               child: CustomExpansionTile(
@@ -268,7 +270,7 @@ class _DayRouteMapSectionState extends State<_DayRouteMapSection> {
       final totalDistance = response['totalDistance']?.toString() ?? '--';
       final totalDuration = response['totalDuration']?.toString() ?? '--';
 
-      String instruction = 'Follow the route';
+      String instruction = '';
       String instructionDuration = totalDuration;
       final steps = response['steps'];
       final extractedSteps = extractTripRouteSteps(steps);
@@ -313,7 +315,7 @@ class _DayRouteMapSectionState extends State<_DayRouteMapSection> {
         polylinePoints: waypoints,
         totalDistance: '--',
         totalDuration: '--',
-        nextInstruction: 'Follow the route',
+        nextInstruction: '',
         nextInstructionDuration: '--',
         steps: const [],
       );
@@ -360,8 +362,9 @@ class _DayRouteMapSectionState extends State<_DayRouteMapSection> {
                         initialCenter: center,
                         initialZoom: 10,
                         interactionOptions: const InteractionOptions(
-                          flags: InteractiveFlag.drag |
-                              InteractiveFlag.pinchZoom |
+                          // No drag: it would trap the page scroll. The full
+                          // map can be dragged.
+                          flags: InteractiveFlag.pinchZoom |
                               InteractiveFlag.doubleTapZoom,
                         ),
                       ),
@@ -1119,8 +1122,8 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                           ),
                           SizedBox(height: 2.h),
                           Text(
-                            context.l10n
-                                .tripNavContinueFor(_nextInstructionDuration),
+                            context.l10n.tripNavContinueFor(
+                                isolate(_nextInstructionDuration)),
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: brownTextColor.withValues(alpha: 0.75),
@@ -1171,21 +1174,25 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                           SnackBar(
                             content: Text(
                               mutedNow
-                                  ? 'Voice instructions muted'
-                                  : 'Voice instructions enabled',
+                                  ? this.context.l10n.tripNavVoiceMuted
+                                  : this.context.l10n.tripNavVoiceEnabled,
                             ),
                             duration: const Duration(milliseconds: 1200),
                           ),
                         );
                       },
-                      tooltip: isMuted ? 'Unmute' : 'Mute',
+                      tooltip: isMuted
+                          ? context.l10n.tripNavUnmute
+                          : context.l10n.tripNavMute,
                     ),
                     _RoundMapActionIcon(
                       icon: _isNavigating
                           ? Icons.stop_circle_outlined
                           : Icons.navigation_outlined,
                       onTap: _onToggleNavigation,
-                      tooltip: _isNavigating ? 'End Trip' : 'Start Navigation',
+                      tooltip: _isNavigating
+                          ? context.l10n.tripNavEnd
+                          : context.l10n.tripNavStart,
                     ),
                   ],
                 );
@@ -1255,7 +1262,9 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                             : Icons.navigation_outlined,
                       ),
                       label: Text(
-                        _isNavigating ? 'End Trip' : 'Start Navigation',
+                        _isNavigating
+                            ? context.l10n.tripNavEnd
+                            : context.l10n.tripNavStart,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w700,
@@ -1357,7 +1366,7 @@ class _BottomStatCard extends StatelessWidget {
           ),
           SizedBox(height: 6.h),
           Text(
-            value,
+            isolate(value),
             style: TextStyle(
               color: brownTextColor,
               fontSize: 20.sp,
@@ -1530,49 +1539,6 @@ class _RouteArrow extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Icon(Icons.trending_flat, color: arrowColor, size: 18.sp),
-    );
-  }
-}
-
-class TimelineWrapper extends StatelessWidget {
-  const TimelineWrapper({
-    super.key,
-    required this.child,
-    this.isFirst = false,
-    this.isLast = false,
-  });
-
-  final Widget child;
-  final bool isFirst;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 40.w,
-            child: Column(
-              children: [
-                Container(
-                  height: 25.h,
-                  width: 2,
-                  color: isFirst ? Colors.transparent : timelineColor,
-                ),
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: isLast ? Colors.transparent : timelineColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      ),
     );
   }
 }
