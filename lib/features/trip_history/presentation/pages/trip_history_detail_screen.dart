@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/logging/app_logger.dart';
@@ -134,7 +135,7 @@ class _TripHistoryDetailView extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r)),
               ),
-              child: Text('Go Back',
+              child: Text(context.l10n.commonBack,
                   style: TextStyle(color: Colors.white, fontSize: 15.sp)),
             ),
           ],
@@ -167,14 +168,14 @@ class _TripHistoryDetailView extends StatelessWidget {
                         _buildSimpleTile(
                           context: context,
                           icon: Icons.lightbulb_outline,
-                          title: 'Budget tips',
+                          title: context.l10n.tripDetailsBudgetTips,
                           content: trip.budgetTips,
                         ),
                       if (trip.travelTips.isNotEmpty)
                         _buildSimpleTile(
                           context: context,
                           icon: Icons.favorite_border,
-                          title: 'Travel tips',
+                          title: context.l10n.tripDetailsTravelTips,
                           content: trip.travelTips,
                         ),
                       if (trip.emergencyContact.isNotEmpty)
@@ -301,7 +302,7 @@ class _TripHistoryDetailView extends StatelessWidget {
                 SizedBox(
                   width: 240.w,
                   child: Text(
-                    'Every place, every moment\nchosen just for you.',
+                    context.l10n.tripDetailsHeadline,
                     style: TextStyle(
                       color: const Color(0xFFF3E5D8),
                       fontSize: 25.sp,
@@ -406,7 +407,7 @@ class _TripHistoryDetailView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Day ${day.day}',
+              context.l10n.tripDetailsDay(day.day),
               style: TextStyle(
                 color: _lightBorder(context),
                 fontSize: 13.sp,
@@ -623,7 +624,7 @@ class _TripHistoryDetailView extends StatelessWidget {
                 ),
                 SizedBox(width: 16.w),
                 Text(
-                  'Emergency Contacts',
+                  context.l10n.tripDetailsEmergencyContacts,
                   style: TextStyle(
                     color: _primaryText(context),
                     fontSize: 14.sp,

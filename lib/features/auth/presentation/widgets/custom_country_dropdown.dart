@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/theme/app_theme.dart';
 
 class CustomCountryDropdown extends StatefulWidget {
@@ -96,7 +97,7 @@ class _CustomCountryDropdownState extends State<CustomCountryDropdown> {
                 ),
               ),
               Text(
-                'Select Country',
+                context.l10n.tripInfoSelectCountry,
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/expansion_tile_components.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_details_theme.dart';
@@ -22,12 +23,12 @@ class TripInfoSections extends StatelessWidget {
       children: [
         _SimpleExpansionTile(
           icon: Icons.lightbulb_outline,
-          title: TripDetailsStrings.budgetTips,
+          title: context.l10n.tripDetailsBudgetTips,
           content: budgetTips,
         ),
         _SimpleExpansionTile(
           icon: Icons.favorite_border,
-          title: TripDetailsStrings.travelTips,
+          title: context.l10n.tripDetailsTravelTips,
           content: travelTips,
         ),
         _EmergencyContactSection(emergencyContact: emergencyContact),
@@ -51,7 +52,7 @@ class _SimpleExpansionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final details = content.isEmpty ? TripDetailsStrings.noInfo : content;
+    final details = content.isEmpty ? context.l10n.tripDetailsNoInfo : content;
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
@@ -174,7 +175,7 @@ class _EmergencyContactSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    TripDetailsStrings.emergencyContact,
+                    context.l10n.tripDetailsEmergencyContact,
                     style: TextStyle(
                       color: isDark ? Colors.white : primaryTextColor,
                       fontSize: 14.sp,

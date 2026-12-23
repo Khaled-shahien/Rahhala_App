@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/logging/app_logger.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
@@ -68,20 +69,17 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           HapticFeedback.mediumImpact();
           showAppNotification(
             context: context,
-            title: 'Error',
+            title: context.l10n.commonError,
             message: failure.message,
             isError: true,
           );
         },
         (data) {
           if (data['success'] == true) {
-            final savedTripId = data['tripId'] ?? 'N/A';
             showAppNotification(
               context: context,
-              title: 'Saved',
-              message:
-                  '${data['message'] ?? TripDetailsStrings.saveSuccessFallback}\n'
-                  'Trip ID: $savedTripId',
+              title: context.l10n.commonSuccess,
+              message: context.l10n.tripDetailsSaved,
             );
             return;
           }
@@ -89,8 +87,9 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           HapticFeedback.mediumImpact();
           showAppNotification(
             context: context,
-            title: 'Error',
-            message: data['message'] ?? 'Error occurred',
+            title: context.l10n.commonError,
+            message: data['message']?.toString() ??
+                context.l10n.tripDetailsSaveFailed,
             isError: true,
           );
         },
@@ -101,8 +100,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
         HapticFeedback.mediumImpact();
         showAppNotification(
           context: context,
-          title: 'Error',
-          message: TripDetailsStrings.saveFailed,
+          title: context.l10n.commonError,
+          message: context.l10n.tripDetailsSaveFailed,
           isError: true,
         );
       }
@@ -172,7 +171,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           HapticFeedback.mediumImpact();
           showAppNotification(
             context: context,
-            title: 'Error',
+            title: context.l10n.commonError,
             message: failure.message,
             isError: true,
           );
@@ -185,14 +184,14 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               response: newPlan,
               savedId: 0,
               tripId: _currentTripPlan.tripId,
-              message: 'Trip regenerated successfully',
+              message: context.l10n.tripDetailsRegenerated,
               geminiRequest: widget.geminiRequest,
             );
 
             showAppNotification(
               context: context,
-              title: 'Success',
-              message: TripDetailsStrings.tripRegenerated,
+              title: context.l10n.commonSuccess,
+              message: context.l10n.tripDetailsRegenerated,
             );
 
             setState(() {
@@ -204,8 +203,9 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           HapticFeedback.mediumImpact();
           showAppNotification(
             context: context,
-            title: 'Error',
-            message: data['message'] ?? 'Failed to regenerate trip',
+            title: context.l10n.commonError,
+            message: data['message']?.toString() ??
+                context.l10n.tripDetailsRegenerateFailed,
             isError: true,
           );
         },
@@ -217,8 +217,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
         HapticFeedback.mediumImpact();
         showAppNotification(
           context: context,
-          title: 'Error',
-          message: TripDetailsStrings.regenerateFailed,
+          title: context.l10n.commonError,
+          message: context.l10n.tripDetailsRegenerateFailed,
           isError: true,
         );
       }
@@ -244,7 +244,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             borderRadius: BorderRadius.circular(16.r),
           ),
           title: Text(
-            TripDetailsStrings.regenerateTitle,
+            context.l10n.tripDetailsRegenerateTitle,
             style: TextStyle(
               color: theme.textTheme.titleLarge?.color ?? primaryTextColor,
               fontSize: 18.sp,
@@ -252,7 +252,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             ),
           ),
           content: Text(
-            TripDetailsStrings.regenerateBody,
+            context.l10n.tripDetailsRegenerateBody,
             style: TextStyle(
               color: theme.textTheme.bodyMedium?.color ?? primaryTextColor,
               fontSize: 14.sp,
@@ -262,7 +262,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(
-                TripDetailsStrings.cancel,
+                context.l10n.commonCancel,
                 style: TextStyle(
                   color: isDark ? Colors.white70 : Colors.grey,
                   fontSize: 14.sp,
@@ -282,7 +282,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 unawaited(_regenerateTrip());
               },
               child: Text(
-                TripDetailsStrings.regenerate,
+                context.l10n.tripDetailsRegenerate,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -394,7 +394,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 ),
                 SizedBox(width: 16.w),
                 Text(
-                  'Emergency Contacts',
+                  context.l10n.tripDetailsEmergencyContacts,
                   style: TextStyle(
                     color:
                         theme.textTheme.titleMedium?.color ?? primaryTextColor,

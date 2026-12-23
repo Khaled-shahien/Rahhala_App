@@ -544,7 +544,11 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ],
       ),
-      child: Column(children: children),
+      // Lets the tiles show their ink effect on top of the card colour.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(children: children),
+      ),
     );
   }
 

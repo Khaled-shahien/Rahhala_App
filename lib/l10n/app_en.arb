@@ -498,5 +498,53 @@
   "a11yNavTrips": "Plan a trip",
   "a11yNavProfile": "Profile",
   "a11yOpenAssistant": "Open ANIS travel assistant",
-  "a11yProfilePhoto": "Profile photo"
+  "a11yProfilePhoto": "Profile photo",
+
+  "tripDetailsSave": "Save trip",
+  "tripDetailsSaving": "Saving...",
+  "tripDetailsSaved": "Trip saved successfully.",
+  "tripDetailsSaveFailed": "Failed to save trip.",
+  "tripDetailsRegenerateTitle": "Regenerate Trip Plan",
+  "tripDetailsRegenerateBody": "Would you like to regenerate the entire trip plan with new suggestions for all days and activities?",
+  "tripDetailsRegenerate": "Regenerate",
+  "tripDetailsRegenerated": "Trip plan regenerated successfully!",
+  "tripDetailsRegenerateFailed": "Failed to regenerate trip.",
+  "tripDetailsBudgetTips": "Budget tips",
+  "tripDetailsTravelTips": "Travel tips",
+  "tripDetailsEmergencyContact": "Emergency Contact",
+  "tripDetailsEmergencyContacts": "Emergency Contacts",
+  "tripDetailsNoInfo": "No information available",
+  "tripDetailsDayRoute": "Day's route",
+  "tripDetailsTransportRoutes": "Transportation Routes",
+  "tripDetailsHeadline": "Every place, every moment\nchosen just for you.",
+  "tripDetailsDay": "Day {day}",
+  "@tripDetailsDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetailsTotalCost": "Total cost: {cost}",
+  "@tripDetailsTotalCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "tripNavFollowRoute": "Follow the route",
+  "tripNavContinueFor": "Continue for {duration}",
+  "@tripNavContinueFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tripNavRecenter": "Recenter",
+  "tripNavTotalDistance": "Total distance",
+  "tripNavRemaining": "Remaining",
+  "tripNavEta": "ETA",
+  "tripNavRerouting": "Rerouting..."
 }

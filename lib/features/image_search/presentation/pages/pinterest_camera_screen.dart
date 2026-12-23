@@ -242,7 +242,7 @@ class _PinterestCameraScreenState extends State<PinterestCameraScreen>
                           SizedBox(height: 16.h),
                           TextButton(
                             onPressed: _initCamera,
-                            child: const Text('Retry'),
+                            child: Text(context.l10n.commonRetry),
                           ),
                         ],
                       ),
@@ -387,7 +387,9 @@ class _PinterestCameraScreenState extends State<PinterestCameraScreen>
                         Expanded(
                           child: _galleryAssets.isEmpty
                               ? Center(
-                                  child: Text(_galleryError ?? 'No photos',
+                                  child: Text(
+                                      _galleryError ??
+                                          context.l10n.imageSearchNoPhotos,
                                       style: TextStyle(
                                           color: isDark
                                               ? colorScheme.onSurfaceVariant

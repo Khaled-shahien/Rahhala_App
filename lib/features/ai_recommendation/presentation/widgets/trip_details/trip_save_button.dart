@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_details_theme.dart';
 
 class TripSaveButton extends StatelessWidget {
   const TripSaveButton({
@@ -23,7 +23,9 @@ class TripSaveButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         child: Semantics(
           button: true,
-          label: isSaving ? TripDetailsStrings.saving : TripDetailsStrings.save,
+          label: isSaving
+              ? context.l10n.tripDetailsSaving
+              : context.l10n.tripDetailsSave,
           child: ElevatedButton.icon(
             onPressed: isSaving ? null : onSave,
             style: ElevatedButton.styleFrom(
@@ -51,7 +53,9 @@ class TripSaveButton extends StatelessWidget {
                     color: Colors.white,
                   ),
             label: Text(
-              isSaving ? TripDetailsStrings.saving : TripDetailsStrings.save,
+              isSaving
+                  ? context.l10n.tripDetailsSaving
+                  : context.l10n.tripDetailsSave,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16.sp,
