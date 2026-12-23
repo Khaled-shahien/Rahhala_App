@@ -393,7 +393,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageArabic => 'العربية';
 
   @override
-  String get homeWelcomeGuest => '!أهلاً، ضيف';
+  String get homeWelcomeGuest => 'أهلاً، ضيف!';
 
   @override
   String homeWelcomeUser(Object name) {
@@ -459,7 +459,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatbotSubtitle => 'مساعد السفر الذكي';
 
   @override
-  String get chatbotWelcome => '!مرحباً في أنيس';
+  String get chatbotWelcome => 'مرحباً في أنيس!';
 
   @override
   String get chatbotHelp =>
@@ -1247,4 +1247,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripNavRerouting => 'جارٍ إعادة حساب المسار...';
+
+  @override
+  String get tripNavStart => 'ابدأ الملاحة';
+
+  @override
+  String get tripNavEnd => 'إنهاء الرحلة';
+
+  @override
+  String get tripNavMute => 'كتم الصوت';
+
+  @override
+  String get tripNavUnmute => 'تشغيل الصوت';
+
+  @override
+  String get tripNavVoiceMuted => 'تم كتم الإرشادات الصوتية';
+
+  @override
+  String get tripNavVoiceEnabled => 'تم تشغيل الإرشادات الصوتية';
+
+  @override
+  String get nearbyOpenNow => 'مفتوح الآن';
+
+  @override
+  String get nearbyClosed => 'مغلق';
+
+  @override
+  String get nearbyCategoryRestaurant => 'مطاعم';
+
+  @override
+  String get nearbyCategoryCafe => 'مقاهٍ';
+
+  @override
+  String get nearbyCategoryShopping => 'تسوق';
+
+  @override
+  String get nearbyCategoryEmergency => 'طوارئ';
+
+  @override
+  String get nearbyCategorySupermarket => 'سوبر ماركت';
 }

@@ -134,7 +134,7 @@
   "languageEnglish": "الإنجليزية",
   "languageArabic": "العربية",
 
-  "homeWelcomeGuest": "!أهلاً، ضيف",
+  "homeWelcomeGuest": "أهلاً، ضيف!",
   "homeWelcomeUser": "أهلاً، {name}!",
   "homeExploreDestinations": "استكشف وجهات مذهلة",
   "homeWishlist": "قائمة الأمنيات",
@@ -156,7 +156,7 @@
 
   "chatbotName": "أنيس",
   "chatbotSubtitle": "مساعد السفر الذكي",
-  "chatbotWelcome": "!مرحباً في أنيس",
+  "chatbotWelcome": "مرحباً في أنيس!",
   "chatbotHelp": "أنا هنا لمساعدتك في تخطيط رحلتك القادمة. جرّب أحد الاقتراحات أدناه:",
   "chatbotSuggestion1": "خطط رحلة إلى دبي",
   "chatbotSuggestion2": "ما هي أفضل الفنادق في مكة؟",
@@ -423,5 +423,18 @@
   "tripNavTotalDistance": "المسافة الكلية",
   "tripNavRemaining": "المتبقي",
   "tripNavEta": "وقت الوصول",
-  "tripNavRerouting": "جارٍ إعادة حساب المسار..."
+  "tripNavRerouting": "جارٍ إعادة حساب المسار...",
+  "tripNavStart": "ابدأ الملاحة",
+  "tripNavEnd": "إنهاء الرحلة",
+  "tripNavMute": "كتم الصوت",
+  "tripNavUnmute": "تشغيل الصوت",
+  "tripNavVoiceMuted": "تم كتم الإرشادات الصوتية",
+  "tripNavVoiceEnabled": "تم تشغيل الإرشادات الصوتية",
+  "nearbyOpenNow": "مفتوح الآن",
+  "nearbyClosed": "مغلق",
+  "nearbyCategoryRestaurant": "مطاعم",
+  "nearbyCategoryCafe": "مقاهٍ",
+  "nearbyCategoryShopping": "تسوق",
+  "nearbyCategoryEmergency": "طوارئ",
+  "nearbyCategorySupermarket": "سوبر ماركت"
 }

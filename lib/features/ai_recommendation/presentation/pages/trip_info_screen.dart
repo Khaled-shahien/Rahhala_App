@@ -90,6 +90,11 @@ class TripInfoScreen extends StatelessWidget {
           countryListTheme: CountryListThemeData(
             backgroundColor: colorScheme.surface,
             textStyle: TextStyle(color: colorScheme.onSurface),
+            inputDecoration: InputDecoration(
+              hintText: l10n.editProfileSearchCountry,
+              prefixIcon: const Icon(Icons.search),
+              border: const OutlineInputBorder(),
+            ),
           ),
           onSelect: (Country country) {
             cubit.updateDestination(country.name);
@@ -114,7 +119,12 @@ class TripInfoScreen extends StatelessWidget {
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
-                  selectedCountry ?? l10n.tripInfoSelectCountry,
+                  // The API gets the English name; only the label is translated.
+                  selectedCountry == null
+                      ? l10n.tripInfoSelectCountry
+                      : Country.tryParse(selectedCountry)
+                              ?.getTranslatedName(context) ??
+                          selectedCountry,
                   style: TextStyle(
                     color: selectedCountry != null
                         ? colorScheme.onSurface

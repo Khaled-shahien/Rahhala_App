@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/bidi.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/logging/app_logger.dart';
@@ -256,11 +257,13 @@ class _TripHistoryDetailView extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: -20.h,
-            right: -30.w,
+            end: -30.w,
             child: Image.asset(
               'assets/images/cover.png',
+              // Mirrored in RTL, so it stays opposite the text.
+              matchTextDirection: true,
               width: 400.w,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) => const SizedBox(),
@@ -327,8 +330,8 @@ class _TripHistoryDetailView extends StatelessWidget {
                 _buildPill(
                     context, Icons.location_on_outlined, trip.destination),
                 SizedBox(height: 12.h),
-                _buildPill(
-                    context, null, 'Total cost: ${trip.totalEstimatedCost}',
+                _buildPill(context, null,
+                    context.l10n.tripDetailsTotalCost(trip.totalEstimatedCost),
                     isCost: true),
               ],
             ),
@@ -454,7 +457,7 @@ class _TripHistoryDetailView extends StatelessWidget {
           ...activities.asMap().entries.map((entry) {
             final i = entry.key;
             final act = entry.value;
-            return TimelineWrapperHistory(
+            return TimelineWrapper(
               isFirst: i == 0,
               isLast: i == activities.length - 1,
               timelineColor: _lightBorder(context),
@@ -775,7 +778,7 @@ class _HistoryDayRouteMapState extends State<_HistoryDayRouteMap> {
         polylinePoints: points,
         totalDistance: response['totalDistance']?.toString() ?? '--',
         totalDuration: response['totalDuration']?.toString() ?? '--',
-        nextInstruction: 'Follow the route',
+        nextInstruction: '',
         nextInstructionDuration: response['totalDuration']?.toString() ?? '--',
         steps: extractTripRouteSteps(response['steps']),
       );
@@ -789,7 +792,7 @@ class _HistoryDayRouteMapState extends State<_HistoryDayRouteMap> {
         polylinePoints: waypoints,
         totalDistance: '--',
         totalDuration: '--',
-        nextInstruction: 'Follow the route',
+        nextInstruction: '',
         nextInstructionDuration: '--',
         steps: const [],
       );
@@ -811,7 +814,7 @@ class _HistoryDayRouteMapState extends State<_HistoryDayRouteMap> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "day's Route",
+            context.l10n.tripDetailsDayRoute,
             style: TextStyle(
               color: textColor,
               fontSize: 16.sp,
@@ -865,8 +868,11 @@ class _HistoryRouteMapView extends StatelessWidget {
           options: MapOptions(
             initialCenter: center,
             initialZoom: waypoints.length == 1 ? 14 : 10,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.drag |
+            interactionOptions: InteractionOptions(
+              // Dragging the small map would trap the page scroll.
+              flags: (showOpenButton
+                      ? InteractiveFlag.none
+                      : InteractiveFlag.drag) |
                   InteractiveFlag.pinchZoom |
                   InteractiveFlag.doubleTapZoom,
             ),
@@ -1035,7 +1041,8 @@ class _HistoryRouteSummary extends StatelessWidget {
           SizedBox(width: 6.w),
           Expanded(
             child: Text(
-              '${routeData.totalDistance} • ${routeData.totalDuration}',
+              '${isolate(routeData.totalDistance)} • '
+              '${isolate(routeData.totalDuration)}',
               style: TextStyle(
                 color: AppColors.darkBrown,
                 fontSize: 12.sp,
@@ -1083,51 +1090,6 @@ class _HistoryMapPointMarker extends StatelessWidget {
           fontSize: 12.sp,
           fontWeight: FontWeight.bold,
         ),
-      ),
-    );
-  }
-}
-
-class TimelineWrapperHistory extends StatelessWidget {
-  final Widget child;
-  final bool isFirst;
-  final bool isLast;
-  final Color timelineColor;
-
-  const TimelineWrapperHistory({
-    super.key,
-    required this.child,
-    required this.timelineColor,
-    this.isFirst = false,
-    this.isLast = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 40.w,
-            child: Column(
-              children: [
-                Container(
-                  height: 25.h,
-                  width: 2,
-                  color: isFirst ? Colors.transparent : timelineColor,
-                ),
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: isLast ? Colors.transparent : timelineColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: child),
-        ],
       ),
     );
   }

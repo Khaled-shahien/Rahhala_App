@@ -116,11 +116,13 @@ class TripDetailsHeader extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: -20.h,
-            right: -30.w,
+            end: -30.w,
             child: Image.asset(
               'assets/images/cover.png',
+              // Mirrored in RTL, so it stays opposite the text.
+              matchTextDirection: true,
               width: 400.w,
               fit: BoxFit.contain,
               color: isDark ? Colors.white.withValues(alpha: 0.8) : null,

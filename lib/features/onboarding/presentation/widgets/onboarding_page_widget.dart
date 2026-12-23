@@ -23,7 +23,8 @@ class OnboardingPageWidget extends StatelessWidget {
     return Container(
       color: pageBackground,
       child: SafeArea(
-        child: Padding(
+        // Scrolls only when a short screen cannot fit the whole page.
+        child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 32.w),
           child: Column(
             children: [
@@ -85,7 +86,6 @@ class OnboardingPageWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
             ],
           ),
         ),

@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/core/constants/app_text_styles.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/bidi.dart';
 import 'package:rahhala_app/features/nearby/data/models/nearby_place_model.dart';
+import 'package:rahhala_app/features/nearby/presentation/nearby_category_label.dart';
 
 class NearbyPlaceCard extends StatelessWidget {
   static const double estimatedHeight = 134;
@@ -149,7 +152,8 @@ class NearbyPlaceCard extends StatelessWidget {
                             size: 10.sp, color: catColor),
                         SizedBox(width: 4.w),
                         Text(
-                          place.primaryCategory,
+                          nearbyCategoryLabel(
+                              context.l10n, place.primaryCategory),
                           style: AppTextStyles.cairoMedium(
                               fontSize: 10, color: catColor),
                         ),
@@ -182,7 +186,7 @@ class NearbyPlaceCard extends StatelessWidget {
                           size: 12.sp, color: AppColors.primary),
                       SizedBox(width: 3.w),
                       Text(
-                        place.formattedDistance,
+                        isolate(place.formattedDistance),
                         style: AppTextStyles.cairoRegular(
                             fontSize: 11, color: AppColors.textSecondary),
                       ),
@@ -216,7 +220,9 @@ class NearbyPlaceCard extends StatelessWidget {
                         ),
                         SizedBox(width: 5.w),
                         Text(
-                          isOpen ? 'Open Now' : 'Closed',
+                          isOpen
+                              ? context.l10n.nearbyOpenNow
+                              : context.l10n.nearbyClosed,
                           style: AppTextStyles.cairoMedium(
                             fontSize: 11,
                             color:
