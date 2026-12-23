@@ -334,6 +334,7 @@ The repository includes unit and integration-style tests for several areas:
 - Profile and edit profile Cubits.
 - AI trip navigation Cubit.
 - Image search Cubit.
+- Trip details in Arabic and English, and long texts in the trip header.
 - Chatbot and Gemini endpoint verification files.
 
 Run all tests with:

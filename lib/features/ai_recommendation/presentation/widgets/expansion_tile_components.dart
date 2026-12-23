@@ -29,16 +29,21 @@ class CustomExpansionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: tilePadding,
-        childrenPadding: childrenPadding,
-        minTileHeight: minTileHeight,
-        trailing: trailing,
-        leading: leading,
-        title: title,
-        iconColor: iconColor,
-        collapsedIconColor: collapsedIconColor,
-        children: children,
+      // The cards around this tile paint their own background, which would hide
+      // the ink effects without a Material of its own.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          tilePadding: tilePadding,
+          childrenPadding: childrenPadding,
+          minTileHeight: minTileHeight,
+          trailing: trailing,
+          leading: leading,
+          title: title,
+          iconColor: iconColor,
+          collapsedIconColor: collapsedIconColor,
+          children: children,
+        ),
       ),
     );
   }

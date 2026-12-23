@@ -2263,6 +2263,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile photo'**
   String get a11yProfilePhoto;
+
+  /// No description provided for @tripDetailsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save trip'**
+  String get tripDetailsSave;
+
+  /// No description provided for @tripDetailsSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get tripDetailsSaving;
+
+  /// No description provided for @tripDetailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip saved successfully.'**
+  String get tripDetailsSaved;
+
+  /// No description provided for @tripDetailsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save trip.'**
+  String get tripDetailsSaveFailed;
+
+  /// No description provided for @tripDetailsRegenerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate Trip Plan'**
+  String get tripDetailsRegenerateTitle;
+
+  /// No description provided for @tripDetailsRegenerateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to regenerate the entire trip plan with new suggestions for all days and activities?'**
+  String get tripDetailsRegenerateBody;
+
+  /// No description provided for @tripDetailsRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get tripDetailsRegenerate;
+
+  /// No description provided for @tripDetailsRegenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip plan regenerated successfully!'**
+  String get tripDetailsRegenerated;
+
+  /// No description provided for @tripDetailsRegenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to regenerate trip.'**
+  String get tripDetailsRegenerateFailed;
+
+  /// No description provided for @tripDetailsBudgetTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget tips'**
+  String get tripDetailsBudgetTips;
+
+  /// No description provided for @tripDetailsTravelTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel tips'**
+  String get tripDetailsTravelTips;
+
+  /// No description provided for @tripDetailsEmergencyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contact'**
+  String get tripDetailsEmergencyContact;
+
+  /// No description provided for @tripDetailsEmergencyContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contacts'**
+  String get tripDetailsEmergencyContacts;
+
+  /// No description provided for @tripDetailsNoInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'No information available'**
+  String get tripDetailsNoInfo;
+
+  /// No description provided for @tripDetailsDayRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Day\'s route'**
+  String get tripDetailsDayRoute;
+
+  /// No description provided for @tripDetailsTransportRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Transportation Routes'**
+  String get tripDetailsTransportRoutes;
+
+  /// No description provided for @tripDetailsHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Every place, every moment\nchosen just for you.'**
+  String get tripDetailsHeadline;
+
+  /// No description provided for @tripDetailsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String tripDetailsDay(int day);
+
+  /// No description provided for @tripDetailsTotalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost: {cost}'**
+  String tripDetailsTotalCost(String cost);
+
+  /// No description provided for @tripNavFollowRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the route'**
+  String get tripNavFollowRoute;
+
+  /// No description provided for @tripNavContinueFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue for {duration}'**
+  String tripNavContinueFor(String duration);
+
+  /// No description provided for @tripNavRecenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter'**
+  String get tripNavRecenter;
+
+  /// No description provided for @tripNavTotalDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total distance'**
+  String get tripNavTotalDistance;
+
+  /// No description provided for @tripNavRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get tripNavRemaining;
+
+  /// No description provided for @tripNavEta.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA'**
+  String get tripNavEta;
+
+  /// No description provided for @tripNavRerouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Rerouting...'**
+  String get tripNavRerouting;
 }
 
 class _AppLocalizationsDelegate

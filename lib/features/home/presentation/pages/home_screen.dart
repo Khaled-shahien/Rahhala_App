@@ -236,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   size: 60.sp, color: Colors.grey.shade400),
               SizedBox(height: 16.h),
               Text(
-                'Something went wrong',
+                context.l10n.commonUnknownError,
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
@@ -260,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 ),
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                label: Text('Try Again',
+                label: Text(context.l10n.commonTryAgain,
                     style: TextStyle(color: Colors.white, fontSize: 14.sp)),
               ),
             ],

@@ -85,3 +85,11 @@ These are decisions made on the owner's behalf during the production-readiness e
 
 ### D-18 · Commit attribution
 - **Decision:** All commits are authored as the repository's existing git identity and contain no AI-attribution trailers, as the engagement brief requires.
+
+### D-19 · Trip screens use the app language
+- **Decision:** Move every fixed text of the trip details, trip history and route map screens to the ARB files. Texts that come from the backend (plan content, turn-by-turn instructions) are shown as received.
+- **Why:** The screens stayed in English when the app was in Arabic, although translations for most navigation messages already existed.
+
+### D-20 · No attachment button in the chat
+- **Decision:** Remove the paper-clip button from the ANIS message field.
+- **Why:** It did nothing when tapped, and the chatbot backend has no attachment endpoint. It can return together with that feature.

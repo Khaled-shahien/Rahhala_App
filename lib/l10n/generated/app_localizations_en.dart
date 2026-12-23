@@ -1187,4 +1187,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11yProfilePhoto => 'Profile photo';
+
+  @override
+  String get tripDetailsSave => 'Save trip';
+
+  @override
+  String get tripDetailsSaving => 'Saving...';
+
+  @override
+  String get tripDetailsSaved => 'Trip saved successfully.';
+
+  @override
+  String get tripDetailsSaveFailed => 'Failed to save trip.';
+
+  @override
+  String get tripDetailsRegenerateTitle => 'Regenerate Trip Plan';
+
+  @override
+  String get tripDetailsRegenerateBody =>
+      'Would you like to regenerate the entire trip plan with new suggestions for all days and activities?';
+
+  @override
+  String get tripDetailsRegenerate => 'Regenerate';
+
+  @override
+  String get tripDetailsRegenerated => 'Trip plan regenerated successfully!';
+
+  @override
+  String get tripDetailsRegenerateFailed => 'Failed to regenerate trip.';
+
+  @override
+  String get tripDetailsBudgetTips => 'Budget tips';
+
+  @override
+  String get tripDetailsTravelTips => 'Travel tips';
+
+  @override
+  String get tripDetailsEmergencyContact => 'Emergency Contact';
+
+  @override
+  String get tripDetailsEmergencyContacts => 'Emergency Contacts';
+
+  @override
+  String get tripDetailsNoInfo => 'No information available';
+
+  @override
+  String get tripDetailsDayRoute => 'Day\'s route';
+
+  @override
+  String get tripDetailsTransportRoutes => 'Transportation Routes';
+
+  @override
+  String get tripDetailsHeadline =>
+      'Every place, every moment\nchosen just for you.';
+
+  @override
+  String tripDetailsDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String tripDetailsTotalCost(String cost) {
+    return 'Total cost: $cost';
+  }
+
+  @override
+  String get tripNavFollowRoute => 'Follow the route';
+
+  @override
+  String tripNavContinueFor(String duration) {
+    return 'Continue for $duration';
+  }
+
+  @override
+  String get tripNavRecenter => 'Recenter';
+
+  @override
+  String get tripNavTotalDistance => 'Total distance';
+
+  @override
+  String get tripNavRemaining => 'Remaining';
+
+  @override
+  String get tripNavEta => 'ETA';
+
+  @override
+  String get tripNavRerouting => 'Rerouting...';
 }

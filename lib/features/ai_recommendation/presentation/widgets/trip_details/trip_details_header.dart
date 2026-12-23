@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_details_theme.dart';
@@ -134,22 +135,17 @@ class TripDetailsHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                GestureDetector(
-                  onTap: onBack,
-                  child: Container(
-                    padding: EdgeInsets.all(8.r),
-                    decoration: const BoxDecoration(
-                      color: Colors.black38,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
-                      size: 20.sp,
-                    ),
+                IconButton(
+                  onPressed: onBack,
+                  tooltip: context.l10n.commonBack,
+                  style: IconButton.styleFrom(backgroundColor: Colors.black38),
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white,
+                    size: 20.sp,
                   ),
                 ),
-                if (showRegenerate) _buildRegenerateControl(isDark),
+                if (showRegenerate) _buildRegenerateControl(context),
               ],
             ),
           ),
@@ -173,7 +169,8 @@ class TripDetailsHeader extends StatelessWidget {
                 ),
                 SizedBox(height: 12.h),
                 _ModernPill(
-                  text: 'Total cost: ${plan.totalEstimatedCost}',
+                  text: context.l10n
+                      .tripDetailsTotalCost(plan.totalEstimatedCost.toString()),
                   isCost: true,
                   isDark: isDark,
                 ),
@@ -185,30 +182,28 @@ class TripDetailsHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildRegenerateControl(bool isDark) {
-    return GestureDetector(
-      onTap: onRegenerate,
-      child: Container(
-        padding: EdgeInsets.all(8.r),
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
-          shape: BoxShape.circle,
-        ),
-        child: isRegenerating
-            ? SizedBox(
-                width: 20.sp,
-                height: 20.sp,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Icon(
-                Icons.refresh_rounded,
-                color: Colors.white,
-                size: 20.sp,
-              ),
+  Widget _buildRegenerateControl(BuildContext context) {
+    return IconButton(
+      onPressed: isRegenerating ? null : onRegenerate,
+      tooltip: context.l10n.tripDetailsRegenerate,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        disabledBackgroundColor: AppColors.primary,
       ),
+      icon: isRegenerating
+          ? SizedBox(
+              width: 20.sp,
+              height: 20.sp,
+              child: const CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            )
+          : Icon(
+              Icons.refresh_rounded,
+              color: Colors.white,
+              size: 20.sp,
+            ),
     );
   }
 }
@@ -219,7 +214,7 @@ class _Title extends StatelessWidget {
     return SizedBox(
       width: 240.w,
       child: Text(
-        'Every place, every moment\nchosen just for you.',
+        context.l10n.tripDetailsHeadline,
         style: TextStyle(
           color: const Color(0xFFF3E5D8),
           fontSize: 25.sp,
@@ -274,12 +269,16 @@ class _ModernPill extends StatelessWidget {
                 color: isDark ? Colors.white : const Color(0xFF5C4634)),
             SizedBox(width: 8.w),
           ],
-          Text(
-            text,
-            style: TextStyle(
-              color: isDark ? Colors.white : const Color(0xFF5C4634),
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF5C4634),
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

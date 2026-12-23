@@ -1162,4 +1162,89 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get a11yProfilePhoto => 'صورة الملف الشخصي';
+
+  @override
+  String get tripDetailsSave => 'حفظ الرحلة';
+
+  @override
+  String get tripDetailsSaving => 'جارٍ الحفظ...';
+
+  @override
+  String get tripDetailsSaved => 'تم حفظ الرحلة بنجاح.';
+
+  @override
+  String get tripDetailsSaveFailed => 'تعذر حفظ الرحلة.';
+
+  @override
+  String get tripDetailsRegenerateTitle => 'إعادة إنشاء خطة الرحلة';
+
+  @override
+  String get tripDetailsRegenerateBody =>
+      'هل تريد إعادة إنشاء خطة الرحلة بالكامل باقتراحات جديدة لكل الأيام والأنشطة؟';
+
+  @override
+  String get tripDetailsRegenerate => 'إعادة الإنشاء';
+
+  @override
+  String get tripDetailsRegenerated => 'تمت إعادة إنشاء خطة الرحلة بنجاح!';
+
+  @override
+  String get tripDetailsRegenerateFailed => 'تعذرت إعادة إنشاء الرحلة.';
+
+  @override
+  String get tripDetailsBudgetTips => 'نصائح الميزانية';
+
+  @override
+  String get tripDetailsTravelTips => 'نصائح السفر';
+
+  @override
+  String get tripDetailsEmergencyContact => 'رقم الطوارئ';
+
+  @override
+  String get tripDetailsEmergencyContacts => 'أرقام الطوارئ';
+
+  @override
+  String get tripDetailsNoInfo => 'لا توجد معلومات متاحة';
+
+  @override
+  String get tripDetailsDayRoute => 'مسار اليوم';
+
+  @override
+  String get tripDetailsTransportRoutes => 'مسارات المواصلات';
+
+  @override
+  String get tripDetailsHeadline => 'كل مكان وكل لحظة\nاخترناها لك.';
+
+  @override
+  String tripDetailsDay(int day) {
+    return 'اليوم $day';
+  }
+
+  @override
+  String tripDetailsTotalCost(String cost) {
+    return 'التكلفة الإجمالية: $cost';
+  }
+
+  @override
+  String get tripNavFollowRoute => 'اتبع المسار';
+
+  @override
+  String tripNavContinueFor(String duration) {
+    return 'تابع لمدة $duration';
+  }
+
+  @override
+  String get tripNavRecenter => 'توسيط الخريطة';
+
+  @override
+  String get tripNavTotalDistance => 'المسافة الكلية';
+
+  @override
+  String get tripNavRemaining => 'المتبقي';
+
+  @override
+  String get tripNavEta => 'وقت الوصول';
+
+  @override
+  String get tripNavRerouting => 'جارٍ إعادة حساب المسار...';
 }

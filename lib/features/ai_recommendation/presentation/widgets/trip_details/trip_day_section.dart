@@ -8,6 +8,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/logging/app_logger.dart';
 import 'package:rahhala_app/core/network/api_consumer.dart';
@@ -59,7 +60,7 @@ class TripDaySection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Day ${day.day}',
+              context.l10n.tripDetailsDay(day.day),
               style: TextStyle(
                 color: isDark ? theme.primaryColorLight : lightBorderColor,
                 fontSize: 14.sp,
@@ -333,7 +334,7 @@ class _DayRouteMapSectionState extends State<_DayRouteMapSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          TripDetailsStrings.dayRoute,
+          context.l10n.tripDetailsDayRoute,
           style: TextStyle(
             color: isDark ? Colors.white : primaryTextColor,
             fontSize: 18.sp,
@@ -522,7 +523,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     _totalDistance = routeData?.totalDistance ?? '--';
     _remainingDistance = routeData?.totalDistance ?? '--';
     _eta = routeData?.totalDuration ?? '--';
-    _nextInstruction = routeData?.nextInstruction ?? 'Follow the route';
+    _nextInstruction = routeData?.nextInstruction ?? '';
     _nextInstructionDuration = routeData?.nextInstructionDuration ?? '--';
     _steps = routeData?.steps ?? const [];
   }
@@ -538,29 +539,38 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     return _calculateCenter(_routePoints);
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// The current position, or `null` after telling the user why there is none.
   Future<Position?> _requestCurrentPosition() async {
+    try {
+      return await _readCurrentPosition();
+    } catch (e) {
+      AppLogger.instance.w('Trip map: no current position', error: e);
+      if (mounted) _showMessage(context.l10n.tripNavLocationUnavailable);
+      return null;
+    }
+  }
+
+  Future<Position?> _readCurrentPosition() {
     return _locationService.getCurrentLocation(
       onServiceDisabled: () {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('GPS is disabled. Please enable it.')),
-          );
+          _showMessage(context.l10n.tripNavGpsDisabled);
         }
       },
       onPermissionDenied: () {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied.')),
-          );
+          _showMessage(context.l10n.tripNavPermissionDenied);
         }
       },
       onPermissionDeniedForever: () {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Location permission denied permanently.'),
-            ),
-          );
+          _showMessage(context.l10n.tripNavPermissionDeniedForever);
         }
       },
     );
@@ -573,10 +583,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
       onUpdate: _onLocationUpdate,
       onError: (_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Unable to read live location updates.')),
-        );
+        _showMessage(context.l10n.tripNavLiveUpdatesFailed);
       },
     );
   }
@@ -594,6 +601,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     final steps = math.max(1, totalMs ~/ frameMs);
 
     for (var i = 1; i <= steps; i++) {
+      if (!mounted) return;
       final t = i / steps;
       final eased = Curves.easeInOut.transform(t);
       final lat = startCenter.latitude +
@@ -614,7 +622,8 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     setState(() => _isRecentering = true);
     try {
       final position = await _requestCurrentPosition();
-      if (position == null) {
+      // The map may have been closed while GPS was answering.
+      if (position == null || !mounted) {
         return;
       }
 
@@ -640,16 +649,13 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
 
     if (widget.waypoints.length < 2) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Cannot start navigation without destination.')),
-        );
+        _showMessage(context.l10n.tripNavNoDestination);
       }
       return;
     }
 
     final position = await _requestCurrentPosition();
-    if (position == null) {
+    if (position == null || !mounted) {
       return;
     }
 
@@ -662,14 +668,12 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
       currentPoint,
       destination,
     );
+    // Do not start tracking the location for a map that is already closed.
+    if (!mounted) return;
 
     if (routeData == null || routeData.polylinePoints.length < 2) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content:
-                  Text('No valid route found. Check internet and try again.')),
-        );
+        _showMessage(context.l10n.tripNavNoRoute);
       }
       return;
     }
@@ -724,9 +728,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     if (isFinalLeg) {
       _stopNavigation();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('You have reached your destination.')),
-        );
+        _showMessage(context.l10n.tripNavArrived);
       }
       return;
     }
@@ -746,11 +748,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
 
     if (routeData == null || routeData.polylinePoints.length < 2) {
       _isAdvancingLeg = false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load next leg route. Please try again.'),
-        ),
-      );
+      _showMessage(context.l10n.tripNavNextLegFailed);
       return;
     }
 
@@ -772,9 +770,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     if (mounted) {
       final fromLabel = _pointLabel(_activeLegStartIndex);
       final toLabel = _pointLabel(_activeLegStartIndex + 1);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Reached $fromLabel. Continuing to $toLabel.')),
-      );
+      _showMessage(context.l10n.tripNavReachedLeg(fromLabel, toLabel));
     }
   }
 
@@ -806,7 +802,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
       final steps = extractTripRouteSteps(response['steps']);
 
       final firstStep = steps.isNotEmpty ? steps.first : null;
-      final nextInstruction = firstStep?.instruction ?? 'Follow the route';
+      final nextInstruction = firstStep?.instruction ?? '';
       final nextInstructionDuration = firstStep?.duration ?? totalDuration;
 
       if (!canDrawRoute || encoded == null || encoded.isEmpty) {
@@ -894,9 +890,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
     });
 
     unawaited(_maybeSpeakCurrentInstruction());
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Route recalculated.')),
-    );
+    _showMessage(context.l10n.tripNavRouteRecalculated);
   }
 
   void _updateNavigationMetrics(LatLng current, {required double speedMps}) {
@@ -1112,7 +1106,9 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            _nextInstruction,
+                            _nextInstruction.trim().isEmpty
+                                ? context.l10n.tripNavFollowRoute
+                                : _nextInstruction,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1123,7 +1119,8 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                           ),
                           SizedBox(height: 2.h),
                           Text(
-                            'Continue for $_nextInstructionDuration',
+                            context.l10n
+                                .tripNavContinueFor(_nextInstructionDuration),
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: brownTextColor.withValues(alpha: 0.75),
@@ -1150,7 +1147,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                           ? Icons.gps_fixed
                           : Icons.my_location_outlined,
                       onTap: _onRecenterPressed,
-                      tooltip: 'Recenter',
+                      tooltip: context.l10n.tripNavRecenter,
                     ),
                     _RoundMapActionIcon(
                       icon: isMuted
@@ -1217,7 +1214,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                         child: _BottomStatCard(
                           icon: Icons.pin_drop_outlined,
                           value: _totalDistance,
-                          label: 'Total Distance',
+                          label: context.l10n.tripNavTotalDistance,
                         ),
                       ),
                       SizedBox(width: 8.w),
@@ -1225,7 +1222,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                         child: _BottomStatCard(
                           icon: Icons.near_me_outlined,
                           value: _remainingDistance,
-                          label: 'Remaining',
+                          label: context.l10n.tripNavRemaining,
                         ),
                       ),
                       SizedBox(width: 8.w),
@@ -1233,7 +1230,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                         child: _BottomStatCard(
                           icon: Icons.access_time,
                           value: _eta,
-                          label: 'ETA',
+                          label: context.l10n.tripNavEta,
                         ),
                       ),
                     ],
@@ -1282,7 +1279,7 @@ class _FullScreenDayRouteMapState extends State<_FullScreenDayRouteMap> {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
-                  'Rerouting...',
+                  context.l10n.tripNavRerouting,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
@@ -1442,7 +1439,7 @@ class _TransportationSection extends StatelessWidget {
               ),
               SizedBox(width: 8.w),
               Text(
-                TripDetailsStrings.transportRoutes,
+                context.l10n.tripDetailsTransportRoutes,
                 style: TextStyle(
                   color: isDark ? Colors.white : brownTextColor,
                   fontSize: 14.sp,

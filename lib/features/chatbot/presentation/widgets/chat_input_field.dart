@@ -67,18 +67,6 @@ class ChatInputField extends StatelessWidget {
                   ),
                   contentPadding:
                       EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-
-                  suffixIcon: Padding(
-                    padding: EdgeInsetsDirectional.only(end: 4.w),
-                    child: IconButton(
-                      icon: Icon(
-                        Icons.attach_file_outlined,
-                        color: isDark ? Colors.white54 : Colors.grey.shade500,
-                        size: 20.sp,
-                      ),
-                      onPressed: () {},
-                    ),
-                  ),
                 ),
               ),
             ),
