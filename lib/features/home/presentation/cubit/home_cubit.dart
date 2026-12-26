@@ -36,7 +36,11 @@ class HomeCubit extends Cubit<HomeState> {
 
   List<PlaceModel> _places = [];
   int _currentPage = 1;
-  final int _pageSize = 8;
+
+  /// The server sends the places in a new order for every request, so small
+  /// pages repeat some places and leave others out. One large page has them
+  /// all; more are asked for only if the catalogue outgrows it.
+  final int pageSize;
   bool _hasMore = true;
   bool _isLoadingMore = false;
 
@@ -48,7 +52,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// conflicting add/remove calls.
   final Set<String> _pendingFavourites = <String>{};
 
-  HomeCubit(this.repository) : super(HomeInitial());
+  HomeCubit(this.repository, {this.pageSize = 50}) : super(HomeInitial());
 
   Future<void> getHomeData() async {
     final generation = ++_generation;
@@ -61,11 +65,11 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       final response = await repository.getHomePlaces(
         page: _currentPage,
-        pageSize: _pageSize,
+        pageSize: pageSize,
       );
       if (isClosed || generation != _generation) return;
       _places = response.places;
-      _hasMore = response.places.length >= _pageSize;
+      _hasMore = response.places.length >= pageSize;
 
       emit(HomeSuccess(places: List.from(_places), hasMore: _hasMore));
     } catch (e) {
@@ -91,7 +95,7 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       final response = await repository.getHomePlaces(
         page: nextPage,
-        pageSize: _pageSize,
+        pageSize: pageSize,
       );
       if (isClosed || generation != _generation) return;
 
@@ -103,7 +107,7 @@ class HomeCubit extends Cubit<HomeState> {
         _places.addAll(
           response.places.where((place) => !knownIds.contains(place.id)),
         );
-        _hasMore = response.places.length >= _pageSize;
+        _hasMore = response.places.length >= pageSize;
       }
 
       _isLoadingMore = false;

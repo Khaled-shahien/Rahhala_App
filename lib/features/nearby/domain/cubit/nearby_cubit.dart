@@ -17,6 +17,7 @@ class NearbyCubit extends Cubit<NearbyState> {
     emit(NearbyLocationLoading());
     try {
       final position = await locationService.getCurrentLocation();
+      if (isClosed) return;
 
       emit(NearbyPlacesLoading(
         latitude: position.latitude,
@@ -27,6 +28,7 @@ class NearbyCubit extends Cubit<NearbyState> {
         latitude: position.latitude,
         longitude: position.longitude,
       );
+      if (isClosed) return;
 
       emit(NearbyPlacesLoaded(
         response: response,
@@ -34,6 +36,7 @@ class NearbyCubit extends Cubit<NearbyState> {
         longitude: position.longitude,
       ));
     } on LocationServiceException catch (e) {
+      if (isClosed) return;
       switch (e.reason) {
         case LocationFailureReason.permissionDenied:
           emit(NearbyLocationDenied());
@@ -47,6 +50,7 @@ class NearbyCubit extends Cubit<NearbyState> {
           break;
       }
     } catch (e) {
+      if (isClosed) return;
       emit(NearbyError(message: failureFromError(e).message));
     }
   }

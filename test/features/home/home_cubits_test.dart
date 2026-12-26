@@ -56,7 +56,7 @@ void main() {
             type: FailureType.network,
           ),
         ));
-        return HomeCubit(repository);
+        return HomeCubit(repository, pageSize: 8);
       },
       act: (cubit) => cubit.getHomeData(),
       verify: (cubit) {
@@ -73,12 +73,25 @@ void main() {
               page: any(named: 'page'),
               pageSize: any(named: 'pageSize'),
             )).thenThrow(TypeError());
-        return HomeCubit(repository);
+        return HomeCubit(repository, pageSize: 8);
       },
       act: (cubit) => cubit.getHomeData(),
       verify: (cubit) =>
           expect((cubit.state as HomeError).message, en.errorParsing),
     );
+
+    test('asks for the whole catalogue at once', () async {
+      // The server shuffles the places for every request, so a second page
+      // would repeat some of them and never show others.
+      when(() => repository.getHomePlaces(page: 1, pageSize: 50))
+          .thenAnswer((_) async => _page(_places(0, 24)));
+      final cubit = HomeCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.getHomeData();
+      final state = cubit.state as HomeSuccess;
+      expect(state.places, hasLength(24));
+      expect(state.hasMore, isFalse);
+    });
 
     test('a refresh discards a load-more response that arrives late', () async {
       final slowPage2 = Completer<HomeResponse>();
@@ -87,7 +100,7 @@ void main() {
       when(() => repository.getHomePlaces(page: 2, pageSize: 8))
           .thenAnswer((_) => slowPage2.future);
 
-      final cubit = HomeCubit(repository);
+      final cubit = HomeCubit(repository, pageSize: 8);
       await cubit.getHomeData();
       final loadMore = cubit.loadMore();
       await cubit.getHomeData(); // pull-to-refresh while page 2 is loading
@@ -105,7 +118,7 @@ void main() {
       when(() => repository.getHomePlaces(page: 2, pageSize: 8)).thenAnswer(
           (_) async => _page([..._places(7, 1), ..._places(8, 3)], page: 2));
 
-      final cubit = HomeCubit(repository);
+      final cubit = HomeCubit(repository, pageSize: 8);
       await cubit.getHomeData();
       await cubit.loadMore();
 
@@ -120,7 +133,7 @@ void main() {
           .thenAnswer((_) async => _page([_place('a')]));
       when(() => repository.addFavourite('a')).thenThrow(Exception('offline'));
 
-      final cubit = HomeCubit(repository);
+      final cubit = HomeCubit(repository, pageSize: 8);
       await cubit.getHomeData();
       await cubit.toggleFavourite('a', false);
 
@@ -137,7 +150,7 @@ void main() {
       when(() => repository.addFavourite('a'))
           .thenAnswer((_) => pending.future);
 
-      final cubit = HomeCubit(repository);
+      final cubit = HomeCubit(repository, pageSize: 8);
       await cubit.getHomeData();
       final first = cubit.toggleFavourite('a', false);
       await cubit.toggleFavourite('a', true);

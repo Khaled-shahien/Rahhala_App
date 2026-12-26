@@ -11,13 +11,17 @@ class RemoteTripOptionsRepository implements TripOptionsRepository {
   })  : _api = api,
         _fallback = fallback;
 
+  /// The bundled options are good enough to start with, so a slow connection
+  /// must not hold back the first question.
+  static const _patience = Duration(seconds: 3);
+
   final ApiConsumer _api;
   final TripOptionsRepository _fallback;
 
   @override
   Future<TripOptionsConfig> getTripOptions() async {
     try {
-      final response = await _api.get(EndPoints.tripOptions);
+      final response = await _api.get(EndPoints.tripOptions).timeout(_patience);
       if (response is Map<String, dynamic>) {
         return TripOptionsConfig.fromJson(response);
       }

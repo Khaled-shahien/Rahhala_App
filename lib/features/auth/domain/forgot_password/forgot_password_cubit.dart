@@ -11,6 +11,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
   Future<void> forgotPassword({required String email}) async {
     emit(ForgotPasswordLoading());
     final result = await authRepo.forgotPassword(email: email);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ForgotPasswordFailure(errorMessage: failure.message)),
       (model) => emit(ForgotPasswordSuccess(model: model)),

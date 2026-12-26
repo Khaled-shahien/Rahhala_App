@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/crash/app_error_reporter.dart';
+import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/features/onboarding/domain/repositories/onboarding_repository.dart';
 
 class OnboardingState extends Equatable {
@@ -55,6 +56,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     try {
       await _repository.markOnboardingCompleted();
+      if (isClosed) return;
       emit(state.copyWith(isCompleting: false, isCompleted: true));
     } catch (e, stackTrace) {
       AppErrorReporter.record(
@@ -62,9 +64,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         error: e,
         stackTrace: stackTrace,
       );
+      if (isClosed) return;
       emit(state.copyWith(
         isCompleting: false,
-        errorMessage: 'Could not finish onboarding. Please try again.',
+        errorMessage: AppMessages.current.errorUnknown,
       ));
     }
   }

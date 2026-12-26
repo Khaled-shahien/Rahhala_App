@@ -1,3 +1,4 @@
+import 'package:rahhala_app/core/utils/json_readers.dart';
 import 'nearby_place.dart';
 
 class NearbyResponseModel {
@@ -18,23 +19,19 @@ class NearbyResponseModel {
   });
 
   factory NearbyResponseModel.fromJson(Map<String, dynamic> json) {
-    final center = json['center'] ?? {};
-    final rawResults = json['results'] as List? ?? [];
-    final rawSections = json['sections'] as Map<String, dynamic>? ?? {};
-
-    final sections = <String, List<NearbyPlaceModel>>{};
-    rawSections.forEach((key, value) {
-      sections[key] =
-          (value as List).map((e) => NearbyPlaceModel.fromJson(e)).toList();
-    });
-
+    final center = readMap(json['center']);
+    final results =
+        readMapList(json['results']).map(NearbyPlaceModel.fromJson).toList();
     return NearbyResponseModel(
-      centerLat: (center['lat'] ?? 0).toDouble(),
-      centerLng: (center['lng'] ?? 0).toDouble(),
-      count: json['count'] ?? 0,
-      results: rawResults.map((e) => NearbyPlaceModel.fromJson(e)).toList(),
-      sections: sections,
-      availableCategories: List<String>.from(json['availableCategories'] ?? []),
+      centerLat: readDouble(center['lat']),
+      centerLng: readDouble(center['lng']),
+      count: readInt(json['count'], fallback: results.length),
+      results: results,
+      sections: {
+        for (final MapEntry(:key, :value) in readMap(json['sections']).entries)
+          key: readMapList(value).map(NearbyPlaceModel.fromJson).toList(),
+      },
+      availableCategories: readStringList(json['availableCategories']),
     );
   }
 }
