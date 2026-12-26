@@ -79,10 +79,10 @@ void main() {
       expect(AppValidators.validateLoginPassword('x'), isNull);
     });
 
-    test('dropdown', () {
-      expect(AppValidators.validateDropdown(null, 'country'),
-          en.validationSelectField('country'));
-      expect(AppValidators.validateDropdown('EG', 'country'), isNull);
+    test('country', () {
+      expect(AppValidators.validateCountry(null), en.validationCountryRequired);
+      expect(AppValidators.validateCountry(' '), en.validationCountryRequired);
+      expect(AppValidators.validateCountry('Egypt'), isNull);
     });
   });
 

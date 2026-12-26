@@ -1,73 +1,83 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:rahhala_app/core/theme/app_theme.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/widgets/anis_avatar.dart';
 
-class TypingIndicator extends StatelessWidget {
+/// Three dots that move while ANIS thinks. They stand still when the phone is
+/// set to less motion.
+class TypingIndicator extends StatefulWidget {
   const TypingIndicator({super.key});
 
   @override
+  State<TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _wave = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context) ? _wave.stop() : _wave.repeat();
+  }
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final bubbleColor = isDark ? const Color(0xFF2C2C2C) : Colors.white;
-    final dotColor =
-        ThemeColor.primaryColor.withValues(alpha: isDark ? 0.8 : 0.6);
-
-    return Row(
-      children: [
-        const AnisAvatar(size: 50),
-        SizedBox(width: 10.w),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: bubbleColor,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
-              bottomLeft: Radius.circular(4),
-              bottomRight: Radius.circular(16),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      label: context.l10n.chatbotTyping,
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            const AnisAvatar(size: 36),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(18),
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildDot(0, dotColor),
-              SizedBox(width: 4.w),
-              _buildDot(1, dotColor),
-              SizedBox(width: 4.w),
-              _buildDot(2, dotColor),
-            ],
-          ),
+              child: AnimatedBuilder(
+                animation: _wave,
+                builder: (context, _) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Transform.translate(
+                        offset: Offset(0, -3 * _height(i)),
+                        child: Container(
+                          width: 7,
+                          height: 7,
+                          margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                          decoration: BoxDecoration(
+                            color: colors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildDot(int index, Color color) {
-    return TweenAnimationBuilder<double>(
-      duration: Duration(milliseconds: 400 + (index * 200)),
-      tween: Tween(begin: 0.0, end: 1.0),
-      builder: (context, value, child) {
-        return Transform.translate(
-          offset: Offset(0, value * 3),
-          child: Container(
-            width: 6.w,
-            height: 6.w,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
-          ),
-        );
-      },
-    );
-  }
+  /// How high a dot is, from 0 to 1. Each one follows the one before it.
+  double _height(int dot) =>
+      math.max(0, math.sin((_wave.value - dot * 0.15) * 2 * math.pi));
 }

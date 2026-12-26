@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:rahhala_app/core/utils/json_readers.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip_companion.dart';
 
 /// What the traveler asked for. It is needed to save a plan or to ask for
 /// another one.
@@ -62,6 +63,7 @@ class Trip extends Equatable {
     this.numberOfDays = 0,
     this.saveInterrupted = false,
     this.previousPlan,
+    this.companion = const TripCompanion(),
   });
 
   /// Id on this phone. It never changes, also not when the trip is saved to
@@ -83,6 +85,10 @@ class Trip extends Equatable {
   /// The plan that the last new version replaced.
   final TripPlan? previousPlan;
 
+  /// What the traveler added: when it starts, what is done and what to pack.
+  /// It is only on this phone, because the account has no place for it.
+  final TripCompanion companion;
+
   bool get isInAccount => serverId != null;
 
   /// The list of the account holds no days. They are loaded with the trip.
@@ -99,6 +105,7 @@ class Trip extends Equatable {
     required TripPlan plan,
     required TripRequest request,
     required DateTime createdAt,
+    TripCompanion companion = const TripCompanion(),
   }) {
     return Trip(
       id: id,
@@ -107,6 +114,7 @@ class Trip extends Equatable {
       request: request,
       country: request.isCustom ? 'Egypt' : request.place,
       numberOfDays: plan.days.isEmpty ? request.numberOfDays : plan.days.length,
+      companion: companion,
     );
   }
 
@@ -145,6 +153,7 @@ class Trip extends Equatable {
         country: server.country.isEmpty ? country : server.country,
         numberOfDays:
             server.numberOfDays == 0 ? numberOfDays : server.numberOfDays,
+        companion: companion,
       );
 
   /// This trip with another [plan]. The current one can be brought back.
@@ -153,6 +162,7 @@ class Trip extends Equatable {
         previousPlan: () => this.plan,
         numberOfDays: plan.days.length,
         saveInterrupted: false,
+        companion: companion.forNewPlan(),
       );
 
   /// This trip with the plan it had before [withNewPlan].
@@ -165,6 +175,7 @@ class Trip extends Equatable {
       numberOfDays: previous.days.length,
       // A save of that plan may have been under way.
       saveInterrupted: true,
+      companion: companion.forPreviousPlan(),
     );
   }
 
@@ -185,6 +196,7 @@ class Trip extends Equatable {
     int? numberOfDays,
     bool? saveInterrupted,
     TripPlan? Function()? previousPlan,
+    TripCompanion? companion,
   }) =>
       Trip(
         id: id,
@@ -196,6 +208,7 @@ class Trip extends Equatable {
         numberOfDays: numberOfDays ?? this.numberOfDays,
         saveInterrupted: saveInterrupted ?? this.saveInterrupted,
         previousPlan: previousPlan == null ? this.previousPlan : previousPlan(),
+        companion: companion ?? this.companion,
       );
 
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
@@ -213,6 +226,7 @@ class Trip extends Equatable {
         previousPlan: json['previousPlan'] is Map
             ? TripPlan.fromJson(readMap(json['previousPlan']))
             : null,
+        companion: TripCompanion.fromJson(readMap(json['companion'])),
       );
 
   Map<String, dynamic> toJson() => {
@@ -225,6 +239,7 @@ class Trip extends Equatable {
         'numberOfDays': numberOfDays,
         'saveInterrupted': saveInterrupted,
         'previousPlan': previousPlan?.toJson(),
+        'companion': companion.toJson(),
       };
 
   @override
@@ -238,5 +253,6 @@ class Trip extends Equatable {
         numberOfDays,
         saveInterrupted,
         previousPlan,
+        companion,
       ];
 }

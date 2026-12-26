@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
@@ -9,632 +10,409 @@ import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_locale_controller.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/routing/app_router.dart';
-
-import 'package:rahhala_app/core/theme/app_theme.dart';
 import 'package:rahhala_app/core/theme/theme_controller.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
-
+import 'package:rahhala_app/core/utils/bidi.dart';
+import 'package:rahhala_app/core/widgets/choice_sheet.dart';
+import 'package:rahhala_app/core/widgets/confirm_dialog.dart';
+import 'package:rahhala_app/core/widgets/login_prompt.dart';
+import 'package:rahhala_app/core/widgets/page_width.dart';
+import 'package:rahhala_app/core/widgets/profile_picture.dart';
+import 'package:rahhala_app/core/widgets/tab_header.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/reset_password_logged_in_page.dart';
-import 'package:rahhala_app/features/auth/presentation/widgets/profile_list_tile.dart';
-
 import 'package:rahhala_app/features/profile/domain/profile/profile_cubit.dart';
 import 'package:rahhala_app/features/profile/domain/profile/profile_state.dart';
 import 'package:rahhala_app/features/profile/presentation/pages/edit_profile_page.dart';
-import 'package:rahhala_app/features/profile/presentation/widgets/language_picker_bottom_sheet.dart';
 
-import 'package:rahhala_app/core/widgets/rahhala_bottom_bar.dart';
-import 'package:rahhala_app/core/widgets/soft_arc_notch.dart';
-import 'package:rahhala_app/features/trip_history/presentation/pages/trip_history_screen.dart';
-
+/// The account and the settings of the app. Guests see the settings and the
+/// way to an account.
 class ProfilePage extends StatefulWidget {
-  final bool embedded;
-
   const ProfilePage({super.key, this.embedded = false});
+
+  /// Whether the page is a tab of the home page.
+  final bool embedded;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  late ProfileCubit _profileCubit;
+  late final ProfileCubit _profile = sl<ProfileCubit>();
 
   @override
   void initState() {
     super.initState();
-    _profileCubit = sl<ProfileCubit>();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _profileCubit.fetch();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _profile.fetch());
   }
 
   @override
   void dispose() {
-    _profileCubit.close();
+    _profile.close();
     super.dispose();
   }
 
-  void _showComingSoon(String featureName) {
-    final l10n = context.l10n;
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        backgroundColor: Theme.of(context).cardTheme.color,
-        child: Padding(
-          padding: EdgeInsets.all(28.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 90.w,
-                height: 90.w,
-                decoration: BoxDecoration(
-                  color: ThemeColor.primaryColor.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.schedule_rounded,
-                  size: 45.sp,
-                  color: ThemeColor.primaryColor,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              Text(
-                l10n.commonComingSoon,
-                style: TextStyle(
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                l10n.routerFeatureUnderDevelopment(featureName),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  color: Colors.grey[500],
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 28.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeColor.primaryColor,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.commonGotIt,
-                    style: TextStyle(
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _editProfile() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const EditProfilePage()),
     );
+    if (mounted) unawaited(_profile.fetch());
   }
 
-  Future<bool?> _confirm({
-    required String title,
-    required String okLabel,
-    required Color okColor,
-  }) {
-    final l10n = context.l10n;
-    return showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: Theme.of(context).cardTheme.color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(title,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.commonCancel)),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: okColor,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(okLabel),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> deleteAccount() async {
-    final l10n = context.l10n;
-    final confirm = await _confirm(
-      title: l10n.profileDeleteAccountConfirm,
-      okLabel: l10n.profileDeleteAction,
-      okColor: Colors.red,
-    );
-    if (confirm != true) return;
-    if (!mounted) return;
-    _profileCubit.deleteAccount();
-  }
-
-  Future<void> logout() async {
-    final l10n = context.l10n;
-    final confirm = await _confirm(
-      title: l10n.profileLogoutConfirm,
-      okLabel: l10n.profileLogoutAction,
-      okColor: ThemeColor.primaryColor,
-    );
-    if (confirm != true) return;
-
-    await sl<SessionManager>().endSession(SessionEndReason.logout);
-    if (!mounted) return;
-
-    context.go(AppRoutes.welcome);
-  }
-
-  Future<void> _showLanguagePicker() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Theme.of(context).cardTheme.color,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => LanguagePickerBottomSheet(
-        localeController: sl<AppLocaleController>(),
-      ),
-    );
-  }
-
-  Widget buildContent(ProfileState state) {
-    final l10n = context.l10n;
-    final session = sl<AuthSessionService>();
-    final themeController = sl<AppThemeController>();
-    String displayName = session.displayName;
-    String displayEmail = session.email ?? l10n.profileNoEmail;
-    String? profileImageUrl = session.profileImageUrl;
-
-    if (state is ProfileLoaded) {
-      if (state.details.fullName.trim().isNotEmpty) {
-        displayName = state.details.fullName.trim();
-      }
-      if (state.details.email.trim().isNotEmpty) {
-        displayEmail = state.details.email.trim();
-      }
-      if (state.details.profileImageUrl != null &&
-          state.details.profileImageUrl!.isNotEmpty) {
-        profileImageUrl = state.details.profileImageUrl;
-      }
-    }
-
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(20.w, 16.h, 20.w, 24.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!widget.embedded)
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          context.go(AppRoutes.home);
-                        },
-                        icon: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 24.sp,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        style: IconButton.styleFrom(
-                          backgroundColor: themeController.isDarkMode
-                              ? Colors.grey[900]
-                              : Colors.grey[100],
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 16.w),
-                      Text(
-                        l10n.profileTitle,
-                        style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ],
-                  ),
-                if (!widget.embedded) SizedBox(height: 20.h),
-
-                // Profile Header Original
-                Container(
-                  padding:
-                      EdgeInsetsDirectional.fromSTEB(20.w, 22.h, 20.w, 24.h),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.topStart,
-                      end: AlignmentDirectional.bottomEnd,
-                      colors: [
-                        ThemeColor.primaryColor.withValues(alpha: 0.08),
-                        Theme.of(context).cardTheme.color!,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                        color: themeController.isDarkMode
-                            ? Colors.grey[800]!
-                            : Colors.grey[200]!),
-                    boxShadow: [
-                      BoxShadow(
-                        color: ThemeColor.primaryColor.withValues(alpha: 0.1),
-                        blurRadius: 30,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Hero(
-                        tag: 'profile_avatar_main',
-                        child: Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: ThemeColor.primaryColor
-                                    .withValues(alpha: 0.2),
-                                blurRadius: 20,
-                                spreadRadius: 6,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: CircleAvatar(
-                            radius: 60.r,
-                            backgroundColor: Colors.grey.shade300,
-                            backgroundImage: (profileImageUrl != null &&
-                                    profileImageUrl.isNotEmpty)
-                                ? NetworkImage(profileImageUrl) as ImageProvider
-                                : null,
-                            child: (profileImageUrl == null ||
-                                    profileImageUrl.isEmpty)
-                                ? Icon(
-                                    Icons.person,
-                                    color: Colors.white,
-                                    size: 52.sp,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 18.h),
-                      Text(
-                        displayName,
-                        style: TextStyle(
-                          fontSize: 26.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 10.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 14.w, vertical: 10.h),
-                        decoration: BoxDecoration(
-                          color: themeController.isDarkMode
-                              ? Colors.grey[900]
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                              color: themeController.isDarkMode
-                                  ? Colors.grey[800]!
-                                  : Colors.grey[200]!),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.mail_outline_rounded,
-                              size: 18.sp,
-                              color: Colors.grey[600],
-                            ),
-                            SizedBox(width: 10.w),
-                            Flexible(
-                              child: Text(
-                                displayEmail,
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  color: Colors.grey[500],
-                                  height: 1.3,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (state is ProfileLoading && state is! ProfileLoaded)
-          const SliverToBoxAdapter(
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(32.0),
-                child: CircularProgressIndicator(
-                  color: ThemeColor.primaryColor,
-                ),
-              ),
-            ),
-          ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              SizedBox(height: 16.h),
-              _sectionTitle(l10n.profileAccount),
-              SizedBox(height: 12.h),
-              _sectionCard(context, [
-                ProfileListTile(
-                  icon: Icons.edit_outlined,
-                  title: l10n.profileEdit,
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const EditProfilePage(),
-                      ),
-                    );
-                    _profileCubit.fetch();
-                  },
-                ),
-                _divider(themeController),
-                ProfileListTile(
-                  icon: Icons.history_rounded,
-                  title: l10n.profilePlanHistory,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const TripHistoryScreen()),
-                  ),
-                ),
-                _divider(themeController),
-                ProfileListTile(
-                  icon: Icons.lock_outline,
-                  title: l10n.profileChangePassword,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ResetPasswordLoggedInPage(),
-                      ),
-                    );
-                  },
-                ),
-              ]),
-              SizedBox(height: 22.h),
-              _sectionTitle(l10n.profilePreferences),
-              SizedBox(height: 12.h),
-              _sectionCard(context, [
-                ProfileListTile(
-                  icon: Icons.language_outlined,
-                  title: l10n.profileLanguage,
-                  onTap: _showLanguagePicker,
-                ),
-                _divider(themeController),
-                ListenableBuilder(
-                  listenable: themeController,
-                  builder: (context, _) {
-                    return ListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-                      leading: Icon(
-                        themeController.isDarkMode
-                            ? Icons.dark_mode_rounded
-                            : Icons.palette_outlined,
-                        color: themeController.isDarkMode
-                            ? Colors.amber
-                            : Colors.grey[600],
-                        size: 22.sp,
-                      ),
-                      title: Text(
-                        l10n.profileAppearance,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w500,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      trailing: Switch(
-                        value: themeController.isDarkMode,
-                        onChanged: (value) {
-                          themeController.toggleTheme(value);
-                        },
-                        activeThumbColor: ThemeColor.primaryColor,
-                      ),
-                    );
-                  },
-                ),
-              ]),
-              SizedBox(height: 22.h),
-              _sectionTitle(l10n.profileDangerZone),
-              SizedBox(height: 12.h),
-              _sectionCard(context, [
-                ProfileListTile(
-                  icon: Icons.logout_rounded,
-                  title: l10n.profileLogout,
-                  tint: ThemeColor.primaryColor,
-                  onTap: logout,
-                ),
-                _divider(themeController),
-                ProfileListTile(
-                  icon: Icons.delete_outline_rounded,
-                  title: l10n.profileDeleteAccount,
-                  tint: Colors.red,
-                  onTap: deleteAccount,
-                ),
-              ]),
-              SizedBox(height: 120.h),
-            ]),
-          ),
-        ),
+  Future<void> _chooseLanguage() async {
+    final controller = sl<AppLocaleController>();
+    final language = await showChoiceSheet(
+      context,
+      title: context.l10n.profileLanguage,
+      selected: controller.locale.languageCode,
+      choices: [
+        for (final code in _languages.keys) Choice(code, _languages[code]!),
       ],
     );
+    if (language != null) await controller.setLocale(Locale(language));
   }
 
-  Widget _divider(AppThemeController themeController) {
-    return Divider(
-        height: 1,
-        color:
-            themeController.isDarkMode ? Colors.grey[800] : Colors.grey[200]);
-  }
-
-  Widget _sectionTitle(String title) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 6.w),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 14.sp,
-          fontWeight: FontWeight.w600,
-          color: Colors.grey[500],
-          letterSpacing: 0.3,
-        ),
-      ),
+  Future<void> _chooseAppearance() async {
+    final controller = sl<AppThemeController>();
+    final mode = await showChoiceSheet(
+      context,
+      title: context.l10n.profileAppearance,
+      selected: controller.themeMode,
+      choices: [
+        for (final mode in ThemeMode.values)
+          Choice(mode, _appearance(mode).$1, icon: _appearance(mode).$2),
+      ],
     );
+    if (mode != null) await controller.setThemeMode(mode);
   }
 
-  Widget _sectionCard(BuildContext context, List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-            color: sl<AppThemeController>().isDarkMode
-                ? Colors.grey[800]!
-                : Colors.grey[200]!),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+  /// Every language in its own words, so that its readers find it.
+  static const Map<String, String> _languages = {
+    'ar': 'العربية',
+    'en': 'English',
+  };
+
+  (String, IconData) _appearance(ThemeMode mode) => switch (mode) {
+        ThemeMode.system => (
+            context.l10n.appearanceSystem,
+            Icons.phone_android_rounded,
           ),
-        ],
-      ),
-      // Lets the tiles show their ink effect on top of the card colour.
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(children: children),
-      ),
+        ThemeMode.light => (
+            context.l10n.appearanceLight,
+            Icons.light_mode_outlined,
+          ),
+        ThemeMode.dark => (
+            context.l10n.appearanceDark,
+            Icons.dark_mode_outlined,
+          ),
+      };
+
+  Future<void> _logOut() async {
+    final l10n = context.l10n;
+    final isSure = await confirm(
+      context,
+      title: l10n.profileLogoutConfirm,
+      message: l10n.profileLogoutNote,
+      actionLabel: l10n.profileLogoutAction,
     );
+    if (isSure) await _end(SessionEndReason.logout);
+  }
+
+  Future<void> _deleteAccount() async {
+    final l10n = context.l10n;
+    final isSure = await confirm(
+      context,
+      title: l10n.profileDeleteAccountConfirm,
+      message: l10n.profileDeleteAccountNote,
+      actionLabel: l10n.profileDeleteAction,
+      isDestructive: true,
+    );
+    if (isSure && mounted) await _profile.deleteAccount();
+  }
+
+  Future<void> _end(SessionEndReason reason) async {
+    await sl<SessionManager>().endSession(reason);
+    if (mounted) context.go(AppRoutes.welcome);
+  }
+
+  void _onStateChanged(BuildContext context, ProfileState state) {
+    if (state is ProfileFailure) {
+      HapticFeedback.mediumImpact();
+      showAppNotification(
+        context: context,
+        title: state.message,
+        kind: NoticeKind.error,
+      );
+    } else if (state is ProfileAccountDeleted) {
+      unawaited(_onAccountDeleted());
+    }
+  }
+
+  Future<void> _onAccountDeleted() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final title = context.l10n.profileAccountDeleted;
+    // The end of a session takes older notices away.
+    await _end(SessionEndReason.accountDeleted);
+    if (messenger.mounted) showNoticeOn(messenger, title: title);
   }
 
   @override
   Widget build(BuildContext context) {
-    final content = BlocProvider.value(
-      value: _profileCubit,
-      child: BlocConsumer<ProfileCubit, ProfileState>(
-        listener: (context, state) async {
-          if (state is ProfileFailure) {
-            HapticFeedback.mediumImpact();
-            showAppNotification(
-              context: context,
-              title: context.l10n.commonError,
-              message: state.message,
-              isError: true,
-            );
-          } else if (state is ProfileAccountDeleted) {
-            showAppNotification(
-              context: context,
-              title: context.l10n.commonSuccess,
-              message: state.model.message,
-            );
-            await sl<SessionManager>().endSession(
-              SessionEndReason.accountDeleted,
-            );
-            if (!context.mounted) return;
-            context.go(AppRoutes.welcome);
-          } else if (state is ProfileActionSuccess) {
-            showAppNotification(
-              context: context,
-              title: context.l10n.commonSuccess,
-              message: state.model.message,
-            );
-            if (mounted) setState(() {});
-          } else if (state is ProfileLoaded) {
-            if (mounted) setState(() {});
-          }
-        },
-        builder: (context, state) => buildContent(state),
-      ),
+    final l10n = context.l10n;
+    final content = BlocConsumer<ProfileCubit, ProfileState>(
+      bloc: _profile,
+      listener: _onStateChanged,
+      builder: (context, state) {
+        final isSignedIn = sl<AuthSessionService>().hasToken;
+        final isBusy = state is ProfileActionLoading;
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            PageWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.embedded) TabHeader(title: l10n.profileTitle),
+                  if (isSignedIn) const _Person() else const _GuestCard(),
+                  if (isSignedIn)
+                    _Section(
+                      title: l10n.profileAccount,
+                      children: [
+                        _Row(
+                          icon: Icons.edit_outlined,
+                          title: l10n.profileEdit,
+                          onTap: isBusy ? null : _editProfile,
+                        ),
+                        _Row(
+                          icon: Icons.lock_outline_rounded,
+                          title: l10n.profileChangePassword,
+                          onTap: isBusy
+                              ? null
+                              : () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          const ResetPasswordLoggedInPage(),
+                                    ),
+                                  ),
+                        ),
+                      ],
+                    ),
+                  _Section(
+                    title: l10n.profilePreferences,
+                    children: [
+                      ListenableBuilder(
+                        listenable: sl<AppLocaleController>(),
+                        builder: (context, _) => _Row(
+                          icon: Icons.translate_rounded,
+                          title: l10n.profileLanguage,
+                          value: _languages[
+                              sl<AppLocaleController>().locale.languageCode],
+                          onTap: _chooseLanguage,
+                        ),
+                      ),
+                      ListenableBuilder(
+                        listenable: sl<AppThemeController>(),
+                        builder: (context, _) {
+                          final mode = sl<AppThemeController>().themeMode;
+                          return _Row(
+                            icon: Icons.contrast_rounded,
+                            title: l10n.profileAppearance,
+                            value: _appearance(mode).$1,
+                            onTap: _chooseAppearance,
+                          );
+                        },
+                      ),
+                      _Row(
+                        icon: Icons.description_outlined,
+                        title: l10n.profileLicences,
+                        onTap: () => showLicensePage(
+                          context: context,
+                          applicationName: 'Rahhala',
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (isSignedIn)
+                    _Section(
+                      children: [
+                        _Row(
+                          icon: Icons.logout_rounded,
+                          title: l10n.profileLogout,
+                          onTap: isBusy ? null : _logOut,
+                        ),
+                        _Row(
+                          icon: Icons.delete_outline_rounded,
+                          title: l10n.profileDeleteAccount,
+                          isDestructive: true,
+                          isBusy: isBusy,
+                          onTap: isBusy ? null : _deleteAccount,
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
 
     if (widget.embedded) return content;
-
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      extendBody: true,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF3377FF).withValues(alpha: 0.18),
-              blurRadius: 30,
-              spreadRadius: 6,
-              offset: const Offset(0, 8),
+      appBar: AppBar(title: Text(l10n.profileTitle)),
+      body: SafeArea(top: false, child: content),
+    );
+  }
+}
+
+/// Who is signed in. The session keeps the name and the picture, so they are
+/// there without a connection too.
+class _Person extends StatelessWidget {
+  const _Person();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final session = sl<AuthSessionService>();
+    final email = session.email ?? '';
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 8),
+      child: Row(
+        children: [
+          Semantics(
+            label: context.l10n.a11yProfilePhoto,
+            image: true,
+            child: ProfilePicture(url: session.profileImageUrl, radius: 36),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(session.displayName, style: theme.textTheme.titleLarge),
+                if (email.isNotEmpty)
+                  Text(
+                    isolate(email),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onPrimaryContainer;
+    return Card(
+      color: theme.colorScheme.primaryContainer,
+      margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.profileGuestTitle,
+              style: theme.textTheme.titleLarge?.copyWith(color: ink),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.profileGuestMessage,
+              style: theme.textTheme.bodyLarge?.copyWith(color: ink),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => openLogin(context),
+              child: Text(l10n.authLogInOrSignUp),
             ),
           ],
         ),
-        child: FloatingActionButton(
-          onPressed: () {
-            HapticFeedback.selectionClick();
-            _showComingSoon(context.l10n.homeSearch);
-          },
-          backgroundColor: ThemeColor.primaryColor,
-          elevation: 0,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.search, color: Colors.white, size: 28),
-        ),
       ),
-      bottomNavigationBar: BottomAppBar(
-        shape: const SoftArcNotchedShape(arcWidth: 120, arcHeight: 22),
-        notchMargin: 6,
-        elevation: 0,
-        color: Colors.transparent,
-        child: RahhalaBottomBar(
-          currentIndex: 2,
-          onTap: (i) {
-            if (i == 2) return;
-            Navigator.pop(context);
-          },
-        ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.children, this.title});
+
+  final String? title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+              child: Semantics(
+                header: true,
+                child: Text(title!, style: theme.textTheme.titleMedium),
+              ),
+            ),
+          Card(
+            child: Column(
+              children: [
+                for (final (index, child) in children.indexed) ...[
+                  if (index > 0) const Divider(indent: 56),
+                  child,
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
-      body: SafeArea(child: content),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.value,
+    this.isDestructive = false,
+    this.isBusy = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? value;
+  final bool isDestructive;
+  final bool isBusy;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isDestructive ? Theme.of(context).colorScheme.error : null;
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(title, style: color == null ? null : TextStyle(color: color)),
+      subtitle: value == null ? null : Text(value!),
+      trailing: isBusy
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            )
+          : null,
+      onTap: onTap,
     );
   }
 }

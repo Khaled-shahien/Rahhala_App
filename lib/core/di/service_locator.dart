@@ -17,12 +17,15 @@ import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/network/unauthorized_interceptor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show appBuildNumber;
 import 'package:rahhala_app/core/services/image_picker_service.dart';
 import 'package:rahhala_app/core/services/image_picker_service_impl.dart';
 import 'package:rahhala_app/core/theme/theme_controller.dart';
 import 'package:rahhala_app/features/home/data/datasource/home_remote_data_source.dart';
 import 'package:rahhala_app/features/home/data/repositories/home_repository_impl.dart';
+import 'package:rahhala_app/features/home/domain/favourite_changes.dart';
 import 'package:rahhala_app/features/home/domain/repositories/home_repository.dart';
+import 'package:rahhala_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/place_details_cubit.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/review_cubit.dart';
 import 'package:rahhala_app/features/home/presentation/cubit/favourites_cubit.dart';
@@ -49,6 +52,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rahhala_app/core/localization/app_locale_controller.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_cubit.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_service.dart';
+import 'package:rahhala_app/core/update/app_update_service.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
 
 import 'package:rahhala_app/core/network/api_consumer.dart';
 import 'package:rahhala_app/core/network/dio_consumer.dart';
@@ -76,18 +81,12 @@ import 'package:rahhala_app/features/onboarding/presentation/cubit/onboarding_cu
 
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/gemini_repository.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/gemini_repository_impl.dart';
+import 'package:rahhala_app/features/ai_recommendation/data/repositories/route_repository.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/trip_options/local_trip_options_repository.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/trip_options/remote_trip_options_repository.dart';
-import 'package:rahhala_app/features/ai_recommendation/data/services/navigation_service_impl.dart';
-import 'package:rahhala_app/features/ai_recommendation/data/services/route_polling_service_impl.dart';
+import 'package:rahhala_app/features/ai_recommendation/data/services/navigation_voice.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_cubit.dart';
-import 'package:rahhala_app/features/ai_recommendation/domain/navigation/navigation_service.dart';
-import 'package:rahhala_app/features/ai_recommendation/domain/navigation/route_polling_service.dart';
-import 'package:rahhala_app/features/ai_recommendation/domain/navigation/trip_navigation_cubit.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/repositories/trip_options_repository.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/cubit/navigation_voice_cubit.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_location_tracking_service.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_navigation_voice_service.dart';
 
 // ChatBot imports
 import 'package:rahhala_app/features/chatbot/data/sources/chat_bot_api_service.dart';
@@ -135,8 +134,19 @@ Future<void> setupServiceLocator() async {
       authSessionService: sl<AuthSessionService>(),
     ),
   );
+  // A client of its own: the host of this file must not get the token.
+  sl.registerLazySingleton<AppUpdateService>(
+    () => AppUpdateService(
+      dio: Dio(BaseOptions(connectTimeout: const Duration(seconds: 5))),
+      configUrl: AppConfig.appConfigUrl,
+      currentBuild: () => int.tryParse(appBuildNumber ?? '') ?? 0,
+    ),
+  );
   sl.registerFactory<AppBootstrapCubit>(
-    () => AppBootstrapCubit(service: sl<AppBootstrapService>()),
+    () => AppBootstrapCubit(
+      service: sl<AppBootstrapService>(),
+      updates: sl<AppUpdateService>(),
+    ),
   );
   sl.registerFactory<OnboardingCubit>(
     () => OnboardingCubit(repository: sl<OnboardingRepository>()),
@@ -246,27 +256,10 @@ Future<void> setupServiceLocator() async {
       tripOptionsRepository: sl<TripOptionsRepository>(),
     ),
   );
-  sl.registerLazySingleton<NavigationVoiceCubit>(() => NavigationVoiceCubit());
-  sl.registerFactory<TripLocationTrackingService>(
-    () => TripLocationTrackingService(),
+  sl.registerLazySingleton<RouteRepository>(
+    () => RouteRepository(api: sl<ApiConsumer>()),
   );
-  sl.registerFactory<TripNavigationVoiceService>(
-    () => TripNavigationVoiceService(),
-  );
-  sl.registerFactory<NavigationService>(
-    () => NavigationServiceImpl(
-      api: sl<ApiConsumer>(),
-      locationService: sl<TripLocationTrackingService>(),
-      voiceService: sl<TripNavigationVoiceService>(),
-    ),
-  );
-  sl.registerFactory<RoutePollingService>(() => RoutePollingServiceImpl());
-  sl.registerFactory<TripNavigationCubit>(
-    () => TripNavigationCubit(
-      navigationService: sl<NavigationService>(),
-      routePollingService: sl<RoutePollingService>(),
-    ),
-  );
+  sl.registerLazySingleton<NavigationVoice>(() => NavigationVoice());
 
   sl.registerLazySingleton<ImageSearchRepository>(
     () => ImageSearchRepositoryImpl(api: sl<ApiConsumer>()),
@@ -362,8 +355,15 @@ Future<void> setupServiceLocator() async {
   // App theme controller
   sl.registerSingleton<AppThemeController>(AppThemeController());
 
+  sl.registerLazySingleton<FavouriteChanges>(() => FavouriteChanges());
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(sl<HomeRepository>(), changes: sl<FavouriteChanges>()),
+  );
   sl.registerFactory<FavouritesCubit>(
-    () => FavouritesCubit(sl<HomeRepository>()),
+    () => FavouritesCubit(
+      sl<HomeRepository>(),
+      changes: sl<FavouriteChanges>(),
+    ),
   );
 
   sl.registerLazySingleton<NearbyRemoteDataSource>(
@@ -424,6 +424,7 @@ Future<void> _clearStaleKeychainOnFreshInstall(
 void _registerSessionResetCallbacks() {
   sl<SessionManager>()
     ..registerAccountDeletedCallback(() => sl<TripStore>().deleteAll())
+    ..registerResetCallback(clearNotices)
     ..registerResetCallback(() => sl<TripCreationCubit>().reset())
     ..registerResetCallback(() => sl<ChatBotCubit>().clearConversation())
     ..registerResetCallback(() => PaintingBinding.instance.imageCache.clear())

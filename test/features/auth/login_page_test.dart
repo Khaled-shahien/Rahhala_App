@@ -1,37 +1,21 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
-import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/features/auth/domain/login/login_cubit.dart';
 import 'package:rahhala_app/features/auth/domain/login/login_state.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/login_page.dart';
 import 'package:rahhala_app/l10n/generated/app_localizations.dart';
 
-class _MockLoginCubit extends MockCubit<LoginState> implements LoginCubit {}
+import '../../helpers/test_app.dart';
 
-Widget _app(Locale locale) {
-  return ScreenUtilInit(
-    designSize: const Size(375, 812),
-    builder: (_, __) => MaterialApp(
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const LoginPage(),
-    ),
-  );
-}
+class _MockLoginCubit extends MockCubit<LoginState> implements LoginCubit {}
 
 void main() {
   late _MockLoginCubit cubit;
+
+  setUpAll(loadAppFont);
 
   setUp(() async {
     await sl.reset();
@@ -47,15 +31,12 @@ void main() {
   tearDown(() async => sl.reset());
 
   Future<void> pump(WidgetTester tester, Locale locale) async {
-    AppMessages.localeResolver = () => locale;
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_app(locale));
+    await pumpPage(tester, const LoginPage(), language: locale.languageCode);
     await tester.pumpAndSettle();
   }
 
-  Finder loginButton(AppLocalizations l10n) => find.text(l10n.authLogIn);
+  Finder loginButton(AppLocalizations l10n) =>
+      find.widgetWithText(FilledButton, l10n.authLogIn);
 
   testWidgets('shows localized validation errors and does not submit',
       (tester) async {

@@ -1,149 +1,69 @@
 # Rahhala App
 
-Rahhala is a Flutter travel companion app for discovering places, planning trips, getting AI-assisted recommendations, searching by image, browsing nearby places, and managing saved trips and profile settings.
+[![CI](https://github.com/Khaled-shahien/Rahhala_App/actions/workflows/ci.yml/badge.svg)](https://github.com/Khaled-shahien/Rahhala_App/actions/workflows/ci.yml)
 
-The current app is built as a feature-first Flutter project using Cubit/BLoC, GetIt dependency injection, Dio networking, GoRouter routing, secure token storage, Arabic/English localization, and light/dark themes.
+Rahhala is a travel companion for Android and iOS, in Arabic and English. It
+finds places by words, by country or by a photo, lets AI write a trip day by
+day, and stays useful during the trip: the plan is on the phone, also without
+internet.
 
 ## Screenshots
 
-Captured from the running app on Android.
+Taken from the running app on an Android emulator. The places, people and plans
+are sample data of the local server in [`tool/mock_api.dart`](tool/mock_api.dart).
 
-| Splash | Onboarding 1 | Onboarding 2 | Onboarding 3 |
+| Places | A trip | A day of the trip | The map of a day |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/01-splash.png" width="200" alt="Splash screen"> | <img src="docs/screenshots/02-onboarding-1.png" width="200" alt="Onboarding screen 1"> | <img src="docs/screenshots/03-onboarding-2.png" width="200" alt="Onboarding screen 2"> | <img src="docs/screenshots/04-onboarding-3.png" width="200" alt="Onboarding screen 3"> |
+| <img src="docs/screenshots/01-places.png" width="200" alt="The start page with a search field, countries and places"> | <img src="docs/screenshots/02-trip.png" width="200" alt="A trip to Luxor with its dates and the packing list"> | <img src="docs/screenshots/03-day.png" width="200" alt="The stops of a day, the first one is ticked"> | <img src="docs/screenshots/04-map.png" width="200" alt="A map with three stops and the button to start guidance"> |
 
-| Welcome | Login | Sign up | OTP |
+| Packing list | Nearby | ANIS | Arabic, dark |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/05-welcome.png" width="200" alt="Welcome screen"> | <img src="docs/screenshots/06-login.png" width="200" alt="Login screen"> | <img src="docs/screenshots/07-sign-up.png" width="200" alt="Signup screen"> | <img src="docs/screenshots/08-otp.png" width="200" alt="OTP screen"> |
-
-| Home | Settings | AI trip 1 | AI trip 2 |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/09-home.png" width="200" alt="Home screen"> | <img src="docs/screenshots/10-settings.png" width="200" alt="Settings screen"> | <img src="docs/screenshots/11-ai-question-1.png" width="200" alt="AI trip question screen 1"> | <img src="docs/screenshots/12-ai-question-2.png" width="200" alt="AI trip question screen 2"> |
-
-| AI trip 3 | AI loading |
-|:---:|:---:|
-| <img src="docs/screenshots/13-ai-question-3.png" width="200" alt="AI trip question screen 3"> | <img src="docs/screenshots/14-ai-loading.png" width="200" alt="AI loading screen"> |
+| <img src="docs/screenshots/05-packing.png" width="200" alt="A packing list with three of nine things packed"> | <img src="docs/screenshots/06-nearby.png" width="200" alt="Places around the traveler on a map and in a list"> | <img src="docs/screenshots/07-anis.png" width="200" alt="A conversation with the assistant ANIS"> | <img src="docs/screenshots/08-arabic-dark.png" width="200" alt="The list of trips in Arabic with the dark theme"> |
 
 ## Features
 
-### Startup, Routing, and Session
+**Places**
+- Search in Arabic or English, by country, or with a photo.
+- Details with things to do, hotels, restaurants and reviews. Your own review
+  can be changed or deleted.
+- Favourites that stay the same on every tab, with undo.
+- Nearby places as a list and on a map, with directions in the maps app.
 
-- Splash startup flow with bootstrap logic.
-- Onboarding flow stored with local preferences.
-- Public and protected routes using `go_router`.
-- Guest entry support for the home screen.
-- Secure auth token storage using `flutter_secure_storage`.
-- Session hydration through `AuthSessionService` and `TokenStorage`.
+**Trips**
+- An AI plan for any country (season, budget, interests) or for a governorate
+  of Egypt.
+- The waiting page can be left: the app tells when the plan is ready.
+- Every plan is kept on the phone and can be opened without internet. With an
+  account it can also be saved there.
+- A start date, so that the plan shows real dates and the current day.
+- Stops to tick off, a map of each day, the way between the stops, and spoken
+  guidance along it.
+- A packing list with ideas that fit the season and the destination.
+- Another version of a plan, with a way back to the one before.
+- The whole plan as text to share.
 
-### Authentication
+**ANIS, the travel assistant**
+- Questions and answers in both languages, with lists and headings, and a way
+  to send a failed message again.
 
-- Welcome screen.
-- Login.
-- Registration.
-- Forgot password.
-- OTP verification.
-- Reset password before login.
-- Change/reset password while logged in.
-- Route guards for protected screens.
+**Account**
+- Sign up, log in, reset the password with a code, edit the profile, delete the
+  account. Guests can use places, plans and the assistant.
+- Language (Arabic, English) and appearance (light, dark, same as the phone).
 
-### Home and Places
-
-- Home discovery feed from the backend.
-- Place cards with cached network images.
-- Place details page.
-- Ratings and review summaries.
-- Add, edit, and delete reviews.
-- Favourites screen and favourite/unfavourite actions.
-
-### Nearby Places
-
-- Location permission flow.
-- GPS-based nearby place loading using `geolocator`.
-- Nearby places list.
-- Map support through `flutter_map` and `latlong2`.
-- Guest restrictions for location-dependent flows.
-
-### AI Trip Recommendation
-
-- Multi-step AI trip wizard.
-- Trip info, budget range, and interests selection.
-- Trip option fallback from `assets/config/trip_options.json`.
-- Gemini-backed trip generation.
-- Save trip endpoint integration.
-- Regenerate trip endpoint integration.
-- Trip details screen with day-by-day itinerary.
-- Route/navigation service integration.
-- Voice guidance support through `flutter_tts`.
-
-### Custom Trip Planner
-
-- Custom trip splash/loading screen.
-- Custom trip input flow.
-- Backend integration for generating a specific plan.
-- Domain entities and models for activities, transportation, days, and trip data.
-
-### Trip History
-
-- My trips endpoint integration.
-- Trip history list.
-- Trip history details screen.
-
-### Image Search
-
-- Camera/gallery image acquisition.
-- Image upload search endpoint.
-- Image search results screen.
-- Search bar entry point from the home screen.
-
-### Chatbot
-
-- Floating ANIS assistant entry from the main shell.
-- Chat screen with bubbles, input field, and typing indicator.
-- Send message and stream message use cases.
-- Chat context create, update, get, and discard flows.
-- Separate Dio client for chatbot backend.
-
-### Profile and Settings
-
-- Profile screen.
-- Edit profile screen.
-- Profile photo picking and upload.
-- Language picker for Arabic and English.
-- Light/dark theme persistence.
-- Logout/session cleanup.
-
-### Localization and Theming
-
-- Generated Flutter localization files in `lib/l10n/generated`.
-- Arabic and English ARB files in `lib/l10n`.
-- Cairo font family.
-- Material-style light and dark themes.
-- Persistent locale and theme controllers.
-
-### Observability
-
-- Logger wrapper through `logger`.
-- Optional Firebase Analytics service.
-- Optional Firebase Crashlytics service.
-- Analytics and crash reporting are disabled by default and can be enabled with build flags.
+**For the owner**
+- With an address in `APP_CONFIG_URL`, the app can ask for a newer version or
+  show that the backend is being worked on (`docs/DECISIONS.md`, D-15).
 
 ## Tech stack
 
-- Flutter
-- Dart `>=3.3.0 <4.0.0`
-- Material UI
-- `flutter_bloc` for Cubit/BLoC state management
-- `get_it` for dependency injection
-- `go_router` for routing
-- `dio` for HTTP calls
-- `flutter_secure_storage` and `shared_preferences` for storage
-- `flutter_localizations` and ARB files for localization
-- `flutter_screenutil` for responsive sizing
-- `flutter_map`, `latlong2`, and `geolocator` for maps/location
-- `camera`, `image_picker`, and `photo_manager` for image capture/selection
-- `cached_network_image` and `shimmer` for image/loading UX
-- `flutter_tts` for trip navigation voice prompts
-- Firebase Analytics and Crashlytics as optional services
+- Flutter 3.47.9, Dart `>=3.3.0 <4.0.0`
+- `flutter_bloc` (Cubit), `get_it`, `go_router`, `dio`, `dartz`
+- `flutter_secure_storage` for the session, `shared_preferences` for settings,
+  files in the private storage of the app for trips
+- `flutter_map` with OpenStreetMap, `geolocator`, `flutter_tts`
+- `image_picker`, `cached_network_image`, `share_plus`, `lottie`
+- Firebase Analytics and Crashlytics are prepared and turned off
 
 ## Architecture
 
@@ -152,37 +72,21 @@ The project uses a feature-first structure with shared infrastructure under `cor
 ```text
 lib/
   main.dart
-  core/
-    analytics/
-    auth/
-    components/
-    constants/
-    crash/
-    di/
-    errors/
-    localization/
-    logging/
-    network/
-    routing/
-    services/
-    startup/
-    theme/
-    utils/
-    widgets/
+  core/                 shared by all features
+    auth/ config/ di/ errors/ localization/ logging/ network/
+    routing/ startup/ theme/ update/ utils/ widgets/
   features/
-    ai_recommendation/
-    auth/
-    chatbot/
-    custom_trip/
-    home/
-    image_search/
-    navigation/
-    nearby/
+    ai_recommendation/  questions, plan page, route map, guidance
+    auth/               welcome, sign-in, password, the page with the tabs
+    chatbot/            ANIS
+    custom_trip/        trips inside Egypt
+    home/               places, details, reviews, favourites
+    image_search/       search with a photo
+    nearby/             places around the traveler
     onboarding/
     profile/
     splash/
-    trip_history/
-    trip_type_selection/
+    trip_history/       trips on the phone and in the account
 ```
 
 Most feature modules follow this shape where needed:
@@ -204,30 +108,6 @@ feature/
     cubit/
 ```
 
-### App flow
-
-```mermaid
-graph TD
-    A[Splash] --> B{First launch?}
-    B -->|Yes| C[Onboarding]
-    B -->|No| D{Has auth token?}
-    C --> E[Welcome]
-    E --> F[Login / Signup]
-    E --> G[Continue as guest]
-    F --> H[Home Shell]
-    G --> H
-    D -->|Yes| H
-    D -->|No| E
-    H --> I[Discover Places]
-    H --> J[Favourites]
-    H --> K[Nearby]
-    H --> L[AI / Custom Trip]
-    H --> M[Profile]
-    H --> N[ANIS Chatbot]
-    L --> O[Trip Details]
-    O --> P[Trip History]
-```
-
 ### API integration
 
 The app currently talks to two backend services:
@@ -237,31 +117,24 @@ The app currently talks to two backend services:
 
 Important endpoint groups are centralized in `lib/core/network/end_points.dart`.
 
-### Assets
+### Where a trip lives
 
-Configured asset folders:
+`TripHistoryRepository` writes every plan to `TripStore` (one file per trip, one
+folder per account or for the guest) before it is shown. What the traveler adds
+(start date, visited stops, packing list) stays in that file. The account gets a
+trip only when the traveler saves it there. `docs/DECISIONS.md` has the reasons.
 
-```yaml
-assets:
-  - assets/images/
-  - assets/animations/
-  - assets/config/
-```
+### Design
 
-Main asset groups:
-
-- `assets/images/` for logos, illustrations, icons, and empty states.
-- `assets/animations/` for Lottie animation files.
-- `assets/config/trip_options.json` for local AI trip option fallback.
-- `assets/fonts/` for Cairo and Aldhabi font files.
-
-README screenshots live in `docs/screenshots/` and are not bundled with the app.
+`lib/core/theme/app_theme.dart` holds the colours, type and shapes of both
+themes; pages take everything from it. `lib/core/widgets` has the shared parts:
+messages for empty and failed states, skeletons, sheets, form fields, pictures.
 
 ## Getting started
 
 ### Prerequisites
 
-- Flutter SDK compatible with Dart `>=3.3.0 <4.0.0`
+- Flutter 3.47 or newer
 - Android Studio or Visual Studio Code with Flutter/Dart plugins
 - Android SDK for Android builds
 - Xcode for iOS builds on macOS
@@ -283,9 +156,9 @@ flutter run
 To run a specific flavor:
 
 ```bash
-flutter run --flavor development --dart-define=APP_FLAVOR=development
-flutter run --flavor staging --dart-define=APP_FLAVOR=staging
-flutter run --flavor production --dart-define=APP_FLAVOR=production
+flutter run --flavor development --dart-define-from-file=config/development.json
+flutter run --flavor staging --dart-define-from-file=config/staging.json
+flutter run --flavor production --dart-define-from-file=config/production.json
 ```
 
 Flavors work on Android and iOS. On iOS each flavor is an Xcode scheme with its own `Debug-`, `Profile-` and `Release-<flavor>` configurations. The bundle IDs match Android: `com.rahhala.app.dev`, `com.rahhala.app.staging` and `com.rahhala.app`.
@@ -319,7 +192,7 @@ flutter test
 flutter test --coverage
 
 # Format code
-dart format .
+dart format lib test tool
 
 # Regenerate localization files if ARB files change
 flutter gen-l10n
@@ -327,20 +200,26 @@ flutter gen-l10n
 
 ## Testing
 
-The repository includes unit and integration-style tests for several areas:
-
-- Startup/bootstrap behavior.
-- Auth Cubits and post-login session handling.
-- Profile and edit profile Cubits.
-- AI trip navigation Cubit.
-- Image search Cubit.
-- Trip details in Arabic and English, and long texts in the trip header.
-- Chatbot and Gemini endpoint verification files.
-
-Run all tests with:
-
 ```bash
 flutter test
+```
+
+411 tests run without a network. They cover the logic (validation, search,
+dates, routes, guidance, storage, sessions, repositories) and the pages:
+
+- `test/accessibility_test.dart` opens every page in both languages and themes
+  and checks touch targets, labels, contrast, and 200% text on a small phone.
+- `test/app_flows_test.dart` does the main tasks on the real app with a sample
+  backend.
+- `test/integration` checks the live endpoints. These tests are skipped unless
+  they are asked for.
+
+To use the app without the real backend, start the sample server and run the app
+with the config that points to it (from an Android emulator):
+
+```bash
+dart run tool/mock_api.dart
+flutter run --flavor development --dart-define-from-file=config/local.json
 ```
 
 GitHub Actions runs formatting, analysis and tests, an Android release bundle
@@ -350,17 +229,14 @@ and an iOS build without code signing on every pull request to `main`.
 
 ```bash
 # Android APK
-flutter build apk --release --flavor production --dart-define=APP_FLAVOR=production
+flutter build apk --release --flavor production --dart-define-from-file=config/production.json
 
 # Android App Bundle
-flutter build appbundle --release --flavor production --dart-define=APP_FLAVOR=production
-
-# Web
-flutter build web --release --dart-define=APP_FLAVOR=production
-
-# Windows
-flutter build windows --release --dart-define=APP_FLAVOR=production
+flutter build appbundle --release --flavor production --dart-define-from-file=config/production.json
 ```
+
+The folders for web and desktop are there, but only Android and iOS are built
+and tested. Trips are kept in files, which a browser does not offer.
 
 Release signing can be configured with a `key.properties` file. If release signing values are not present, the Android Gradle setup falls back to debug signing for local release builds.
 
@@ -377,19 +253,11 @@ backend integrations.
 - Main API base URL: `https://rahhallaweb2026.runasp.net`
 - Chatbot API base URL: `https://express-js-on-vercel-ten-roan-21.vercel.app`
 
-### Not implemented yet
+### Not there yet
 
-- Subscriptions, premium paywalls, and in-app purchases
-- Ads or rewarded-ad flows
-- Offline trip downloads and offline navigation
-- Full social login SDK integration
-- Push/local notification pipeline
-
-### Development notes
-
-- Some heavy screens still contain mixed UI and orchestration logic and can be refactored later.
-- Route guards and secure token storage are already in place.
-- Localization and theme switching are functional.
+- Offline maps: the tile server of OpenStreetMap does not allow bulk downloads.
+- Bookings and payments. The costs of a plan are estimates of the AI.
+- Push notifications.
 
 ## License
 

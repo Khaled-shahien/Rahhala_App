@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rahhala_app/core/theme/status_bar.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
 import 'package:rahhala_app/core/auth/session_manager.dart';
-import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/constants/app_assets.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
-import 'package:rahhala_app/features/auth/presentation/pages/home_page.dart';
-import 'package:rahhala_app/features/auth/presentation/pages/login_page.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
-import 'package:rahhala_app/core/widgets/background_decorator.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
+import 'package:rahhala_app/core/widgets/login_prompt.dart';
+import 'package:rahhala_app/features/auth/presentation/pages/home_page.dart';
 
+/// The start for everybody who is not signed in: an account, or a look
+/// around without one.
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
 
@@ -31,125 +32,93 @@ class _WelcomePageState extends State<WelcomePage> {
     if (reason != SessionEndReason.expired) return;
     showAppNotification(
       context: context,
-      title: context.l10n.commonError,
-      message: context.l10n.errorSessionExpired,
-      isError: true,
+      title: context.l10n.errorSessionExpired,
+      kind: NoticeKind.info,
+    );
+  }
+
+  Future<void> _continueAsGuest() async {
+    await sl<AuthSessionService>().clearSession();
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const HomePage(isGuest: true)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    const Color brandDarkBlue = Color(0xFF0D1B2A);
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
-    void navigateToLogin() {
-      Navigator.of(context).push(PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const LoginPage(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          const begin = Offset(1.0, 0.0);
-          const end = Offset.zero;
-          const curve = Curves.easeInOut;
-          var tween =
-              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-          return SlideTransition(
-              position: animation.drive(tween), child: child);
-        },
-      ));
-    }
+    final picture = Image.asset(
+      AppAssets.welcome,
+      fit: BoxFit.cover,
+      alignment: Alignment.topCenter,
+      width: double.infinity,
+      height: double.infinity,
+      semanticLabel: 'Rahhala',
+      color: isDark ? const Color(0x33000000) : null,
+      colorBlendMode: isDark ? BlendMode.darken : null,
+    );
+    final panel = SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.authWelcomeSlogan,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => openLogin(context),
+                child: Text(l10n.authLogInOrSignUp),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                onPressed: _continueAsGuest,
+                child: Text(l10n.authContinueAsGuest),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
 
-    Future<void> continueAsGuest() async {
-      await sl<AuthSessionService>().clearSession();
-      if (!context.mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const HomePage(isGuest: true)),
-      );
-    }
-
-    return Scaffold(
-      body: BackgroundDecorator(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              AppAssets.imagesWelcomerahhla,
-              fit: BoxFit.cover,
-            ),
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 40.h),
-                child: Column(
-                  children: [
-                    SizedBox(height: 210.h),
-                    Text(
-                      context.l10n.authWelcomeSlogan,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: brandDarkBlue.withValues(alpha: 0.8),
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    Row(
+    return AnnotatedRegion(
+      // The sky of the picture is light in both themes.
+      value: statusBarOn(Brightness.light),
+      child: Scaffold(
+        body: LayoutBuilder(
+          builder: (context, constraints) =>
+              constraints.maxWidth > constraints.maxHeight
+                  ? Row(
                       children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: navigateToLogin,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: brandDarkBlue,
-                              foregroundColor: Colors.white,
-                              padding: EdgeInsets.symmetric(vertical: 10.h),
-                              elevation: 2,
-                              // --- التعديل هنا (إضافة البوردر) ---
-                              side: const BorderSide(
-                                color: Colors
-                                    .white24, // لون بوردر خفيف عشان ينطق الزرار
-                                width: 1.5,
-                              ),
-                              // ---------------------------------
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30.r),
-                              ),
-                            ),
-                            child: Text(
-                              context.l10n.authGetStarted,
-                              style: TextStyle(
-                                  fontSize: 23.sp, fontWeight: FontWeight.bold),
-                            ),
+                        Expanded(child: picture),
+                        Expanded(child: SafeArea(child: Center(child: panel))),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        Expanded(child: picture),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: constraints.maxHeight * 0.6,
                           ),
-                        ),
-                        SizedBox(width: 30.w),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: continueAsGuest,
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(vertical: 10.h),
-                              side: const BorderSide(
-                                  color: brandDarkBlue, width: 1.5),
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.5),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30.r),
-                              ),
-                            ),
-                            child: Text(
-                              context.l10n.authGuest,
-                              style: TextStyle(
-                                color: brandDarkBlue,
-                                fontSize: 26.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                          child: SafeArea(top: false, child: panel),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -41,7 +41,7 @@ These steps can't be done from the codebase: they need console access, credentia
 
 ## Recommended follow-ups (not blockers)
 
-13. Upgrade the deferred majors one at a time, each with a full regression pass (DECISIONS D-07): `go_router` 18, `flutter_secure_storage` 11 (read the Android migration notes, since stored tokens may need re-login), `flutter_map` 8, `geolocator` 14, `firebase_*` majors, `camera` 0.12.
+13. Upgrade the deferred majors one at a time, each with a full regression pass (DECISIONS D-07): `go_router` 18, `flutter_secure_storage` 11 (read the Android migration notes, since stored tokens may need re-login), `flutter_map` 8, `geolocator` 14, `firebase_*` majors.
 14. Switch to the **stable** Flutter channel for release builds. This machine is on beta 3.48.0-0.5.pre; CI pins stable.
 15. Run a profile-mode session on a mid-range Android device (Phase 4 metrics that need hardware): `flutter run --profile --flavor development --dart-define-from-file=config/development.json`, then record frame times on Home, Trip Details and Trip History Detail in DevTools.
-16. Replace the 1.39 MB `assets/images/logo.svg` (it embeds a raster image) with a true vector or an optimized PNG/WebP export from the designer.
+16. Ask the designer for a vector of the logo. The app uses 720 px WebP exports (`assets/images/logo.webp`, `logo_dark.webp`), because the old `logo.svg` only wrapped a picture.

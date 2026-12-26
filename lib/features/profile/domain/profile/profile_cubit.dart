@@ -47,62 +47,6 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
   }
 
-  Future<void> uploadPhoto(String filePath) async {
-    emit(ProfileActionLoading());
-    final res = await _guard(() => repo.uploadPhoto(filePath: filePath));
-    if (isClosed) return;
-    await res.fold(
-      (failure) async => emit(ProfileFailure(failure.message)),
-      (success) async {
-        final detailsRes = await _guard(repo.getDetails);
-        if (isClosed) return;
-        await detailsRes.fold(
-          (_) async => emit(ProfileActionSuccess(success)),
-          (details) async {
-            final imageUrl = details.profileImageUrl;
-            await _authSessionService.saveSession(
-              fullName: details.fullName.trim(),
-              profileImageUrl:
-                  (imageUrl != null && imageUrl.isNotEmpty) ? imageUrl : null,
-            );
-            if (isClosed) return;
-            emit(ProfileActionSuccess(success));
-            emit(ProfileLoaded(details));
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> editProfile({
-    required String fullName,
-    String? phoneNumber,
-    String? country,
-    String? birthDate,
-    String? gender,
-  }) async {
-    emit(ProfileActionLoading());
-    final res = await _guard(
-      () => repo.editProfile(
-        fullName: fullName,
-        phoneNumber: phoneNumber,
-        country: country,
-        birthDate: birthDate,
-        gender: gender,
-      ),
-    );
-    if (isClosed) return;
-    await res.fold(
-      (failure) async => emit(ProfileFailure(failure.message)),
-      (success) async {
-        await _authSessionService.saveSession(fullName: fullName);
-        if (isClosed) return;
-        emit(ProfileActionSuccess(success));
-        await fetch();
-      },
-    );
-  }
-
   Future<void> changePassword({
     required String oldPassword,
     required String newPassword,

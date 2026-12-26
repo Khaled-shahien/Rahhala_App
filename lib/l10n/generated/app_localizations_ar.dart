@@ -15,25 +15,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonCancel => 'إلغاء';
 
   @override
-  String get commonBack => 'رجوع';
-
-  @override
   String get commonError => 'خطأ';
 
   @override
-  String get commonSuccess => 'تم بنجاح';
-
-  @override
-  String get commonComingSoon => 'قريباً...';
-
-  @override
-  String get commonGotIt => 'حسناً';
-
-  @override
   String get commonUnknownError => 'خطأ غير معروف';
-
-  @override
-  String get commonOr => 'أو';
 
   @override
   String get commonDelete => 'حذف';
@@ -48,31 +33,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routerPageNotFound => 'الصفحة غير موجودة';
 
   @override
-  String get routerGoHome => 'الرئيسية';
-
-  @override
-  String routerFeatureTitle(Object featureName) {
-    return '$featureName';
-  }
-
-  @override
-  String routerFeatureUnderDevelopment(Object featureName) {
-    return '$featureName - قريباً!';
-  }
-
-  @override
-  String get routerTripPlanner => 'مخطط الرحلات';
-
-  @override
-  String get routerDestinations => 'الوجهات';
-
-  @override
-  String routerDestinationDetails(Object id) {
-    return 'تفاصيل الوجهة ($id)';
-  }
-
-  @override
-  String get splashAppName => 'رحّالة';
+  String get routerGoHome => 'العودة إلى الرئيسية';
 
   @override
   String get splashSubtitle => 'رفيق سفرك';
@@ -87,54 +48,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingStart => 'ابدأ';
 
   @override
-  String get onboardingTagline => 'رحلات مُعدّة بعناية، خصيصاً لك';
+  String get onboardingTitle1 => 'اكتشف أماكن مذهلة';
 
   @override
-  String get onboardingTitle1 => 'اكتشف';
+  String get onboardingDesc1 => 'من النيل إلى الصحراء، رحلتك تبدأ من هنا.';
 
   @override
-  String get onboardingSubtitle1 => 'وجهات\nمذهلة';
+  String get onboardingTitle2 => 'صمّم رحلتك';
 
   @override
-  String get onboardingDesc1 =>
-      'من النيل إلى الصحراء — رحلتك\nالمصرية تبدأ من هنا.';
+  String get onboardingDesc2 =>
+      'اعثر على الأماكن والتجارب التي تناسبك، يومًا بيوم.';
 
   @override
-  String get onboardingTitle2 => 'صمّم';
+  String get onboardingTitle3 => 'جاهز للاستكشاف؟';
 
   @override
-  String get onboardingSubtitle2 => 'رحلتك';
+  String get onboardingDesc3 => 'خطتك تبقى على هاتفك، حتى دون إنترنت.';
 
   @override
-  String get onboardingDesc2 => 'اعثر على الوجهات والتجارب\nالتي تناسب ذوقك.';
-
-  @override
-  String get onboardingTitle3 => 'جاهز';
-
-  @override
-  String get onboardingSubtitle3 => 'للاستكشاف؟';
-
-  @override
-  String get onboardingDesc3 => 'مغامرتك المخصصة بانتظارك —\nلنبدأ الرحلة!';
-
-  @override
-  String get authWelcomeBackTitle => 'مرحباً بعودتك';
+  String get authWelcomeBackTitle => 'مرحبًا بعودتك';
 
   @override
   String get authWelcomeBackSubtitle =>
-      'سجّل دخولك لمواصلة استكشاف الرحلات المميزة.';
+      'سجّل الدخول لتجد رحلاتك وأماكنك المفضلة.';
 
   @override
   String get authEmailLabel => 'البريد الإلكتروني';
 
   @override
-  String get authEmailHint => 'أدخل بريدك الإلكتروني';
-
-  @override
   String get authPasswordLabel => 'كلمة المرور';
-
-  @override
-  String get authPasswordHint => 'أدخل كلمة المرور';
 
   @override
   String get authHidePassword => 'إخفاء كلمة المرور';
@@ -146,48 +89,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authForgotPassword => 'نسيت كلمة المرور؟';
 
   @override
-  String get authLoggingIn => 'جاري الدخول...';
+  String get authLoggingIn => 'جارٍ الدخول...';
 
   @override
   String get authLogIn => 'تسجيل الدخول';
 
   @override
-  String get authWelcomeBackNotifTitle => 'مرحباً بعودتك';
-
-  @override
-  String get authWelcomeBackNotifMessage => 'لنستكشف شيئاً جديداً اليوم.';
-
-  @override
   String authWelcomeBackUser(Object name) {
-    return 'مرحباً بعودتك، $name!';
+    return 'مرحبًا بعودتك، $name!';
   }
-
-  @override
-  String get authSecureSignIn => 'تسجيل دخول آمن لمتابعة رحلتك.';
 
   @override
   String get authCreateAccountTitle => 'إنشاء حساب';
 
   @override
-  String get authCreateAccountSubtitle => 'أدخل بياناتك أدناه للتسجيل';
+  String get authCreateAccountSubtitle =>
+      'تبقى رحلاتك وأماكنك المفضلة معك على كل هاتف.';
 
   @override
   String get authFullNameLabel => 'الاسم الكامل';
 
   @override
-  String get authFullNameHint => 'أدخل اسمك الكامل';
-
-  @override
   String get authPhoneLabel => 'رقم الهاتف';
 
   @override
-  String get authPhoneHint => 'أدخل رقم هاتفك';
-
-  @override
   String get authConfirmPasswordLabel => 'تأكيد كلمة المرور';
-
-  @override
-  String get authConfirmPasswordHint => 'أعد إدخال كلمة المرور';
 
   @override
   String get authCountryLabel => 'الدولة';
@@ -196,7 +122,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authCountryHint => 'اختر دولتك';
 
   @override
-  String get authCreatingAccount => 'جاري الإنشاء...';
+  String get authCreatingAccount => 'جارٍ إنشاء الحساب...';
 
   @override
   String get authCreateAccount => 'إنشاء حساب';
@@ -205,126 +131,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authAlreadyHaveAccount => 'لديك حساب بالفعل؟';
 
   @override
-  String get authSignUp => 'تسجيل';
-
-  @override
-  String get authGuest => 'ضيف';
-
-  @override
-  String get authGetStarted => 'ابدأ';
-
-  @override
-  String get authWelcomeSlogan => 'كل مكان يحكي قصة.. ابدأ قصتك اليوم!';
+  String get authWelcomeSlogan => 'لكل مكان حكاية، فابدأ حكايتك اليوم.';
 
   @override
   String get authDontHaveAccount => 'ليس لديك حساب؟';
 
   @override
-  String get authForgotPasswordTitle => 'نسيت كلمة المرور';
+  String get authForgotPasswordTitle => 'نسيت كلمة المرور؟';
 
   @override
   String get authForgotPasswordDesc =>
-      'أدخل عنوان بريدك الإلكتروني أدناه وسنرسل لك رمز تحقق لإعادة تعيين كلمة المرور.';
+      'أدخل بريدك الإلكتروني، وسنرسل لك رمزًا لاختيار كلمة مرور جديدة.';
 
   @override
-  String get authEmailAddress => 'البريد الإلكتروني';
-
-  @override
-  String get authSendingCode => 'جاري الإرسال...';
+  String get authSendingCode => 'جارٍ الإرسال...';
 
   @override
   String get authSendCode => 'إرسال الرمز';
 
   @override
-  String get authRememberedPassword => 'تذكرت كلمة المرور؟';
+  String get authVerifyCodeTitle => 'أدخل الرمز';
 
   @override
-  String get authBackToLogin => 'العودة لتسجيل الدخول';
+  String get authVerified => 'الرمز صحيح';
 
   @override
-  String get authVerifyCodeTitle => 'تحقق من الرمز';
-
-  @override
-  String get authVerifyCodeSignUpDesc =>
-      'أدخل رمز التحقق المكون من 6 أرقام المرسل إلى بريدك الإلكتروني لتفعيل حسابك.';
-
-  @override
-  String get authVerifyCodeResetDesc =>
-      'أدخل رمز التحقق المكون من 6 أرقام المرسل إلى بريدك الإلكتروني لإعادة تعيين كلمة المرور.';
-
-  @override
-  String get authVerified => 'تم التحقق';
-
-  @override
-  String get authEnterOtp => 'يرجى إدخال الرمز المكون من 6 أرقام.';
+  String get authEnterOtp => 'أدخل الرمز المكوّن من 6 أرقام.';
 
   @override
   String get authContinue => 'متابعة';
 
   @override
-  String get authResetPasswordTitle => 'إعادة تعيين كلمة المرور';
-
-  @override
-  String get authResetPasswordHint =>
-      'استخدم 8+ أحرف مع أحرف كبيرة/صغيرة ورقم ورمز';
+  String get authResetPasswordTitle => 'كلمة مرور جديدة';
 
   @override
   String get authNewPassword => 'كلمة المرور الجديدة';
 
   @override
-  String get authNewPasswordHint => 'أدخل كلمة المرور الجديدة';
-
-  @override
   String get authConfirmNewPassword => 'تأكيد كلمة المرور الجديدة';
 
   @override
-  String get authConfirmNewPasswordHint => 'أعد إدخال كلمة المرور الجديدة';
+  String get authResetting => 'جارٍ الحفظ...';
 
   @override
-  String get authResetting => 'جاري الإعادة...';
+  String get authResetPassword => 'حفظ كلمة المرور الجديدة';
 
   @override
-  String get authResetPassword => 'إعادة تعيين كلمة المرور';
-
-  @override
-  String get authUpdating => 'جاري التحديث...';
-
-  @override
-  String get authUpdateAccountPassword => 'تحديث كلمة مرور حسابك';
+  String get authUpdating => 'جارٍ الحفظ...';
 
   @override
   String get authNewPasswordMustDiffer =>
-      'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور السابقة';
+      'اختر كلمة مرور لم تستخدمها هنا من قبل.';
 
   @override
   String get authCurrentPassword => 'كلمة المرور الحالية';
 
   @override
-  String get authCurrentPasswordHint => 'أدخل كلمة المرور الحالية';
-
-  @override
-  String get authPasswordRequired => 'كلمة المرور مطلوبة';
+  String get authPasswordRequired => 'أدخل كلمة المرور.';
 
   @override
   String get passwordRule8Chars => '8 أحرف أو أكثر';
 
   @override
-  String get passwordRuleUppercase => 'حرف كبير واحد على الأقل';
+  String get passwordRuleUppercase => 'حرف إنجليزي كبير (A إلى Z)';
 
   @override
-  String get passwordRuleLowercase => 'حرف صغير واحد على الأقل';
+  String get passwordRuleLowercase => 'حرف إنجليزي صغير (a إلى z)';
 
   @override
-  String get passwordRuleNumber => 'رقم واحد على الأقل';
+  String get passwordRuleNumber => 'رقم';
 
   @override
-  String get passwordRuleSpecial => 'رمز خاص واحد على الأقل';
+  String get passwordRuleSpecial => 'رمز مثل ! أو @';
 
   @override
-  String get profileTitle => 'الملف الشخصي';
-
-  @override
-  String get profileNoEmail => 'لا يوجد بريد';
+  String get profileTitle => 'حسابي';
 
   @override
   String get profileAccount => 'الحساب';
@@ -333,34 +214,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePreferences => 'التفضيلات';
 
   @override
-  String get profileSupport => 'الدعم';
-
-  @override
-  String get profileDangerZone => 'منطقة الخطر';
-
-  @override
-  String get profileEdit => 'تعديل الملف الشخصي';
-
-  @override
-  String get profilePlanHistory => 'سجل الخطط';
+  String get profileEdit => 'تعديل بياناتي';
 
   @override
   String get profileChangePassword => 'تغيير كلمة المرور';
 
   @override
-  String get profileNotification => 'الإشعارات';
-
-  @override
   String get profileLanguage => 'اللغة';
 
   @override
-  String get profilePlans => 'الخطط';
-
-  @override
   String get profileAppearance => 'المظهر';
-
-  @override
-  String get profileHelpSupport => 'المساعدة والدعم';
 
   @override
   String get profileLogout => 'تسجيل الخروج';
@@ -369,10 +232,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileDeleteAccount => 'حذف الحساب';
 
   @override
-  String get profileDeleteAccountConfirm => 'حذف حسابك نهائياً؟';
+  String get profileDeleteAccountConfirm => 'هل تريد حذف حسابك نهائيًا؟';
 
   @override
-  String get profileLogoutConfirm => 'تسجيل الخروج من حسابك؟';
+  String get profileLogoutConfirm => 'هل تريد تسجيل الخروج؟';
 
   @override
   String get profileDeleteAction => 'حذف';
@@ -381,225 +244,141 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileLogoutAction => 'خروج';
 
   @override
-  String get profileLanguageBottomSheetTitle => 'اختر لغة التطبيق';
-
-  @override
-  String get profileLanguageBottomSheetSubtitle => 'يتم تطبيق التغييرات فوراً';
-
-  @override
-  String get languageEnglish => 'الإنجليزية';
-
-  @override
-  String get languageArabic => 'العربية';
-
-  @override
-  String get homeWelcomeGuest => 'أهلاً، ضيف!';
+  String get homeWelcomeGuest => 'أهلًا بك!';
 
   @override
   String homeWelcomeUser(Object name) {
-    return 'أهلاً، $name!';
+    return 'أهلًا، $name!';
   }
 
   @override
-  String get homeExploreDestinations => 'استكشف وجهات مذهلة';
+  String get navHome => 'استكشف';
 
   @override
-  String get homeWishlist => 'قائمة الأمنيات';
+  String get navProfile => 'حسابي';
 
   @override
-  String get homeSearch => 'بحث';
+  String get tripTypeCustom => 'رحلة داخل مصر';
 
   @override
-  String get homeWishlistSoon => 'صفحة قائمة الأمنيات - قريباً!';
+  String get tripTypeCustomDesc => 'اختر المكان وعدد الأيام.';
 
   @override
-  String get homeSearchSoon => 'البحث - قريباً!';
-
-  @override
-  String get navHome => 'الرئيسية';
-
-  @override
-  String get navWishlist => 'الأمنيات';
-
-  @override
-  String get navProfile => 'الملف الشخصي';
-
-  @override
-  String get homePageContent => 'محتوى الصفحة الرئيسية';
-
-  @override
-  String homeComingSoonShort(Object title) {
-    return '$title - قريباً';
-  }
-
-  @override
-  String get tripTypeSelectTitle => 'اختر نوع الرحلة';
-
-  @override
-  String get tripTypeSelectSubtitle => 'اختر كيف تريد تخطيط رحلتك';
-
-  @override
-  String get tripTypeCustom => 'رحلة مخصصة';
-
-  @override
-  String get tripTypeCustomDesc =>
-      'خطط رحلتك بنفسك مع تحكم كامل في كل التفاصيل';
-
-  @override
-  String get tripTypeGeneral => 'رحلة عامة';
+  String get tripTypeGeneral => 'رحلة إلى أي بلد';
 
   @override
   String get tripTypeGeneralDesc =>
-      'دع الذكاء الاصطناعي يصنع خطة رحلة مخصصة لك';
+      'اختر البلد والميزانية وما تحبه، ويكتب الذكاء الاصطناعي الخطة.';
 
   @override
   String get chatbotName => 'أنيس';
 
   @override
-  String get chatbotSubtitle => 'مساعد السفر الذكي';
+  String get chatbotWelcome => 'أنا أنيس، مساعدك في السفر';
 
   @override
-  String get chatbotWelcome => 'مرحباً في أنيس!';
+  String get chatbotHelp => 'اسألني أي شيء عن رحلتك القادمة.';
 
   @override
-  String get chatbotHelp =>
-      'أنا هنا لمساعدتك في تخطيط رحلتك القادمة. جرّب أحد الاقتراحات أدناه:';
+  String get chatbotSuggestion1 => 'خطط لي برنامج 5 أيام في القاهرة';
 
   @override
-  String get chatbotSuggestion1 => 'خطط رحلة إلى دبي';
+  String get chatbotSuggestion2 => 'خطط لي جولة ثقافية في الأقصر';
 
   @override
-  String get chatbotSuggestion2 => 'ما هي أفضل الفنادق في مكة؟';
+  String get chatbotSuggestion3 => 'ما أفضل الشواطئ القريبة من الغردقة؟';
 
   @override
-  String get chatbotSuggestion3 => 'اقترح أماكن ترفيهية مناسبة للعائلة';
-
-  @override
-  String get chatbotClearTitle => 'مسح المحادثة';
+  String get chatbotClearTitle => 'حذف هذه المحادثة؟';
 
   @override
   String get chatbotClearMessage =>
-      'هل أنت متأكد من حذف جميع الرسائل؟ لا يمكن التراجع عن هذا الإجراء.';
+      'ستُحذف كل الرسائل، ولا يمكن التراجع عن ذلك.';
 
   @override
-  String get chatbotTypeMessage => 'اكتب رسالتك...';
+  String get chatbotTypeMessage => 'اكتب رسالتك';
 
   @override
   String get nearbyTitle => 'أماكن قريبة';
 
   @override
-  String get nearbySubtitle => 'حول موقعك';
+  String get nearbyGettingLocation => 'جارٍ تحديد موقعك...';
 
   @override
-  String get nearbyGettingLocation => 'جاري تحديد موقعك...';
+  String get nearbyFindingPlaces => 'جارٍ البحث عن أماكن حولك...';
 
   @override
-  String get nearbyFindingPlaces => 'جاري البحث عن أماكن قريبة...';
-
-  @override
-  String get nearbyPermissionTitle => 'اكتشف ما حولك';
+  String get nearbyPermissionTitle => 'ماذا يوجد حولك؟';
 
   @override
   String get nearbyPermissionDesc =>
-      'اسمح بالوصول إلى الموقع\nلاكتشاف الأماكن حولك';
+      'يحتاج رحّالة إلى موقعك ليعرض المقاهي والمطاعم والمعالم القريبة.';
 
   @override
-  String get nearbyAllowAccess => 'السماح بالوصول';
+  String get nearbyAllowAccess => 'السماح بالموقع';
 
   @override
-  String get nearbyLoginRequired => 'يجب تسجيل الدخول';
+  String get nearbyLoginRequired => 'سجّل الدخول لترى ما حولك';
 
   @override
-  String get nearbyLoginMessage =>
-      'يجب تسجيل الدخول أولاً لاكتشاف الأماكن القريبة.';
+  String get nearbyLoginMessage => 'الأماكن القريبة تحتاج إلى حساب.';
 
   @override
-  String get nearbyPermDenied => 'تم رفض إذن الموقع.';
+  String get nearbyPermDenied => 'لا يستطيع رحّالة استخدام موقعك';
 
   @override
   String get nearbyPermPermanentDenied =>
-      'تم رفض إذن الموقع نهائياً.\nيرجى تفعيله من إعدادات الجهاز.';
+      'اسمح بالموقع لرحّالة من إعدادات الهاتف ثم عد إلى هنا.';
 
   @override
-  String nearbyPlacesFound(Object count) {
-    return 'تم العثور على $count مكان';
+  String nearbyPlacesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان قريب',
+      many: '$count مكانًا قريبًا',
+      few: '$count أماكن قريبة',
+      two: 'مكانان قريبان',
+      one: 'مكان واحد قريب',
+      zero: 'لا أماكن قريبة',
+    );
+    return '$_temp0';
   }
 
   @override
-  String nearbyCount(Object count) {
-    return '$count قريب';
-  }
-
-  @override
-  String get nearbyNoPlaces => 'لا توجد أماكن في هذه الفئة';
-
-  @override
-  String get nearbyGo => 'اذهب';
+  String get nearbyNoPlaces => 'لا توجد أماكن من هذا النوع حولك';
 
   @override
   String get nearbyCategoryAll => 'الكل';
 
   @override
-  String get editProfileTitle => 'تعديل الملف الشخصي';
+  String get tripHistoryTitle => 'الرحلات المخططة';
 
   @override
-  String get editProfileSave => 'حفظ التغييرات';
-
-  @override
-  String get editProfileSaving => 'جارٍ الحفظ...';
-
-  @override
-  String get tripHistoryTitle => 'سجل الخطط';
-
-  @override
-  String tripHistorySavedPlans(Object count) {
-    return '$count خطط محفوظة';
-  }
-
-  @override
-  String get tripHistoryNoPlans => 'لا توجد خطط بعد';
+  String get tripHistoryNoPlans => 'لا توجد رحلات بعد';
 
   @override
   String get tripHistoryNoPlansDesc =>
-      'لم تنشئ أي خطط سفر بعد. أنشئ أول رحلة لك وابدأ باستكشاف وجهات مذهلة.';
+      'اختر إحدى الطريقتين بالأعلى. تبقى الخطة على هذا الهاتف، حتى دون إنترنت.';
 
   @override
-  String get tripHistoryGenerateFirst => 'أنشئ أول رحلة لك';
-
-  @override
-  String get tripHistoryLoginPrompt =>
-      'انضم إلينا! سجّل دخولك لفتح المزيد من الميزات وعرض رحلاتك!';
-
-  @override
-  String get tripHistoryLoginNow => 'سجّل الدخول الآن';
-
-  @override
-  String tripHistoryDaysCount(Object count) {
-    return '$count أيام';
+  String tripHistoryDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
   }
 
   @override
-  String tripHistoryCreated(Object timeAgo) {
-    return 'أُنشئت $timeAgo';
+  String tripHistoryCreated(String timeAgo) {
+    return 'خُططت $timeAgo';
   }
-
-  @override
-  String tripHistoryMonthsAgo(Object count) {
-    return 'منذ $count أشهر';
-  }
-
-  @override
-  String tripHistoryWeeksAgo(Object count) {
-    return 'منذ $count أسابيع';
-  }
-
-  @override
-  String tripHistoryDaysAgo(Object count) {
-    return 'منذ $count أيام';
-  }
-
-  @override
-  String get tripHistoryToday => 'اليوم';
 
   @override
   String get tripInfoWhereToGo => 'إلى أين تريد الذهاب؟';
@@ -608,46 +387,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripInfoSelectCountry => 'اختر دولة';
 
   @override
-  String get tripInfoWhenToGo => 'متى تريد الذهاب؟';
+  String get tripInfoWhenToGo => 'في أي فصل؟';
 
   @override
-  String get tripInfoTotalDays => 'إجمالي الأيام';
+  String get tripBudgetTitle => 'ما ميزانيتك؟';
 
   @override
-  String get tripInfoSelectSeason => 'اختر الموسم';
+  String get tripBudgetLess5000 => 'أقل من 5,000 جنيه';
 
   @override
-  String get tripInfoSeasonWinter => 'الشتاء (ديسمبر - فبراير)';
+  String get tripBudgetFrom5kTo10k => 'من 5,000 إلى 10,000 جنيه';
 
   @override
-  String get tripInfoSeasonSpring => 'الربيع (مارس - مايو)';
+  String get tripBudgetFrom10kTo15k => 'من 10,000 إلى 15,000 جنيه';
 
   @override
-  String get tripInfoSeasonSummer => 'الصيف (يونيو - أغسطس)';
+  String get tripBudgetFrom15kTo20k => 'من 15,000 إلى 20,000 جنيه';
 
   @override
-  String get tripInfoSeasonAutumn => 'الخريف (سبتمبر - نوفمبر)';
+  String get tripBudgetMoreThan20k => 'أكثر من 20,000 جنيه';
 
   @override
-  String get tripBudgetTitle => 'نطاق ميزانيتك';
-
-  @override
-  String get tripBudgetLess5000 => 'أقل من 5000';
-
-  @override
-  String get tripBudgetFrom5kTo10k => 'من 5000 إلى 10000';
-
-  @override
-  String get tripBudgetFrom10kTo15k => 'من 10000 إلى 15000';
-
-  @override
-  String get tripBudgetFrom15kTo20k => 'من 15000 إلى 20000';
-
-  @override
-  String get tripBudgetMoreThan20k => 'أكثر من 20000';
-
-  @override
-  String get tripInterestsTitle => 'ما الذي يثيرك أكثر\nفي رحلتك؟';
+  String get tripInterestsTitle => 'ماذا تحب؟';
 
   @override
   String get tripInterestNature => 'الطبيعة';
@@ -659,19 +420,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripInterestRelaxation => 'الاسترخاء';
 
   @override
-  String get tripInterestHistorical => 'المواقع التاريخية';
+  String get tripInterestHistorical => 'أماكن تاريخية';
 
   @override
-  String get tripInterestMorning => 'صباحية';
+  String get tripInterestMorning => 'أنشطة صباحية';
 
   @override
-  String get tripInterestNight => 'نشاط ليلي';
+  String get tripInterestNight => 'أنشطة ليلية';
 
   @override
   String get tripInterestShopping => 'التسوق';
 
   @override
-  String get tripInterestHiddenGems => 'الجواهر المخفية';
+  String get tripInterestHiddenGems => 'أماكن غير معروفة';
 
   @override
   String get commonNext => 'التالي';
@@ -683,31 +444,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customTripSelectGovernorate => 'اختر محافظة';
 
   @override
-  String get customTripSelectGovernorateTitle => 'اختر المحافظة';
-
-  @override
   String get customTripHowManyDays => 'كم عدد الأيام؟';
 
   @override
-  String get customTripTotalDays => 'إجمالي الأيام';
-
-  @override
-  String get editProfileSubtitle => 'تحديث معلوماتك الشخصية';
-
-  @override
-  String get editProfilePersonalInfo => 'المعلومات الشخصية';
+  String get editProfileTitle => 'تعديل بياناتي';
 
   @override
   String get editProfileFullName => 'الاسم الكامل';
 
   @override
-  String get editProfileFullNameHint => 'أدخل اسمك الكامل';
-
-  @override
   String get editProfileEmail => 'البريد الإلكتروني';
-
-  @override
-  String get editProfileEmailHint => 'بريدك الإلكتروني';
 
   @override
   String get editProfileBirthDate => 'تاريخ الميلاد';
@@ -722,9 +468,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editProfileGenderHint => 'اختر';
 
   @override
-  String get editProfileSelectGender => 'اختر الجنس';
-
-  @override
   String get editProfileGenderMale => 'ذكر';
 
   @override
@@ -734,13 +477,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editProfileGenderOther => 'آخر';
 
   @override
-  String get editProfileContactInfo => 'معلومات الاتصال';
-
-  @override
   String get editProfilePhone => 'رقم الهاتف';
-
-  @override
-  String get editProfilePhoneHint => 'أدخل رقم هاتفك';
 
   @override
   String get editProfileCountry => 'الدولة';
@@ -755,13 +492,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editProfileSaveChanges => 'حفظ التغييرات';
 
   @override
+  String get editProfileSaving => 'جارٍ الحفظ...';
+
+  @override
   String get editProfileChooseGallery => 'اختر من المعرض';
 
   @override
   String get editProfileTakePhoto => 'التقط صورة';
-
-  @override
-  String get editProfileUploadError => 'فشل تحميل الصورة';
 
   @override
   String get editProfileSaved => 'تم الحفظ';
@@ -773,27 +510,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favouritesTitle => 'المفضلة';
 
   @override
-  String get favouritesSubtitle => 'جميع رحلاتك المحفوظة في مكان واحد';
+  String get favouritesSubtitle => 'الأماكن التي تريد أن تتذكرها';
 
   @override
-  String get favouritesEmpty => 'لا توجد مفضلات بعد.';
-
-  @override
-  String get favouritesLoginPrompt => 'يرجى تسجيل الدخول لعرض وإدارة المفضلة.';
+  String get favouritesEmpty => 'لا توجد مفضلات بعد';
 
   @override
   String favouritesSavedOn(Object date) {
-    return 'تم الحفظ في $date';
+    return 'أُضيف في $date';
   }
 
   @override
   String get homeLoadingMorePlaces => 'جارٍ تحميل المزيد من الأماكن...';
 
   @override
-  String get homeEndOfList => 'لقد شاهدت كل شيء!';
-
-  @override
-  String get homeNoPlaces => 'لا توجد أماكن متاحة الآن.';
+  String get homeNoPlaces => 'لا توجد أماكن الآن';
 
   @override
   String get homeLoadMoreError =>
@@ -803,52 +534,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeFavouriteError => 'تعذر تحديث المفضلة. حاول مرة أخرى.';
 
   @override
-  String get reviewLoginRequired => 'يرجى تسجيل الدخول لمشاركة تقييمك!';
+  String get reviewSubmitTitle => 'ما رأيك في المكان؟';
 
   @override
-  String get reviewSubmitTitle => 'أرسل مراجعتك';
+  String get reviewHint => 'ماذا يفيد غيرك أن يعرف؟';
 
   @override
-  String get reviewYourRate => 'تقييمك';
+  String get reviewUpdateHint => 'ماذا يفيد غيرك أن يعرف؟';
 
   @override
-  String get reviewYourRating => 'تقييمك';
+  String get reviewEditTitle => 'تعديل تقييمك';
 
   @override
-  String get reviewHint => 'اكتب مراجعتك...';
+  String get reviewUpdate => 'حفظ';
 
   @override
-  String get reviewUpdateHint => 'حدّث مراجعتك...';
+  String get reviewSelectRating => 'اختر عدد النجوم أولًا.';
 
   @override
-  String get reviewEditTitle => 'تعديل المراجعة';
-
-  @override
-  String get reviewUpdate => 'تحديث المراجعة';
-
-  @override
-  String get reviewSelectRating => 'يرجى اختيار تقييم قبل إرسال المراجعة.';
-
-  @override
-  String get reviewEnterComment => 'يرجى كتابة تعليقك.';
+  String get reviewEnterComment => 'اكتب بضع كلمات.';
 
   @override
   String get reviewSubmit => 'إرسال';
 
   @override
-  String get reviewDeleteTitle => 'حذف المراجعة';
+  String get reviewDeleteTitle => 'حذف تقييمك؟';
 
   @override
-  String get reviewDeleteMessage => 'هل أنت متأكد أنك تريد حذف هذه المراجعة؟';
+  String get reviewDeleteMessage => 'لا يمكن التراجع عن ذلك.';
 
   @override
-  String get reviewEditTooltip => 'تعديل المراجعة';
+  String get reviewEditTooltip => 'تعديل التقييم';
 
   @override
-  String get reviewDeleteTooltip => 'حذف المراجعة';
+  String get reviewDeleteTooltip => 'حذف التقييم';
 
   @override
-  String get imageSearchHint => 'ابحث بالصورة';
+  String get imageSearchHint => 'ابحث بصورة';
 
   @override
   String get imageSearchSearching => 'جارٍ البحث...';
@@ -857,71 +579,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get imageSearchMatchingPlaces => 'أماكن مشابهة';
 
   @override
-  String get imageSearchNoMatches => 'لم يتم العثور على أماكن مطابقة';
+  String get imageSearchNoMatches => 'لا توجد أماكن مشابهة';
 
   @override
   String get imageSearchTryAnotherImage => 'جرّب صورة أخرى';
 
   @override
-  String get imageSearchNoCamera => 'لا توجد كاميرا متاحة.';
+  String get tripLoadingSubtitle => 'نخطط رحلتك';
 
   @override
-  String get imageSearchCameraUnavailable =>
-      'الكاميرا غير متاحة. تحقق من الإذن وحاول مرة أخرى.';
+  String get tripLoadingPreference => 'نقرأ إجاباتك...';
 
   @override
-  String get imageSearchPhotoAccessRequired => 'يلزم السماح بالوصول إلى الصور.';
+  String get tripLoadingHiddenGems => 'نبحث عن أماكن مميزة...';
 
   @override
-  String get imageSearchNoPhotos => 'لا توجد صور.';
+  String get tripLoadingItinerary => 'نرتب الأيام...';
 
   @override
-  String get imageSearchPhotoOpenError => 'تعذر فتح هذه الصورة.';
+  String get tripLoadingExperiences => 'نضيف المواعيد والتكاليف...';
 
   @override
-  String get tripLoadingBrand => 'رحّالة AI';
-
-  @override
-  String get tripLoadingSubtitle => 'نصمم تجربة سفر فريدة لك...';
-
-  @override
-  String get tripLoadingPreference => 'نحلل تفضيلات سفرك...';
-
-  @override
-  String get tripLoadingHiddenGems => 'نكتشف أماكن مميزة لرحلتك...';
-
-  @override
-  String get tripLoadingItinerary => 'نصمم برنامجك المخصص...';
-
-  @override
-  String get tripLoadingExperiences => 'نبحث عن تجارب مميزة...';
-
-  @override
-  String get tripLoadingAlmostReady =>
-      'مغامرتك المدعومة بالذكاء الاصطناعي أوشكت على الاكتمال!';
+  String get tripLoadingAlmostReady => 'أوشكنا على الانتهاء...';
 
   @override
   String get errorNetwork =>
       'لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مرة أخرى.';
 
   @override
-  String get errorTimeout => 'استغرق الطلب وقتاً طويلاً. حاول مرة أخرى.';
+  String get errorTimeout => 'استغرق الأمر وقتًا طويلًا. حاول مرة أخرى.';
 
   @override
-  String get errorSessionExpired =>
-      'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.';
+  String get errorSessionExpired => 'سجّل الدخول مرة أخرى للمتابعة.';
 
   @override
-  String get errorForbidden => 'ليس لديك صلاحية للقيام بذلك.';
+  String get errorForbidden => 'حسابك لا يسمح بهذا الإجراء.';
 
   @override
-  String get errorNotFound => 'لم نتمكن من العثور على ما تبحث عنه.';
+  String get errorNotFound => 'هذا لم يعد متاحًا.';
 
   @override
-  String get errorServer => 'حدث خطأ من جانبنا. حاول مرة أخرى لاحقاً.';
+  String get errorServer => 'حدث خطأ من جانبنا. حاول مرة أخرى لاحقًا.';
 
   @override
-  String get errorParsing => 'تلقينا استجابة غير متوقعة. حاول مرة أخرى.';
+  String get errorParsing => 'تعذرت قراءة الرد. حاول مرة أخرى.';
 
   @override
   String get errorCancelled => 'تم إلغاء الطلب.';
@@ -930,208 +631,154 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnknown => 'حدث خطأ ما. حاول مرة أخرى.';
 
   @override
-  String get errorValidation => 'يرجى مراجعة البيانات التي أدخلتها.';
+  String get errorValidation => 'راجع البيانات التي أدخلتها.';
 
   @override
   String get errorLoginMissingToken => 'تعذر تسجيل الدخول. حاول مرة أخرى.';
 
   @override
   String get errorSessionSaveFailed =>
-      'تم تسجيل الدخول، لكن تعذر حفظ الجلسة. حاول مرة أخرى.';
+      'تعذر حفظ تسجيل الدخول على هذا الهاتف. حاول مرة أخرى.';
 
   @override
   String get errorImageSearchFailed =>
       'تعذر البحث بهذه الصورة. جرّب صورة أخرى.';
 
   @override
-  String get errorCameraUnavailable =>
-      'تعذر الوصول إلى الكاميرا. حاول مرة أخرى.';
+  String get errorCameraUnavailable => 'تعذر فتح الكاميرا. حاول مرة أخرى.';
 
   @override
-  String get errorGalleryUnavailable =>
-      'تعذر الوصول إلى معرض الصور. حاول مرة أخرى.';
+  String get errorGalleryUnavailable => 'تعذر فتح الصور. حاول مرة أخرى.';
 
   @override
-  String get errorProfileLoadFailed =>
-      'تعذر تحميل بيانات الملف الشخصي. حاول مرة أخرى.';
+  String get errorProfileLoadFailed => 'تعذر تحميل بياناتك. حاول مرة أخرى.';
 
   @override
-  String get errorProfileSaveFailed => 'تعذر حفظ الملف الشخصي. حاول مرة أخرى.';
+  String get errorProfileSaveFailed => 'تعذر حفظ التغييرات. حاول مرة أخرى.';
 
   @override
-  String get errorPhotoUploadFailed => 'فشل رفع الصورة. حاول مرة أخرى.';
+  String get errorPhotoUploadFailed => 'تعذر رفع الصورة. حاول مرة أخرى.';
 
   @override
   String get errorTripsLoadFailed => 'تعذر تحميل الرحلات.';
 
   @override
-  String get errorTripDetailsLoadFailed => 'تعذر تحميل تفاصيل الرحلة.';
+  String get errorTripDetailsLoadFailed => 'تعذر تحميل الرحلة.';
 
   @override
-  String get errorTripRegenerateFailed => 'تعذر إعادة إنشاء الرحلة.';
+  String get errorTripRegenerateFailed => 'تعذر إنشاء نسخة أخرى.';
 
   @override
   String get errorTripSaveFailed => 'تعذر حفظ الرحلة.';
 
   @override
-  String get errorPlaceDetailsLoadFailed =>
-      'تعذر تحميل تفاصيل المكان. حاول مرة أخرى.';
+  String get errorPlaceDetailsLoadFailed => 'تعذر تحميل المكان. حاول مرة أخرى.';
 
   @override
-  String get errorLocationServiceDisabled => 'خدمات الموقع معطلة.';
+  String get errorLocationServiceDisabled => 'شغّل خدمة الموقع في هاتفك أولًا.';
 
   @override
   String get errorLocationUnavailable => 'تعذر تحديد موقعك. حاول مرة أخرى.';
 
   @override
-  String get errorChatContextFailed => 'تعذر بدء محادثة جديدة. حاول مرة أخرى.';
+  String get validationNameRequired => 'أدخل اسمك.';
 
   @override
-  String get validationNameRequired => 'الاسم الكامل مطلوب';
+  String get validationNameTooShort => 'الاسم 3 أحرف على الأقل.';
 
   @override
-  String get validationNameTooShort => 'يجب أن يتكون الاسم من 3 أحرف على الأقل';
+  String get validationEmailRequired => 'أدخل بريدك الإلكتروني.';
 
   @override
-  String get validationEmailRequired => 'البريد الإلكتروني مطلوب';
+  String get validationEmailInvalid => 'البريد الإلكتروني غير مكتمل.';
 
   @override
-  String get validationEmailInvalid => 'صيغة البريد الإلكتروني غير صحيحة';
+  String get validationPhoneRequired => 'أدخل رقم هاتفك.';
 
   @override
-  String get validationPhoneRequired => 'رقم الهاتف مطلوب';
+  String get validationPhoneInvalid => 'رقم الهاتف غير مكتمل.';
 
   @override
-  String get validationPhoneInvalid => 'رقم الهاتف غير صحيح';
+  String get validationPasswordTooShort => 'كلمة المرور 8 أحرف على الأقل.';
 
   @override
-  String get validationPasswordTooShort =>
-      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل';
+  String get validationPasswordUppercase => 'أضف حرفًا إنجليزيًا كبيرًا.';
 
   @override
-  String get validationPasswordUppercase =>
-      'يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل';
+  String get validationPasswordLowercase => 'أضف حرفًا إنجليزيًا صغيرًا.';
 
   @override
-  String get validationPasswordLowercase =>
-      'يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل';
+  String get validationPasswordNumber => 'أضف رقمًا.';
 
   @override
-  String get validationPasswordNumber =>
-      'يجب أن تحتوي كلمة المرور على رقم واحد على الأقل';
+  String get validationPasswordSpecial => 'أضف رمزًا مثل ! أو @.';
 
   @override
-  String get validationPasswordSpecial =>
-      'يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل';
+  String get validationConfirmPasswordRequired => 'أدخل كلمة المرور مرة أخرى.';
 
   @override
-  String get validationConfirmPasswordRequired => 'يرجى تأكيد كلمة المرور';
+  String get validationPasswordsMismatch => 'كلمتا المرور غير متطابقتين.';
 
   @override
-  String get validationPasswordsMismatch => 'كلمتا المرور غير متطابقتين';
-
-  @override
-  String validationSelectField(String field) {
-    return 'يرجى اختيار $field';
-  }
-
-  @override
-  String get favouritesLoginRequired => 'يرجى تسجيل الدخول لعرض المفضلة.';
+  String get favouritesLoginRequired => 'سجّل الدخول لعرض المفضلة.';
 
   @override
   String get favouritesRemoved => 'تمت الإزالة من المفضلة.';
 
   @override
-  String get favouritesRemoveFailed =>
-      'تعذر إزالة هذا المكان الآن. حاول مرة أخرى.';
+  String get favouritesRemoveFailed => 'تعذرت إزالة هذا المكان. حاول مرة أخرى.';
 
   @override
-  String get reviewSubmitted => 'تم إرسال تقييمك بنجاح!';
+  String get reviewSubmitted => 'شكرًا على تقييمك.';
 
   @override
-  String get reviewUpdated => 'تم تحديث تقييمك بنجاح!';
+  String get reviewUpdated => 'تم تعديل تقييمك.';
 
   @override
-  String get reviewDeleted => 'تم حذف تقييمك بنجاح!';
+  String get reviewDeleted => 'تم حذف تقييمك.';
 
   @override
-  String get reviewUpdateFailed => 'تعذر تحديث التقييم. حاول مرة أخرى.';
+  String get reviewLoginRequired => 'سجّل الدخول لكتابة تقييم.';
+
+  @override
+  String get reviewUpdateFailed => 'تعذر تعديل التقييم. حاول مرة أخرى.';
 
   @override
   String get reviewDeleteFailed => 'تعذر حذف التقييم. حاول مرة أخرى.';
 
   @override
-  String get customTripSelectRegion => 'يرجى اختيار المنطقة';
+  String get tripNavGpsDisabled => 'شغّل خدمة الموقع في هاتفك أولًا.';
 
   @override
-  String get aiTripSelectDestination => 'يرجى اختيار الوجهة.';
+  String get tripNavPermissionDenied => 'يحتاج الإرشاد إلى معرفة مكانك.';
 
   @override
-  String get aiTripSelectSeason => 'يرجى اختيار موسم السفر.';
+  String get tripNavPermissionDeniedForever =>
+      'اسمح لرحّالة بمعرفة الموقع من الإعدادات.';
 
   @override
-  String get aiTripSelectBudget => 'يرجى اختيار نطاق الميزانية.';
+  String get tripNavLiveUpdatesFailed => 'لا يُحدَّث مكانك في الوقت الحالي.';
 
   @override
-  String get aiTripSelectInterest => 'يرجى اختيار اهتمام واحد على الأقل.';
+  String get tripNavNoRoute => 'لم نجد طريقًا. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
-  String aiTripDaysRange(int min, int max) {
-    return 'يجب أن تكون مدة الرحلة بين $min و$max أيام.';
-  }
+  String get tripNavLocationUnavailable => 'تعذر تحديد مكانك.';
 
   @override
-  String get tripNavGpsDisabled => 'نظام تحديد المواقع معطل. يرجى تفعيله.';
+  String get tripNavArrived => 'وصلت إلى آخر محطة في هذا اليوم.';
 
   @override
-  String get tripNavPermissionDenied => 'تم رفض إذن الموقع.';
+  String get tripNavNextLegFailed => 'تعذر تحميل الطريق إلى المحطة التالية.';
 
   @override
-  String get tripNavPermissionDeniedForever => 'تم رفض إذن الموقع بشكل دائم.';
-
-  @override
-  String get tripNavLiveUpdatesFailed => 'تعذر قراءة تحديثات الموقع المباشرة.';
-
-  @override
-  String get tripNavNoDestination => 'لا يمكن بدء الملاحة بدون وجهة.';
-
-  @override
-  String get tripNavNoRoute =>
-      'لم يتم العثور على مسار صالح. تحقق من الإنترنت وحاول مرة أخرى.';
-
-  @override
-  String get tripNavLocationUnavailable =>
-      'الموقع غير متاح. يرجى تفعيل GPS والأذونات.';
-
-  @override
-  String get tripNavStartFailed => 'تعذر بدء الملاحة.';
-
-  @override
-  String get tripNavArrived => 'لقد وصلت إلى وجهتك.';
-
-  @override
-  String get tripNavNextLegFailed => 'تعذر تحميل المسار التالي. حاول مرة أخرى.';
-
-  @override
-  String tripNavReachedLeg(String from, String to) {
-    return 'وصلت إلى $from. نتابع إلى $to.';
-  }
-
-  @override
-  String get tripNavRouteRecalculated => 'تمت إعادة حساب المسار.';
-
-  @override
-  String get commonRetry => 'إعادة المحاولة';
-
-  @override
-  String get offlineBanner => 'أنت غير متصل بالإنترنت. قد لا تعمل بعض الميزات.';
+  String get tripNavRouteRecalculated => 'هذا طريق جديد.';
 
   @override
   String get updateRequiredTitle => 'التحديث مطلوب';
 
   @override
-  String get updateRequiredMessage =>
-      'يلزم تثبيت إصدار جديد من رحّالة للمتابعة.';
+  String get updateRequiredMessage => 'ثبّت الإصدار الجديد من رحّالة للمتابعة.';
 
   @override
   String get updateNow => 'حدّث الآن';
@@ -1140,80 +787,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maintenanceTitle => 'تحت الصيانة';
 
   @override
-  String get maintenanceMessage => 'نقوم ببعض التحسينات. يرجى العودة قريباً.';
+  String get maintenanceMessage => 'نجري بعض التحسينات. عد إلينا قريبًا.';
 
   @override
-  String get a11yNavHome => 'الرئيسية';
+  String get a11yNavProfile => 'حسابي';
 
   @override
-  String get a11yNavFavourites => 'المفضلة';
+  String get a11yOpenAssistant => 'اسأل أنيس، مساعد السفر';
 
   @override
-  String get a11yNavNearby => 'الأماكن القريبة';
+  String get a11yProfilePhoto => 'الصورة الشخصية';
 
   @override
-  String get a11yNavTrips => 'خطط لرحلة';
-
-  @override
-  String get a11yNavProfile => 'الملف الشخصي';
-
-  @override
-  String get a11yOpenAssistant => 'افتح مساعد السفر أنيس';
-
-  @override
-  String get a11yProfilePhoto => 'صورة الملف الشخصي';
-
-  @override
-  String get tripDetailsSave => 'حفظ الرحلة';
+  String get tripDetailsSave => 'حفظ في حسابي';
 
   @override
   String get tripDetailsSaving => 'جارٍ الحفظ...';
 
   @override
-  String get tripDetailsSaved => 'تم حفظ الرحلة بنجاح.';
+  String get tripDetailsSaved => 'الرحلة محفوظة في حسابك.';
 
   @override
-  String get tripDetailsSaveFailed => 'تعذر حفظ الرحلة.';
-
-  @override
-  String get tripDetailsRegenerateTitle => 'إعادة إنشاء خطة الرحلة';
+  String get tripDetailsRegenerateTitle => 'إنشاء نسخة أخرى';
 
   @override
   String get tripDetailsRegenerateBody =>
-      'هل تريد إعادة إنشاء خطة الرحلة بالكامل باقتراحات جديدة لكل الأيام والأنشطة؟';
+      'ستُخطط كل الأيام من جديد. يمكنك استرجاع النسخة الحالية بعد ذلك.';
 
   @override
-  String get tripDetailsRegenerate => 'إعادة الإنشاء';
+  String get tripDetailsRegenerate => 'خطط من جديد';
 
   @override
-  String get tripDetailsRegenerated => 'تمت إعادة إنشاء خطة الرحلة بنجاح!';
+  String get tripDetailsRegenerated => 'هذه نسخة أخرى.';
 
   @override
-  String get tripDetailsRegenerateFailed => 'تعذرت إعادة إنشاء الرحلة.';
+  String get tripDetailsBudgetTips => 'لتوفير المال';
 
   @override
-  String get tripDetailsBudgetTips => 'نصائح الميزانية';
-
-  @override
-  String get tripDetailsTravelTips => 'نصائح السفر';
-
-  @override
-  String get tripDetailsEmergencyContact => 'رقم الطوارئ';
+  String get tripDetailsTravelTips => 'معلومات مفيدة';
 
   @override
   String get tripDetailsEmergencyContacts => 'أرقام الطوارئ';
-
-  @override
-  String get tripDetailsNoInfo => 'لا توجد معلومات متاحة';
-
-  @override
-  String get tripDetailsDayRoute => 'مسار اليوم';
-
-  @override
-  String get tripDetailsTransportRoutes => 'مسارات المواصلات';
-
-  @override
-  String get tripDetailsHeadline => 'كل مكان وكل لحظة\nاخترناها لك.';
 
   @override
   String tripDetailsDay(int day) {
@@ -1222,49 +836,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tripDetailsTotalCost(String cost) {
-    return 'التكلفة الإجمالية: $cost';
+    return 'حوالي $cost';
   }
 
   @override
   String get tripNavFollowRoute => 'اتبع المسار';
 
   @override
-  String tripNavContinueFor(String duration) {
-    return 'تابع لمدة $duration';
+  String tripNavContinueFor(String distance) {
+    return '$distance حتى المنعطف التالي';
   }
 
   @override
-  String get tripNavRecenter => 'توسيط الخريطة';
+  String get tripNavRecenter => 'أظهر مكاني';
 
   @override
-  String get tripNavTotalDistance => 'المسافة الكلية';
+  String get tripNavRerouting => 'نبحث عن طريق جديد...';
 
   @override
-  String get tripNavRemaining => 'المتبقي';
+  String get tripNavStart => 'ابدأ الإرشاد';
 
   @override
-  String get tripNavEta => 'وقت الوصول';
+  String get tripNavEnd => 'إيقاف الإرشاد';
 
   @override
-  String get tripNavRerouting => 'جارٍ إعادة حساب المسار...';
-
-  @override
-  String get tripNavStart => 'ابدأ الملاحة';
-
-  @override
-  String get tripNavEnd => 'إنهاء الرحلة';
-
-  @override
-  String get tripNavMute => 'كتم الصوت';
+  String get tripNavMute => 'إيقاف الصوت';
 
   @override
   String get tripNavUnmute => 'تشغيل الصوت';
-
-  @override
-  String get tripNavVoiceMuted => 'تم كتم الإرشادات الصوتية';
-
-  @override
-  String get tripNavVoiceEnabled => 'تم تشغيل الإرشادات الصوتية';
 
   @override
   String get nearbyOpenNow => 'مفتوح الآن';
@@ -1298,7 +897,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripStillPreparingTitle => 'ما زلنا نجهّز رحلتك';
 
   @override
-  String get tripStillPreparingBody => 'ستجد الخطة في سجل الخطط عندما تجهز.';
+  String get tripStillPreparingBody =>
+      'ستجد الخطة في تبويب \"رحلاتي\" عندما تجهز.';
 
   @override
   String get tripReady => 'رحلتك جاهزة';
@@ -1324,5 +924,569 @@ class AppLocalizationsAr extends AppLocalizations {
       'إجاباتك محفوظة هنا. ابدأ هذه الرحلة عندما تجهز الرحلة الأخرى.';
 
   @override
-  String get tripDetailsRestorePrevious => 'استرجع النسخة السابقة';
+  String get tripDetailsRestorePrevious => 'استرجاع النسخة السابقة';
+
+  @override
+  String get appearanceSystem => 'مثل الهاتف';
+
+  @override
+  String get appearanceLight => 'فاتح';
+
+  @override
+  String get appearanceDark => 'داكن';
+
+  @override
+  String get linkOpenFailed => 'لا يوجد تطبيق على هذا الهاتف يمكنه فتح هذا.';
+
+  @override
+  String get openSettings => 'الإعدادات';
+
+  @override
+  String get openInMaps => 'فتح في الخرائط';
+
+  @override
+  String dayAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'منذ $days يوم',
+      many: 'منذ $days يومًا',
+      few: 'منذ $days أيام',
+      two: 'منذ يومين',
+      one: 'أمس',
+      zero: 'اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanceMeters(String meters) {
+    return '$meters م';
+  }
+
+  @override
+  String distanceKilometers(String kilometers) {
+    return '$kilometers كم';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String durationHours(int hours, int minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String get navFavourites => 'المفضلة';
+
+  @override
+  String get navNearby => 'حولي';
+
+  @override
+  String get navTrips => 'رحلاتي';
+
+  @override
+  String get authAccountCreated => 'حسابك جاهز.';
+
+  @override
+  String get authCheckingCode => 'جارٍ التحقق من الرمز...';
+
+  @override
+  String get authCodeHint =>
+      'قد يستغرق وصول الرمز دقيقة. ابحث أيضًا في مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get authCodeLabel => 'الرمز المكوّن من 6 أرقام';
+
+  @override
+  String authCodeSentTo(String email) {
+    return 'أرسلنا رمزًا إلى $email.';
+  }
+
+  @override
+  String get authContinueAsGuest => 'المتابعة كضيف';
+
+  @override
+  String get authLogInOrSignUp => 'تسجيل الدخول أو إنشاء حساب';
+
+  @override
+  String get authPasswordChanged => 'تم تغيير كلمة المرور.';
+
+  @override
+  String get validationCountryRequired => 'اختر البلد.';
+
+  @override
+  String get homeTitle => 'إلى أين رحلتك القادمة؟';
+
+  @override
+  String get homeSearchHint => 'ابحث عن مكان أو بلد';
+
+  @override
+  String get homeClearSearch => 'مسح البحث';
+
+  @override
+  String get homeLoadFailed => 'تعذر تحميل الأماكن.';
+
+  @override
+  String get homeNoMatches => 'لا توجد أماكن مطابقة';
+
+  @override
+  String get homeNoMatchesHint => 'جرّب كلمة أخرى أو اختر كل البلدان.';
+
+  @override
+  String get homeShowAllPlaces => 'عرض كل الأماكن';
+
+  @override
+  String homePlacesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان',
+      many: '$count مكانًا',
+      few: '$count أماكن',
+      two: 'مكانان',
+      one: 'مكان واحد',
+      zero: 'لا أماكن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favouritesLoginToSave => 'سجّل الدخول لحفظ أماكنك المفضلة.';
+
+  @override
+  String get favouritesGuestTitle => 'احتفظ بالأماكن التي تعجبك';
+
+  @override
+  String get favouritesGuestMessage =>
+      'مع حساب، تجد أماكنك المفضلة على كل هاتف تستخدمه.';
+
+  @override
+  String get favouritesEmptyHint => 'اضغط على القلب في أي مكان لتجده هنا.';
+
+  @override
+  String get favouritesExplore => 'استكشف الأماكن';
+
+  @override
+  String placeAddFavourite(String name) {
+    return 'إضافة $name إلى المفضلة';
+  }
+
+  @override
+  String placeRemoveFavourite(String name) {
+    return 'إزالة $name من المفضلة';
+  }
+
+  @override
+  String get placeActivities => 'أنشطة';
+
+  @override
+  String get placeHotels => 'فنادق';
+
+  @override
+  String get placeRestaurants => 'مطاعم';
+
+  @override
+  String get placeReviews => 'التقييمات';
+
+  @override
+  String get placeNoReviews => 'لا توجد تقييمات بعد. كن أول من يكتب.';
+
+  @override
+  String ratingOutOfFive(String rating) {
+    return '$rating من 5 نجوم';
+  }
+
+  @override
+  String ratingGive(int stars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars نجمة',
+      many: '$stars نجمة',
+      few: '$stars نجوم',
+      two: 'نجمتان',
+      one: 'نجمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييم',
+      many: '$count تقييمًا',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+      zero: 'لا تقييمات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewSending => 'جارٍ الإرسال...';
+
+  @override
+  String nearbyDirectionsTo(String name) {
+    return 'الاتجاهات إلى $name';
+  }
+
+  @override
+  String get nearbyRefresh => 'البحث مرة أخرى';
+
+  @override
+  String get nearbyYouAreHere => 'أنت هنا';
+
+  @override
+  String get profileLogoutNote => 'رحلاتك المحفوظة في الحساب تبقى كما هي.';
+
+  @override
+  String get profileDeleteAccountNote =>
+      'سيُحذف حسابك وكل ما فيه، وكذلك الرحلات الموجودة على هذا الهاتف. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get profileAccountDeleted => 'تم حذف حسابك.';
+
+  @override
+  String get profileLicences => 'تراخيص البرمجيات مفتوحة المصدر';
+
+  @override
+  String get profileGuestTitle => 'أنت هنا كضيف';
+
+  @override
+  String get profileGuestMessage =>
+      'سجّل الدخول لحفظ رحلاتك وأماكنك المفضلة في حساب.';
+
+  @override
+  String get editProfileChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get editProfileDiscardTitle => 'الخروج دون حفظ؟';
+
+  @override
+  String get editProfileDiscard => 'خروج';
+
+  @override
+  String get chatbotSend => 'إرسال';
+
+  @override
+  String get chatbotTyping => 'أنيس يكتب';
+
+  @override
+  String get chatbotSuggestion4 => 'رتّب لي جولة أكل محلي في الإسكندرية';
+
+  @override
+  String get chatbotSuggestion5 => 'خطط لي عطلة قصيرة بميزانية محدودة';
+
+  @override
+  String get chatbotSuggestion6 => 'ما أفضل وقت لزيارة سيوة؟';
+
+  @override
+  String get chatbotSuggestion7 => 'اقترح رحلة تناسب الأطفال';
+
+  @override
+  String get chatbotSuggestion8 => 'ماذا آخذ معي لرحلة صحراوية؟';
+
+  @override
+  String get chatbotSuggestion9 => 'اقترح أماكن هادئة بعيدة عن الزحام';
+
+  @override
+  String get tripsTitle => 'رحلاتي';
+
+  @override
+  String get tripsSubtitle => 'خطط للرحلة القادمة';
+
+  @override
+  String get tripsGuestNote => 'هذه الرحلات على هذا الهاتف فقط.';
+
+  @override
+  String tripDelete(String name) {
+    return 'حذف الرحلة إلى $name';
+  }
+
+  @override
+  String tripStepOf(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get tripPlanIt => 'خطط رحلتي';
+
+  @override
+  String get tripFewerDays => 'يوم أقل';
+
+  @override
+  String get tripMoreDays => 'يوم إضافي';
+
+  @override
+  String get seasonWinter => 'الشتاء';
+
+  @override
+  String get seasonWinterMonths => 'من ديسمبر إلى فبراير';
+
+  @override
+  String get seasonSpring => 'الربيع';
+
+  @override
+  String get seasonSpringMonths => 'من مارس إلى مايو';
+
+  @override
+  String get seasonSummer => 'الصيف';
+
+  @override
+  String get seasonSummerMonths => 'من يونيو إلى أغسطس';
+
+  @override
+  String get seasonAutumn => 'الخريف';
+
+  @override
+  String get seasonAutumnMonths => 'من سبتمبر إلى نوفمبر';
+
+  @override
+  String get tripInterestsHint => 'اختر واحدًا أو أكثر.';
+
+  @override
+  String get tripLoadingLeaveHint =>
+      'قد يستغرق هذا دقيقة. يمكنك مغادرة هذه الصفحة، وسنخبرك عندما تجهز الخطة.';
+
+  @override
+  String get tripShare => 'مشاركة الخطة';
+
+  @override
+  String tripShareTitle(String destination, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$destination: $_temp0';
+  }
+
+  @override
+  String get tripMore => 'المزيد';
+
+  @override
+  String get tripMakingNewVersion => 'جارٍ إنشاء نسخة أخرى';
+
+  @override
+  String get tripLoginToSave => 'سجّل الدخول لحفظها في حساب';
+
+  @override
+  String get tripStartDate => 'تاريخ البداية';
+
+  @override
+  String get tripChooseStart => 'متى تسافر؟';
+
+  @override
+  String get tripChooseStartHint => 'أضف تاريخًا لترى الخطة يومًا بيوم.';
+
+  @override
+  String get tripChangeDate => 'تغيير التاريخ';
+
+  @override
+  String get tripRemoveDate => 'إزالة التاريخ';
+
+  @override
+  String tripDateRange(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String tripStartsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تبدأ بعد $days يوم',
+      many: 'تبدأ بعد $days يومًا',
+      few: 'تبدأ بعد $days أيام',
+      two: 'تبدأ بعد يومين',
+      one: 'تبدأ غدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTodayIsDay(int day) {
+    return 'اليوم هو اليوم $day';
+  }
+
+  @override
+  String get tripIsOver => 'انتهت هذه الرحلة';
+
+  @override
+  String tripStopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محطة',
+      many: '$count محطة',
+      few: '$count محطات',
+      two: 'محطتان',
+      one: 'محطة واحدة',
+      zero: 'لا محطات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripStopsVisited(int done, int total) {
+    return 'زرت $done من $total';
+  }
+
+  @override
+  String get tripStopVisited => 'زرته';
+
+  @override
+  String get tripStopDirections => 'الاتجاهات';
+
+  @override
+  String tripTransport(String method, String from, String to) {
+    return '$method من $from إلى $to';
+  }
+
+  @override
+  String get tripOpenRouteMap => 'فتح خريطة هذا اليوم';
+
+  @override
+  String get tripCall => 'اتصال';
+
+  @override
+  String get packingTitle => 'قائمة الحقيبة';
+
+  @override
+  String get packingEmptyHint => 'اكتب ما ستأخذه معك.';
+
+  @override
+  String packingProgress(int packed, int total) {
+    return 'جهّزت $packed من $total';
+  }
+
+  @override
+  String get packingDone => 'كل شيء في الحقيبة';
+
+  @override
+  String get packingAddLabel => 'ماذا ستأخذ معك؟';
+
+  @override
+  String get packingAdd => 'إضافة';
+
+  @override
+  String get packingAddAll => 'إضافة الكل';
+
+  @override
+  String get packingIdeas => 'أفكار لهذه الرحلة';
+
+  @override
+  String packingAlreadyThere(String name) {
+    return '$name في القائمة بالفعل.';
+  }
+
+  @override
+  String packingRemove(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String packingRemoved(String name) {
+    return 'أُزيل: $name';
+  }
+
+  @override
+  String get packingDocuments => 'جواز السفر أو البطاقة';
+
+  @override
+  String get packingMoney => 'نقود وبطاقات';
+
+  @override
+  String get packingCharger => 'شاحن الهاتف';
+
+  @override
+  String get packingPowerBank => 'باور بانك';
+
+  @override
+  String get packingMedicines => 'أدوية';
+
+  @override
+  String get packingClothes => 'ملابس';
+
+  @override
+  String get packingWalkingShoes => 'حذاء مريح للمشي';
+
+  @override
+  String get packingToiletries => 'أدوات العناية الشخصية';
+
+  @override
+  String get packingJacket => 'سترة ثقيلة';
+
+  @override
+  String get packingUmbrella => 'مظلة';
+
+  @override
+  String get packingSunscreen => 'واقي شمس';
+
+  @override
+  String get packingHat => 'قبعة ونظارة شمس';
+
+  @override
+  String get packingSwimwear => 'ملابس سباحة';
+
+  @override
+  String get packingBookingCopies => 'نسخ من الحجوزات';
+
+  @override
+  String get packingPlugAdapter => 'محوّل كهرباء';
+
+  @override
+  String tripNavNextStop(String name) {
+    return 'المحطة التالية: $name';
+  }
+
+  @override
+  String get timeMorning => 'صباحًا';
+
+  @override
+  String get timeNoon => 'ظهرًا';
+
+  @override
+  String get timeAfternoon => 'بعد الظهر';
+
+  @override
+  String get timeEvening => 'مساءً';
+
+  @override
+  String get timeNight => 'ليلًا';
+
+  @override
+  String get wayWalk => 'سيرًا على الأقدام';
+
+  @override
+  String get wayTaxi => 'تاكسي';
+
+  @override
+  String get wayCar => 'سيارة';
+
+  @override
+  String get wayBus => 'أوتوبيس';
+
+  @override
+  String get wayMetro => 'مترو';
+
+  @override
+  String get wayTrain => 'قطار';
+
+  @override
+  String get wayBoat => 'مركب';
+
+  @override
+  String get wayFlight => 'طيران';
 }

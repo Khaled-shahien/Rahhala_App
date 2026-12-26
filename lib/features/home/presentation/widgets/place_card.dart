@@ -1,111 +1,123 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:rahhala_app/features/home/data/models/home_model.dart';
+import 'package:rahhala_app/core/localization/country_names.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/widgets/app_image.dart';
 
+/// A place as a picture with its name, and a heart to keep it.
 class PlaceCard extends StatelessWidget {
-  final PlaceModel place;
-  final bool isFav;
-  final VoidCallback onTap;
-  final VoidCallback onFavTap;
-
   const PlaceCard({
     super.key,
-    required this.place,
-    required this.isFav,
+    required this.name,
+    required this.country,
+    required this.imageUrl,
+    required this.isFavourite,
     required this.onTap,
-    required this.onFavTap,
+    required this.onFavouriteTap,
+    this.footer,
   });
+
+  final String name;
+  final String country;
+  final String imageUrl;
+  final bool isFavourite;
+  final VoidCallback onTap;
+  final VoidCallback onFavouriteTap;
+
+  /// Shown under the name, on the picture.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-        height: 200.h,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            ),
-          ],
-          image: DecorationImage(
-            image: NetworkImage(place.imageUrl),
-            fit: BoxFit.cover,
-          ),
-        ),
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final where = countryName(context, country);
+
+    return Card(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 208),
         child: Stack(
+          alignment: AlignmentDirectional.bottomStart,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20.r),
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.7),
-                    Colors.transparent,
+            Positioned.fill(child: AppImage(imageUrl)),
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Color(0xD9000000)],
+                    stops: [0.35, 1],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 64, 16, 14),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(color: Colors.white),
+                    ),
+                    if (where.isNotEmpty)
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              where,
+                              style: theme.textTheme.bodyLarge
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (footer != null)
+                      DefaultTextStyle.merge(
+                        style: const TextStyle(color: Colors.white),
+                        child: footer!,
+                      ),
                   ],
-                  stops: const [0.0, 0.5],
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: Semantics(
+                  button: true,
+                  label: where.isEmpty ? name : '$name, $where',
+                  child: InkWell(onTap: onTap),
                 ),
               ),
             ),
             PositionedDirectional(
-              bottom: 16.h,
-              start: 16.w,
-              end: 16.w,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    place.name,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Icon(Icons.location_on,
-                          color: Colors.white70, size: 14.sp),
-                      SizedBox(width: 4.w),
-                      Text(
-                        place.country,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              top: 8,
+              end: 8,
+              child: IconButton(
+                onPressed: onFavouriteTap,
+                isSelected: isFavourite,
+                tooltip: isFavourite
+                    ? l10n.placeRemoveFavourite(name)
+                    : l10n.placeAddFavourite(name),
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0x8A000000),
+                  foregroundColor: Colors.white,
+                ),
+                selectedIcon:
+                    const Icon(Icons.favorite, color: Color(0xFFFF8A80)),
+                icon: const Icon(Icons.favorite_border),
               ),
             ),
-            Positioned(
-              top: 12.h,
-              right: 12.w,
-              child: GestureDetector(
-                onTap: onFavTap,
-                child: Container(
-                  padding: EdgeInsets.all(8.r),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isFav ? Icons.favorite : Icons.favorite_border,
-                    color: isFav ? Colors.red : Colors.white,
-                    size: 22.sp,
-                  ),
-                ),
-              ),
-            )
           ],
         ),
       ),

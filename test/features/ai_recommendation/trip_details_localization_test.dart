@@ -1,120 +1,113 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rahhala_app/core/utils/bidi.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_details_header.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_info_sections.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_save_button.dart';
+import 'package:rahhala_app/features/ai_recommendation/presentation/pages/trip_details_screen.dart';
+import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_notes.dart';
 import 'package:rahhala_app/features/chatbot/presentation/widgets/chat_input_field.dart';
-import 'package:rahhala_app/l10n/generated/app_localizations.dart';
 
-const _plan = TripPlan(
-  destination: 'Luxor',
-  days: [],
-  totalEstimatedCost: '500 EGP',
-  budgetTips: '',
-  travelTips: '',
-  emergencyContact: '',
-);
-
-Future<void> _pump(WidgetTester tester, String language, Widget child) async {
-  tester.view.physicalSize = const Size(1125, 2436);
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    ScreenUtilInit(
-      designSize: const Size(375, 812),
-      builder: (_, __) => MaterialApp(
-        // A new language rebuilds the whole app.
-        key: ValueKey(language),
-        theme: ThemeData(fontFamily: 'Cairo'),
-        locale: Locale(language),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Scaffold(body: SingleChildScrollView(child: child)),
-      ),
-    ),
-  );
-  await tester.pump();
-}
+import '../../helpers/test_app.dart';
+import '../../helpers/trip_harness.dart';
+import '../trips/trip_fakes.dart';
 
 void main() {
-  setUpAll(() async {
-    // The test font is much wider than the one the app ships with.
-    final font = FontLoader('Cairo')
-      ..addFont(rootBundle.load('assets/fonts/Cairo-Regular.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/Cairo-Bold.ttf'));
-    await font.load();
+  late TripHarness app;
+
+  setUpAll(TripHarness.setUpAll);
+
+  setUp(() async {
+    app = TripHarness();
+    await app.setUp();
   });
 
-  Widget header() => TripDetailsHeader(
-        plan: _plan,
-        isRegenerating: false,
-        onBack: () {},
-        onRegenerate: () {},
+  tearDown(() => app.tearDown());
+
+  for (final language in ['ar', 'en']) {
+    testWidgets('a plan speaks the language of the app ($language)',
+        (tester) async {
+      final l10n = texts(language);
+      final other = texts(language == 'ar' ? 'en' : 'ar');
+      await app.pump(
+        tester,
+        TripDetailsScreen(trip: draftTrip),
+        language: language,
+        size: const Size(390, 2600),
       );
-  const sections = TripInfoSections(
-    budgetTips: '',
-    travelTips: '',
-    emergencyContact: '122',
-  );
+      await letTimePass(tester);
 
-  testWidgets('trip details follow the Arabic app language', (tester) async {
-    await _pump(tester, 'ar', header());
-    expect(find.text('التكلفة الإجمالية: 500 EGP'), findsOneWidget);
-    expect(find.textContaining('Total cost'), findsNothing);
+      expect(
+        find.textContaining(l10n.tripDetailsTotalCost(isolate('900 EGP'))),
+        findsOneWidget,
+      );
+      for (final (now, before) in [
+        (l10n.tripDetailsBudgetTips, other.tripDetailsBudgetTips),
+        (l10n.tripDetailsTravelTips, other.tripDetailsTravelTips),
+        (l10n.tripDetailsEmergencyContacts, other.tripDetailsEmergencyContacts),
+        (l10n.tripDetailsSave, other.tripDetailsSave),
+        (l10n.packingTitle, other.packingTitle),
+      ]) {
+        expect(find.text(now), findsOneWidget);
+        expect(find.text(before), findsNothing);
+      }
+      // What the planner wrote stays as it is.
+      expect(find.text('Karnak'), findsOneWidget);
+    });
+  }
 
-    await _pump(tester, 'ar', sections);
-    expect(find.text('نصائح الميزانية'), findsOneWidget);
-    expect(find.text('نصائح السفر'), findsOneWidget);
-    expect(find.text('Budget tips'), findsNothing);
-
-    await _pump(
-        tester, 'ar', TripSaveButton(isSaving: false, onSave: () async {}));
-    expect(find.text('حفظ الرحلة'), findsOneWidget);
-  });
-
-  testWidgets('trip details keep their English texts', (tester) async {
-    await _pump(tester, 'en', header());
-    expect(find.text('Total cost: 500 EGP'), findsOneWidget);
-
-    await _pump(tester, 'en', sections);
-    expect(find.text('Budget tips'), findsOneWidget);
-    expect(find.text('Travel tips'), findsOneWidget);
-  });
-
-  testWidgets('a long destination does not overflow the header',
-      (tester) async {
-    await _pump(
+  testWidgets('notes without a text are left out', (tester) async {
+    await pumpPart(
       tester,
-      'en',
-      TripDetailsHeader(
-        plan: const TripPlan(
-          destination: 'Sharm El Sheikh, Dahab, Nuweiba and Saint Catherine',
+      const TripNotes(
+        plan: TripPlan(
+          destination: 'Luxor',
           days: [],
-          totalEstimatedCost: 'between 12,000 and 18,000 Egyptian pounds',
-          budgetTips: '',
+          totalEstimatedCost: '',
+          budgetTips: ' ',
           travelTips: '',
-          emergencyContact: '',
+          emergencyContact: '122',
         ),
-        isRegenerating: false,
-        onBack: () {},
-        onRegenerate: () {},
       ),
     );
+    final en = texts();
+    expect(find.text(en.tripDetailsBudgetTips), findsNothing);
+    expect(find.text(en.tripDetailsTravelTips), findsNothing);
+    expect(find.text(en.tripDetailsEmergencyContacts), findsOneWidget);
+  });
+
+  testWidgets('a long destination fits a small phone with large text',
+      (tester) async {
+    final plan = TripPlan.fromJson({
+      ...samplePlan.toJson(),
+      'destination': 'Sharm El Sheikh, Dahab, Nuweiba and Saint Catherine',
+      'totalEstimatedCost': 'between 12,000 and 18,000 Egyptian pounds',
+    });
+    await app.pump(
+      tester,
+      TripDetailsScreen(trip: draftTrip.withNewPlan(plan)),
+      size: smallPhone,
+      textScale: 2,
+    );
+    await letTimePass(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('the chat field only offers actions that work', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
-    await _pump(
+    final sent = <String>[];
+    await pumpPart(
       tester,
-      'en',
-      ChatInputField(controller: controller, onSend: (_) {}),
+      ChatInputField(controller: controller, onSend: sent.add),
     );
-    expect(find.byIcon(Icons.attach_file_outlined), findsNothing);
-    expect(find.byIcon(Icons.send_rounded), findsOneWidget);
+    expect(find.byType(IconButton), findsOneWidget);
+    final send = find.byIcon(Icons.send_rounded);
+    await tester.tap(send);
+    expect(sent, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '  Luxor?  ');
+    await tester.pump();
+    await tester.tap(send);
+    expect(sent, ['Luxor?']);
+    expect(controller.text, isEmpty);
   });
 }

@@ -44,7 +44,7 @@ class TripReadyListener extends StatelessWidget {
               context: context,
               title: context.l10n.commonError,
               message: message,
-              isError: true,
+              kind: NoticeKind.error,
             );
           case TripCreationIdle():
           case TripCreationInProgress():

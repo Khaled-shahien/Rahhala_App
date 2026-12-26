@@ -11,6 +11,7 @@ import 'package:rahhala_app/features/trip_history/domain/cubits/trip_creation_cu
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_history_cubit.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_plan_cubit.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip_companion.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_history_repository.dart';
 
 import 'trip_fakes.dart';
@@ -28,6 +29,22 @@ final _draft = Trip.created(
 final _saved = _draft.copyWith(serverId: () => 'server-1');
 const _offline = ServerFailure(message: 'offline', type: FailureType.network);
 
+final _packed = const TripCompanion()
+    .startingOn(DateTime(2027, 1, 5))
+    .withPacking(const [PackingItem('Camera', isPacked: true)]);
+
+/// Lets [trips] keep what the traveler adds in [onPhone].
+void _keepCompanions(_MockTrips trips, Map<String, Trip> onPhone) {
+  when(() => trips.changeCompanion(any(), any())).thenAnswer((call) async {
+    final trip = call.positionalArguments[0] as Trip;
+    final change =
+        call.positionalArguments[1] as TripCompanion Function(TripCompanion);
+    final stored = onPhone[trip.id]!;
+    return onPhone[trip.id] =
+        stored.copyWith(companion: change(stored.companion));
+  });
+}
+
 void main() {
   late _MockPlans plans;
   late _MockTrips trips;
@@ -36,6 +53,7 @@ void main() {
     registerFallbackValue(sampleRequest);
     registerFallbackValue(samplePlan);
     registerFallbackValue(_draft);
+    registerFallbackValue((TripCompanion companion) => companion);
   });
 
   setUp(() {
@@ -46,6 +64,10 @@ void main() {
     when(() => trips.delete(any())).thenAnswer((_) async {});
     when(() => trips.downloadDays()).thenAnswer((_) async {});
     when(() => trips.changes).thenAnswer((_) => const Stream.empty());
+    when(() => trips.storedTrip(any())).thenAnswer((_) async => null);
+    when(() => trips.changeCompanion(any(), any())).thenAnswer(
+      (call) async => call.positionalArguments[0] as Trip,
+    );
   });
 
   group('TripCreationCubit', () {
@@ -157,6 +179,88 @@ void main() {
       verify(() => trips.delete(next)).called(1);
     });
 
+    test('what was added to the new version stays after undo', () async {
+      final next = Trip.created(
+        id: 'local-2',
+        plan: otherPlan,
+        request: sampleRequest,
+        createdAt: DateTime(2026, 12, 27),
+        companion: _packed,
+      );
+      final onPhone = {_saved.id: _saved, next.id: next};
+      _keepCompanions(trips, onPhone);
+      when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
+      final cubit = open(_saved);
+      await cubit.regenerate();
+      await cubit.undoRegenerate();
+      expect(cubit.state.trip.serverId, _saved.serverId);
+      expect(cubit.state.trip.companion.startDate, _packed.startDate);
+      expect(cubit.state.trip.companion.packing, _packed.packing);
+      expect(onPhone[_saved.id]!.companion.packing, _packed.packing);
+    });
+
+    test('something can be put back in the bag after leaving', () async {
+      final onPhone = {_draft.id: _draft};
+      _keepCompanions(trips, onPhone);
+      final cubit = open(_draft);
+      await cubit.close();
+      await cubit.changeCompanion((_) => _packed);
+      expect(onPhone[_draft.id]!.companion, _packed);
+    });
+
+    test('shows what is stored when it changes elsewhere', () async {
+      final changes = StreamController<void>();
+      addTearDown(changes.close);
+      final onPhone = {_draft.id: _draft};
+      when(() => trips.changes).thenAnswer((_) => changes.stream);
+      when(() => trips.storedTrip(any()))
+          .thenAnswer((call) async => onPhone[call.positionalArguments[0]]);
+      final cubit = open(_draft);
+      onPhone[_draft.id] = _draft.withNewPlan(otherPlan);
+      changes.add(null);
+      await pumpEventQueue();
+      expect(cubit.state.trip.plan.destination, 'Aswan');
+
+      // The page of a trip that was deleted keeps showing it.
+      onPhone.clear();
+      changes.add(null);
+      await pumpEventQueue();
+      expect(cubit.state.trip.plan.destination, 'Aswan');
+    });
+
+    test('a slow read does not take back a newer tick', () async {
+      final changes = StreamController<void>();
+      addTearDown(changes.close);
+      final read = Completer<Trip?>();
+      when(() => trips.changes).thenAnswer((_) => changes.stream);
+      when(() => trips.storedTrip(any())).thenAnswer((_) => read.future);
+      when(() => trips.changeCompanion(any(), any()))
+          .thenAnswer((_) async => _draft);
+      final cubit = open(_draft);
+      changes.add(null);
+      await pumpEventQueue();
+      await cubit.changeCompanion((_) => _packed);
+      read.complete(_draft);
+      await pumpEventQueue();
+      expect(cubit.state.trip.companion, _packed);
+    });
+
+    test('says how a new version ended also after leaving', () async {
+      final answers = <Either<Failure, Trip>>[
+        Right(_draft.withNewPlan(otherPlan)),
+        const Left(_offline),
+      ];
+      for (final kind in [TripNoticeKind.regenerated, TripNoticeKind.failed]) {
+        final answer = Completer<Either<Failure, Trip>>();
+        when(() => trips.regenerate(any())).thenAnswer((_) => answer.future);
+        final cubit = open(_draft);
+        final result = cubit.regenerate();
+        await cubit.close();
+        answer.complete(answers.removeAt(0));
+        expect((await result)!.notice!.kind, kind);
+      }
+    });
+
     test('a version that was saved is not taken back', () async {
       final next = _draft.withNewPlan(otherPlan);
       when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
@@ -250,6 +354,58 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
       expect(cubit.state.trips, [_draft]);
+    });
+
+    test('shows changes made while the days are loaded', () async {
+      final changes = StreamController<void>();
+      addTearDown(changes.close);
+      final days = Completer<void>();
+      final onPhone = [_saved];
+      when(() => trips.changes).thenAnswer((_) => changes.stream);
+      when(() => trips.getStoredTrips()).thenAnswer((_) async => [...onPhone]);
+      when(() => trips.refreshTrips()).thenAnswer((_) async => Right([_saved]));
+      when(() => trips.downloadDays()).thenAnswer((_) => days.future);
+      final cubit = TripHistoryCubit(repository: trips);
+      addTearDown(cubit.close);
+      final loading = cubit.loadTrips();
+      await pumpEventQueue();
+
+      final changed = _saved.copyWith(companion: _packed);
+      onPhone[0] = changed;
+      changes.add(null);
+      await pumpEventQueue();
+      expect(cubit.state.trips, [changed]);
+
+      // A pull on the list starts no second load.
+      await cubit.loadTrips();
+      verify(() => trips.refreshTrips()).called(1);
+      days.complete();
+      await loading;
+    });
+
+    test('shows changes made while the account is asked', () async {
+      final changes = StreamController<void>();
+      addTearDown(changes.close);
+      final answer = Completer<Either<Failure, List<Trip>>>();
+      final onPhone = [_saved];
+      when(() => trips.changes).thenAnswer((_) => changes.stream);
+      when(() => trips.getStoredTrips()).thenAnswer((_) async => [...onPhone]);
+      when(() => trips.refreshTrips()).thenAnswer((_) => answer.future);
+      final cubit = TripHistoryCubit(repository: trips);
+      addTearDown(cubit.close);
+      final loading = cubit.loadTrips();
+      await pumpEventQueue();
+      final changed = _saved.copyWith(companion: _packed);
+      onPhone[0] = changed;
+      changes.add(null);
+      await pumpEventQueue();
+      expect(cubit.state.trips, [changed]);
+      expect(cubit.state.isLoading, isTrue);
+      answer.complete(Right([_saved]));
+      await loading;
+      await pumpEventQueue();
+      expect(cubit.state.trips, [changed]);
+      expect(cubit.state.isLoading, isFalse);
     });
 
     test('brings the days of the trips to the phone', () async {

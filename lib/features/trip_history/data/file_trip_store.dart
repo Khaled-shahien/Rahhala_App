@@ -12,6 +12,9 @@ import 'package:rahhala_app/features/trip_history/domain/trip_store.dart';
 /// The folder stays when a session ends, because it can hold plans that are
 /// nowhere else: they are back after the next sign-in, and another person who
 /// signs in on this phone gets a folder of their own.
+///
+/// A guest has a folder too. Its trips move to the account as soon as the
+/// guest signs in.
 class FileTripStore implements TripStore {
   FileTripStore({
     required Future<Directory> Function() directory,
@@ -21,18 +24,45 @@ class FileTripStore implements TripStore {
 
   static const int _version = 1;
 
+  /// Never the name of an account's folder: those have 16 digits.
+  static const String _guestFolder = 'guest';
+
   final Future<Directory> Function() _directory;
   final String? Function() _owner;
 
   /// Writes run one after the other, so that two changes of a trip cannot mix.
   Future<void> _lastWrite = Future.value();
 
-  /// The folder of the account that is signed in, or null without one.
-  Future<Directory?> _folder() async {
+  /// The folder of the account that is signed in, or of the guest.
+  Future<Directory> _folder() async {
     final owner = _owner()?.trim() ?? '';
-    if (owner.isEmpty) return null;
-    final root = await _directory();
-    return Directory('${root.path}/trips/${ownerKey(owner)}');
+    final trips = '${(await _directory()).path}/trips';
+    final guest = Directory('$trips/$_guestFolder');
+    if (owner.isEmpty) return guest;
+    final folder = Directory('$trips/${ownerKey(owner)}');
+    if (guest.existsSync()) await _adoptTrips(from: guest, to: folder);
+    return folder;
+  }
+
+  Future<void> _adoptTrips({
+    required Directory from,
+    required Directory to,
+  }) async {
+    for (final entry in from.listSync()) {
+      if (entry is! File || !entry.path.endsWith('.json')) continue;
+      try {
+        await to.create(recursive: true);
+        await entry.rename('${to.path}/${entry.uri.pathSegments.last}');
+      } on FileSystemException catch (error, stackTrace) {
+        // Another call may have moved it. Otherwise the next one tries again.
+        if (!entry.existsSync()) continue;
+        AppErrorReporter.record(
+          'FileTripStore: a trip of a guest could not be moved',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+    }
   }
 
   File _file(Directory folder, String id) =>
@@ -42,7 +72,7 @@ class FileTripStore implements TripStore {
   Future<List<Trip>> loadAll() async {
     await _lastWrite;
     final folder = await _folder();
-    if (folder == null || !folder.existsSync()) return const [];
+    if (!folder.existsSync()) return const [];
     final trips = <Trip>[];
     await for (final entry in folder.list()) {
       if (entry is! File || !entry.path.endsWith('.json')) continue;
@@ -56,7 +86,6 @@ class FileTripStore implements TripStore {
   Future<Trip?> load(String id) async {
     await _lastWrite;
     final folder = await _folder();
-    if (folder == null) return null;
     final file = _file(folder, id);
     return file.existsSync() ? _read(file) : null;
   }
@@ -127,8 +156,7 @@ class FileTripStore implements TripStore {
     _lastWrite = done.future;
     try {
       await previous;
-      final folder = await nextFolder;
-      if (folder != null) await action(folder);
+      await action(await nextFolder);
     } finally {
       done.complete();
     }

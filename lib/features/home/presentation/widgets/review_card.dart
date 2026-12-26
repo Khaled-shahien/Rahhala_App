@@ -1,184 +1,91 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
-import 'package:timeago/timeago.dart' as timeago;
-import '../../data/models/home_model.dart';
-import 'rating_stars.dart';
+import 'package:rahhala_app/core/localization/relative_day.dart';
+import 'package:rahhala_app/core/utils/bidi.dart';
+import 'package:rahhala_app/core/widgets/profile_picture.dart';
+import 'package:rahhala_app/features/home/domain/entities/home_entities.dart';
+import 'package:rahhala_app/features/home/presentation/widgets/rating_stars.dart';
 
 class ReviewCard extends StatelessWidget {
-  final ReviewModel review;
-  final bool canManage;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
-  final bool isDeleting;
-
   const ReviewCard({
     super.key,
     required this.review,
-    this.canManage = false,
     this.onEdit,
     this.onDelete,
-    this.isDeleting = false,
+    this.isBusy = false,
   });
+
+  final ReviewModel review;
+
+  /// Given only for a review of the person who is signed in.
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  /// While a change of a review is on its way.
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
     final l10n = context.l10n;
+    // Never show the address of a person who signed up with it as a name.
+    final name = review.userName.split('@').first;
+    final date = DateTime.tryParse(review.createdAt);
 
-    final String displayName = review.userName.contains('@')
-        ? review.userName.split('@')[0]
-        : review.userName;
-
-    DateTime reviewDate = DateTime.tryParse(review.createdAt) ?? DateTime.now();
-    DateTime now = DateTime.now();
-    Duration difference = now.difference(reviewDate);
-
-    String formattedDate;
-    if (difference.inDays > 7) {
-      formattedDate = review.createdAt.length >= 10
-          ? review.createdAt.substring(0, 10)
-          : review.createdAt;
-    } else {
-      formattedDate = timeago.format(reviewDate);
-    }
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.06),
-            blurRadius: 12.r,
-            offset: Offset(0, 4.h),
-          ),
-        ],
-        border: Border.all(
-          color: colorScheme.onSurface.withValues(alpha: 0.05),
-          width: 1,
-        ),
-      ),
+    return Card(
       child: Padding(
-        padding: EdgeInsets.all(14.w),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 22.r,
-                  backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
-                  backgroundImage: (review.userImageUrl != null &&
-                          review.userImageUrl!.isNotEmpty)
-                      ? NetworkImage(review.userImageUrl!)
-                      : null,
-                  child: (review.userImageUrl == null ||
-                          review.userImageUrl!.isEmpty)
-                      ? Text(
-                          displayName.isNotEmpty
-                              ? displayName[0].toUpperCase()
-                              : "?",
-                          style: TextStyle(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18.sp,
-                          ),
-                        )
-                      : null,
+                ExcludeSemantics(
+                  child: ProfilePicture(url: review.userImageUrl, radius: 22),
                 ),
-                SizedBox(width: 12.w),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Text(name, style: theme.textTheme.titleMedium),
+                      Wrap(
+                        spacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text(
-                              displayName,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.sp,
-                                color: colorScheme.onSurface,
+                          RatingStars(rating: review.rating, size: 18),
+                          if (date != null)
+                            Text(
+                              pastDay(context, date),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          Text(
-                            formattedDate.isNotEmpty
-                                ? formattedDate
-                                : (review.createdAt.length >= 10
-                                    ? review.createdAt.substring(0, 10)
-                                    : review.createdAt),
-                            style: TextStyle(
-                              color: colorScheme.onSurfaceVariant
-                                  .withValues(alpha: 0.7),
-                              fontSize: 11.sp,
-                            ),
-                          ),
                         ],
                       ),
-                      SizedBox(height: 4.h),
-                      RatingStars(rating: review.rating),
                     ],
                   ),
                 ),
+                if (onEdit != null)
+                  IconButton(
+                    tooltip: l10n.reviewEditTooltip,
+                    onPressed: isBusy ? null : onEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                if (onDelete != null)
+                  IconButton(
+                    tooltip: l10n.reviewDeleteTooltip,
+                    onPressed: isBusy ? null : onDelete,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
               ],
             ),
-            SizedBox(height: 12.h),
-            Text(
-              review.comment,
-              style: TextStyle(
-                fontSize: 14.sp,
-                height: 1.4.h,
-                color: colorScheme.onSurface.withValues(alpha: 0.9),
-              ),
-            ),
-            if (canManage) ...[
-              SizedBox(height: 4.h),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      constraints: const BoxConstraints(),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.reviewEditTooltip,
-                      onPressed: onEdit,
-                      icon: Icon(
-                        Icons.edit_outlined,
-                        size: 20.sp,
-                        color: Colors.blueGrey,
-                      ),
-                    ),
-                    IconButton(
-                      constraints: const BoxConstraints(),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.reviewDeleteTooltip,
-                      onPressed: isDeleting ? null : onDelete,
-                      icon: isDeleting
-                          ? SizedBox(
-                              width: 16.w,
-                              height: 16.w,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Icon(
-                              Icons.delete_outline,
-                              size: 20.sp,
-                              color: Colors.redAccent,
-                            ),
-                    ),
-                  ],
-                ),
+            if (review.comment.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                review.comment,
+                textDirection: textDirectionOf(review.comment),
+                style: theme.textTheme.bodyLarge,
               ),
             ],
           ],

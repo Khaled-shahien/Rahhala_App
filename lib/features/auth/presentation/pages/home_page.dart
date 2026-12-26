@@ -1,291 +1,163 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:curved_navigation_bar/curved_navigation_bar.dart';
-import 'package:rahhala_app/features/home/presentation/pages/home_screen.dart';
-import 'package:rahhala_app/features/home/presentation/pages/favourites_screen.dart';
-import 'package:rahhala_app/core/theme/app_theme.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/utils/token_storage.dart';
-import 'package:rahhala_app/core/widgets/anis_avatar.dart';
-import 'package:rahhala_app/features/image_search/presentation/widgets/image_search_bar.dart';
+import 'package:rahhala_app/features/home/presentation/pages/favourites_screen.dart';
+import 'package:rahhala_app/features/home/presentation/pages/home_screen.dart';
 import 'package:rahhala_app/features/nearby/presentation/pages/nearby_screen.dart';
 import 'package:rahhala_app/features/profile/presentation/pages/profile_page.dart';
-import 'package:rahhala_app/features/trip_type_selection/presentation/pages/trip_type_selection_screen.dart';
-import 'package:rahhala_app/features/chatbot/presentation/pages/chat_bot_screen.dart';
+import 'package:rahhala_app/features/trip_history/presentation/pages/trips_screen.dart';
 
+/// The main tabs, in the order of the navigation bar.
+enum HomeTab { places, favourites, nearby, trips, profile }
+
+/// The frame of the app: the five main tabs with a bar below them, or beside
+/// them on a wide screen.
 class HomePage extends StatefulWidget {
-  final bool isGuest;
-  final int initialIndex;
-
   const HomePage({
     super.key,
     this.isGuest = false,
-    this.initialIndex = 0,
+    this.initialTab = HomeTab.places,
   });
+
+  final bool isGuest;
+  final HomeTab initialTab;
+
+  /// From this width on the navigation is a rail at the side.
+  static const double railWidth = 720;
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  static const int _tabCount = 5;
+  late HomeTab _tab = widget.initialTab;
 
-  late int _currentIndex;
-  final GlobalKey<CurvedNavigationBarState> _bottomNavigationKey = GlobalKey();
-
-  /// Tabs are built the first time they're opened and then kept alive by the
-  /// IndexedStack. This avoids firing every tab's network calls at startup
+  /// Tabs are built when they are opened for the first time and are kept
+  /// after that. This avoids every tab's network calls at startup
   /// (DECISIONS D-10).
-  late final Set<int> _builtTabs;
+  late final Set<HomeTab> _opened = {_tab};
 
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, _tabCount - 1);
-    _builtTabs = {_currentIndex};
-  }
-
-  void _onTabTapped(int index) {
+  void _select(HomeTab tab) {
+    if (tab == _tab) return;
     setState(() {
-      _currentIndex = index;
-      _builtTabs.add(index);
+      _tab = tab;
+      _opened.add(tab);
     });
-    HapticFeedback.mediumImpact();
   }
 
-  Widget _buildTab(int index) {
-    switch (index) {
-      case 0:
-        final storage = sl<TokenStorage>();
-        return _HomeMainSection(
+  void _onTapped(int index) {
+    HapticFeedback.selectionClick();
+    _select(HomeTab.values[index]);
+  }
+
+  Widget _buildTab(HomeTab tab) {
+    final session = sl<TokenStorage>();
+    return switch (tab) {
+      HomeTab.places => HomeScreen(
+          name: widget.isGuest ? null : _firstName(session),
+          photoUrl: widget.isGuest ? null : session.profileImageUrl,
+          onProfileTap: () => _select(HomeTab.profile),
+        ),
+      HomeTab.favourites => FavouritesScreen(
           isGuest: widget.isGuest,
-          displayName: widget.isGuest ? null : storage.displayName,
-          email: widget.isGuest ? '' : storage.email ?? '',
-          profileImageUrl: widget.isGuest ? null : storage.profileImageUrl,
-        );
-      case 1:
-        return const FavouritesScreen();
-      case 2:
-        return NearbyScreen(isGuest: widget.isGuest);
-      case 3:
-        return const TripTypeSelectionScreen();
-      default:
-        return const ProfilePage(embedded: true);
-    }
+          onExplore: () => _select(HomeTab.places),
+        ),
+      HomeTab.nearby => NearbyScreen(isGuest: widget.isGuest),
+      HomeTab.trips => TripsScreen(isGuest: widget.isGuest),
+      HomeTab.profile => const ProfilePage(embedded: true),
+    };
+  }
+
+  static String? _firstName(TokenStorage session) {
+    final name = session.displayName.trim();
+    return name.isEmpty ? null : name.split(RegExp(r'\s+')).first;
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-
-    final List<Widget> pages = List<Widget>.generate(
-      _tabCount,
-      (index) => _builtTabs.contains(index)
-          ? _buildTab(index)
-          : const SizedBox.shrink(),
-    );
-    final navLabels = <String>[
-      l10n.a11yNavHome,
-      l10n.a11yNavFavourites,
-      l10n.a11yNavNearby,
-      l10n.a11yNavTrips,
-      l10n.a11yNavProfile,
-    ];
-
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      extendBody: true,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: ThemeColor.primaryColor
-                  .withValues(alpha: isDark ? 0.3 : 0.15),
-              blurRadius: 20,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
-        child: CurvedNavigationBar(
-          key: _bottomNavigationKey,
-          index: _currentIndex,
-          height: 70.0,
-          items: <Widget>[
-            _buildNavIcon(Icons.home_outlined, 0, navLabels[0]),
-            _buildNavIcon(Icons.favorite_border, 1, navLabels[1]),
-            _buildNavIcon(Icons.search, 2, navLabels[2]),
-            _buildNavIcon(Icons.auto_awesome, 3, navLabels[3]),
-            _buildNavIcon(Icons.person_outline, 4, navLabels[4]),
-          ],
-          color: ThemeColor.primaryColor,
-          buttonBackgroundColor:
-              isDark ? colorScheme.secondary : ThemeColor.charcoalColor,
-          backgroundColor: Colors.transparent,
-          animationCurve: Curves.easeInOutCubic,
-          animationDuration: const Duration(milliseconds: 400),
-          onTap: _onTabTapped,
-        ),
+    final items = [
+      (Icons.travel_explore_outlined, Icons.travel_explore, l10n.navHome),
+      (
+        Icons.favorite_border_rounded,
+        Icons.favorite_rounded,
+        l10n.navFavourites
       ),
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: SafeArea(
-          bottom: false,
-          child: Stack(
-            children: [
-              IndexedStack(
-                index: _currentIndex,
-                children: pages,
-              ),
-              PositionedDirectional(
-                end: 20.w,
-                bottom: 100.h,
-                child: Semantics(
-                  button: true,
-                  label: l10n.a11yOpenAssistant,
-                  excludeSemantics: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      HapticFeedback.mediumImpact();
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const ChatBotScreen()),
-                      );
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: AnisAvatar(size: 76),
+      (Icons.near_me_outlined, Icons.near_me_rounded, l10n.navNearby),
+      (Icons.luggage_outlined, Icons.luggage_rounded, l10n.navTrips),
+      (Icons.person_outline_rounded, Icons.person_rounded, l10n.navProfile),
+    ];
+    final hasRail = MediaQuery.sizeOf(context).width >= HomePage.railWidth;
+    final tabs = SafeArea(
+      bottom: false,
+      child: IndexedStack(
+        index: _tab.index,
+        children: [
+          for (final tab in HomeTab.values)
+            if (_opened.contains(tab))
+              TickerMode(enabled: tab == _tab, child: _buildTab(tab))
+            else
+              const SizedBox.shrink(),
+        ],
+      ),
+    );
+
+    return PopScope(
+      // Back leads to the first tab before it leaves the app.
+      canPop: _tab == HomeTab.places,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(HomeTab.places);
+      },
+      child: Scaffold(
+        body: hasRail
+            ? Row(
+                children: [
+                  SafeArea(
+                    right: false,
+                    left: false,
+                    child: NavigationRail(
+                      selectedIndex: _tab.index,
+                      onDestinationSelected: _onTapped,
+                      labelType: NavigationRailLabelType.all,
+                      groupAlignment: 0,
+                      destinations: [
+                        for (final (icon, selected, label) in items)
+                          NavigationRailDestination(
+                            icon: Icon(icon),
+                            selectedIcon: Icon(selected),
+                            label: Text(label),
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                          ),
+                      ],
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavIcon(IconData icon, int index, String label) {
-    final selected = _currentIndex == index;
-    return Semantics(
-      label: label,
-      selected: selected,
-      button: true,
-      child: Icon(
-        icon,
-        size: 30.sp,
-        color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
-      ),
-    );
-  }
-}
-
-class _HomeMainSection extends StatelessWidget {
-  final bool isGuest;
-  final String? displayName;
-  final String email;
-  final String? profileImageUrl;
-
-  const _HomeMainSection({
-    required this.isGuest,
-    required this.displayName,
-    required this.email,
-    required this.profileImageUrl,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: EdgeInsets.all(20.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isGuest
-                          ? '${l10n.homeWelcomeGuest} 👋'
-                          : '${l10n.homeWelcomeUser(displayName ?? (email.isNotEmpty ? email.split('@').first : 'there'))} 👋',
-                      style: TextStyle(
-                        fontSize: 23.sp,
-                        fontWeight: FontWeight.bold,
-                        color: ThemeColor.primaryColor,
-                        height: 1.2,
+                  Expanded(child: tabs),
+                ],
+              )
+            : tabs,
+        bottomNavigationBar: hasRail
+            ? null
+            : MediaQuery.withClampedTextScaling(
+                // Five names side by side: larger ones would break in two.
+                maxScaleFactor:
+                    (MediaQuery.sizeOf(context).width / 320).clamp(1, 1.3),
+                child: NavigationBar(
+                  selectedIndex: _tab.index,
+                  onDestinationSelected: _onTapped,
+                  height: 68,
+                  destinations: [
+                    for (final (icon, selected, label) in items)
+                      NavigationDestination(
+                        icon: Icon(icon),
+                        selectedIcon: Icon(selected),
+                        label: label,
+                        tooltip: '',
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 10.h),
-                    Text(
-                      l10n.homeExploreDestinations,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
                   ],
                 ),
               ),
-              SizedBox(width: 16.w),
-              Hero(
-                tag: 'profile_avatar_home',
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: ThemeColor.primaryColor.withValues(alpha: 0.25),
-                        blurRadius: 10,
-                        spreadRadius: 3,
-                      ),
-                    ],
-                  ),
-                  child: CircleAvatar(
-                    radius: 30.r,
-                    backgroundColor:
-                        ThemeColor.primaryColor.withValues(alpha: 0.15),
-                    backgroundImage:
-                        (profileImageUrl != null && profileImageUrl!.isNotEmpty)
-                            ? CachedNetworkImageProvider(
-                                profileImageUrl!,
-                                maxWidth: 180,
-                                maxHeight: 180,
-                              )
-                            : null,
-                    onBackgroundImageError:
-                        (profileImageUrl != null && profileImageUrl!.isNotEmpty)
-                            ? (_, __) {}
-                            : null,
-                    child: (profileImageUrl == null || profileImageUrl!.isEmpty)
-                        ? Icon(Icons.person,
-                            size: 30.sp, color: ThemeColor.primaryColor)
-                        : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 16.h),
-          const ImageSearchBar(),
-          SizedBox(height: 24.h),
-          const Expanded(child: HomeScreen()),
-        ],
       ),
     );
   }

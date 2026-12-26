@@ -1,9 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
-import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/core/errors/failures.dart';
 import 'package:rahhala_app/core/utils/token_storage.dart';
 import 'package:rahhala_app/core/utils/user_session.dart';
@@ -45,12 +43,21 @@ class _MockImageAcquisitionService extends Mock
 
 class _FakeDeniedLocationService implements LocationService {
   @override
+  Future<bool> isAllowed() async => false;
+
+  @override
   Future<LocationPoint> getCurrentLocation() async {
     throw const LocationServiceException(
       reason: LocationFailureReason.permissionDenied,
       message: 'denied',
     );
   }
+
+  @override
+  Stream<LocationPoint> watchLocation() => const Stream.empty();
+
+  @override
+  Future<void> openSettings() async {}
 }
 
 PlaceModel _place(String id) => PlaceModel(
@@ -226,11 +233,6 @@ void main() {
 
     cubit.updateDays(0);
     expect(cubit.state.totalDays, AiTripOptions.minDays);
-  });
-
-  test('AppColors.lightBackground is a usable color', () {
-    expect(AppColors.lightBackground, isA<Color>());
-    expect(AppColors.lightBackground, AppColors.backgroundGray);
   });
 
   test('image search success model remains constructible for mocks', () {

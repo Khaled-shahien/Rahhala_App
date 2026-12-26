@@ -1,174 +1,131 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
-import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
-import 'package:rahhala_app/features/home/presentation/details_cubit/place_details_cubit.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
+import 'package:rahhala_app/core/widgets/login_prompt.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/review_cubit.dart';
+import 'package:rahhala_app/features/home/presentation/widgets/rating_stars.dart';
 
+/// The form for a new review, or the way to sign in for a guest.
 class SubmitReview extends StatefulWidget {
-  final String placeId;
-
   const SubmitReview({super.key, required this.placeId});
+
+  final String placeId;
 
   @override
   State<SubmitReview> createState() => _SubmitReviewState();
 }
 
 class _SubmitReviewState extends State<SubmitReview> {
-  int selectedRating = 0;
-  final TextEditingController _commentController = TextEditingController();
+  final TextEditingController _comment = TextEditingController();
+  int _rating = 0;
+
+  /// What is missing, shown next to the form instead of in a message that
+  /// goes away.
+  String? _ratingError;
+  String? _commentError;
 
   @override
   void dispose() {
-    _commentController.dispose();
+    _comment.dispose();
     super.dispose();
+  }
+
+  void _submit() {
+    final l10n = context.l10n;
+    final comment = _comment.text.trim();
+    setState(() {
+      _ratingError = _rating == 0 ? l10n.reviewSelectRating : null;
+      _commentError = comment.isEmpty ? l10n.reviewEnterComment : null;
+    });
+    if (_ratingError != null || _commentError != null) return;
+    closeKeyboard();
+    context.read<ReviewCubit>().submitReview(widget.placeId, comment, _rating);
   }
 
   @override
   Widget build(BuildContext context) {
-    final canSubmit = sl<AuthSessionService>().hasToken;
     final l10n = context.l10n;
+    final theme = Theme.of(context);
 
-    if (!canSubmit) {
-      return Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.orange.shade200),
-        ),
-        child: Text(
-          l10n.reviewLoginRequired,
-          style: TextStyle(fontSize: 14.sp, color: Colors.brown.shade600),
+    if (!sl<AuthSessionService>().hasToken) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.reviewLoginRequired, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => openLogin(context),
+                child: Text(l10n.commonLogin),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    return BlocListener<ReviewCubit, ReviewState>(
-      listener: (context, state) {
-        if (state is ReviewSuccess && state.action == ReviewAction.add) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(state.message), backgroundColor: Colors.green),
-          );
-          setState(() {
-            selectedRating = 0;
-            _commentController.clear();
-          });
-          context.read<PlaceDetailsCubit>().getPlaceDetails(widget.placeId);
-        } else if (state is ReviewError && state.action == ReviewAction.add) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
-        }
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.reviewSubmitTitle,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24.sp),
-          ),
-          SizedBox(height: 10.h),
-          Text(
-            l10n.reviewYourRate,
-            style: TextStyle(fontSize: 16.sp, color: Colors.grey),
-          ),
-          SizedBox(height: 6.h),
-          Row(
-            children: List.generate(5, (index) {
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    if (selectedRating == index + 1) {
-                      selectedRating = 0;
-                    } else {
-                      selectedRating = index + 1;
-                    }
-                  });
-                },
-                child: Icon(
-                  index < selectedRating ? Icons.star : Icons.star_border,
-                  color: Colors.amber,
-                  size: 32.w,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: BlocConsumer<ReviewCubit, ReviewState>(
+          listenWhen: (_, state) =>
+              state is ReviewSuccess && state.action == ReviewAction.add,
+          listener: (context, _) => setState(() {
+            _rating = 0;
+            _comment.clear();
+          }),
+          builder: (context, state) {
+            final isSending = state is ReviewActionLoading;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.reviewSubmitTitle,
+                    style: theme.textTheme.titleMedium),
+                RatingInput(
+                  rating: _rating,
+                  onChanged: (rating) => setState(() {
+                    _rating = rating;
+                    _ratingError = null;
+                  }),
                 ),
-              );
-            }),
-          ),
-          SizedBox(height: 12.h),
-
-          // حقل التعليق
-          TextField(
-            controller: _commentController,
-            maxLines: 3,
-            style: TextStyle(fontSize: 20.sp),
-            decoration: InputDecoration(
-              hintText: l10n.reviewHint,
-              hintStyle: TextStyle(fontSize: 14.sp),
-              contentPadding:
-                  EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.r),
-                borderSide: BorderSide(color: Colors.blue, width: 1.w),
-              ),
-            ),
-          ),
-          SizedBox(height: 12.h),
-
-          SizedBox(
-            width: double.infinity,
-            height: 50.h,
-            child: BlocBuilder<ReviewCubit, ReviewState>(
-              builder: (context, state) {
-                if (state is ReviewActionLoading &&
-                    state.action == ReviewAction.add) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.mediumBrown,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.r),
+                if (_ratingError case final error?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      error,
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: theme.colorScheme.error),
                     ),
                   ),
-                  onPressed: () {
-                    if (selectedRating == 0) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.reviewSelectRating)),
-                      );
-                      return;
-                    }
-                    if (_commentController.text.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.reviewEnterComment)),
-                      );
-                      return;
-                    }
-
-                    context.read<ReviewCubit>().submitReview(
-                          widget.placeId,
-                          _commentController.text,
-                          selectedRating,
-                        );
-                  },
-                  child: Text(
-                    l10n.reviewSubmit,
-                    style:
-                        TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: _comment,
+                  minLines: 3,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: l10n.reviewHint,
+                    errorText: _commentError,
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: isSending ? null : _submit,
+                    child: Text(
+                        isSending ? l10n.reviewSending : l10n.reviewSubmit),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

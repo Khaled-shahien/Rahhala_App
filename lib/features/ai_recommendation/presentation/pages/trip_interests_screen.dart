@@ -1,147 +1,109 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_cubit.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_state.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/pages/trip_splash_screen.dart';
-import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/button.dart';
+import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/question_page.dart';
+import 'package:rahhala_app/l10n/generated/app_localizations.dart';
 
+/// What the traveler likes. More than one answer is fine.
 class TripInterestsScreen extends StatelessWidget {
   const TripInterestsScreen({super.key});
 
-  /// Maps internal interest keys to localized display labels.
-  Map<String, String> _interestDisplayLabels(BuildContext context) {
-    final l10n = context.l10n;
-    return {
-      'Nature': l10n.tripInterestNature,
-      'Adventure': l10n.tripInterestAdventure,
-      'Relaxation': l10n.tripInterestRelaxation,
-      'Historical sites': l10n.tripInterestHistorical,
-      'Morning activity': l10n.tripInterestMorning,
-      'Night activity': l10n.tripInterestNight,
-      'Shopping': l10n.tripInterestShopping,
-      'Hidden gems': l10n.tripInterestHiddenGems,
-    };
-  }
+  /// The name and icon of an interest that the app knows. A new one of the
+  /// server is shown as it comes.
+  static (String, IconData) _look(AppLocalizations l10n, String label) =>
+      switch (label) {
+        'Nature' => (l10n.tripInterestNature, Icons.park_outlined),
+        'Adventure' => (l10n.tripInterestAdventure, Icons.hiking_rounded),
+        'Relaxation' => (l10n.tripInterestRelaxation, Icons.spa_outlined),
+        'Historical sites' => (
+            l10n.tripInterestHistorical,
+            Icons.account_balance_outlined
+          ),
+        'Morning activity' => (
+            l10n.tripInterestMorning,
+            Icons.wb_twilight_rounded
+          ),
+        'Night activity' => (
+            l10n.tripInterestNight,
+            Icons.nights_stay_outlined
+          ),
+        'Shopping' => (l10n.tripInterestShopping, Icons.shopping_bag_outlined),
+        'Hidden gems' => (l10n.tripInterestHiddenGems, Icons.diamond_outlined),
+        _ => (label, Icons.star_outline_rounded),
+      };
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AiTripCubit>();
-    final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    final displayLabels = _interestDisplayLabels(context);
-
     return BlocBuilder<AiTripCubit, AiTripState>(
       builder: (context, state) {
-        if (cubit.availableInterests.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final canGoNext = state.selectedInterests.isNotEmpty;
-
-        return SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: 30.h),
-              Text(
-                l10n.tripInterestsTitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
-                  height: 1.3,
-                ),
-              ),
-              SizedBox(height: 36.h),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: cubit.availableInterests.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 18.h,
-                  crossAxisSpacing: 18.w,
-                  childAspectRatio: 3.2,
-                ),
-                itemBuilder: (context, index) {
-                  final interest = cubit.availableInterests[index];
-                  final isSelected = state.selectedInterests.contains(interest);
-
-                  return _buildInterestToggle(
-                    context,
-                    displayLabels[interest] ?? interest,
-                    isSelected,
-                    () => cubit.toggleInterest(interest),
-                  );
+        final interests = cubit.availableInterests;
+        return QuestionPage(
+          actionLabel: l10n.tripPlanIt,
+          onAction: state.selectedInterests.isEmpty
+              ? null
+              : () {
+                  final request = cubit.toRequest();
+                  if (request != null) startTripCreation(context, request);
                 },
-              ),
-              SizedBox(height: 44.h),
-              NextButton(
-                onPressed: canGoNext
-                    ? () {
-                        final request = cubit.toRequest();
-                        if (request == null) return;
-                        startTripCreation(context, request);
-                      }
-                    : null,
-                text: l10n.commonNext,
-              ),
-              SizedBox(height: 44.h),
-            ],
-          ),
+          children: [
+            QuestionTitle(l10n.tripInterestsTitle),
+            Text(
+              l10n.tripInterestsHint,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 16),
+            if (interests.isEmpty)
+              const Center(child: CircularProgressIndicator()),
+            Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              children: [
+                for (final interest in interests)
+                  _InterestChip(
+                    look: _look(l10n, interest),
+                    isSelected: state.selectedInterests.contains(interest),
+                    onChanged: () => cubit.toggleInterest(interest),
+                  ),
+              ],
+            ),
+          ],
         );
       },
     );
   }
+}
 
-  Widget _buildInterestToggle(
-    BuildContext context,
-    String label,
-    bool isSelected,
-    VoidCallback onPressed,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
+class _InterestChip extends StatelessWidget {
+  const _InterestChip({
+    required this.look,
+    required this.isSelected,
+    required this.onChanged,
+  });
 
-    return Container(
-      height: 56.h,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isSelected ? colorScheme.primary : colorScheme.surface,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
-          width: 2.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isSelected
-                ? colorScheme.primary.withValues(alpha: 0.3)
-                : Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+  final (String, IconData) look;
+  final bool isSelected;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (name, icon) = look;
+    return FilterChip(
+      avatar: Icon(
+        isSelected ? Icons.check_rounded : icon,
+        color: isSelected ? colors.onPrimaryContainer : colors.primary,
       ),
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
+      showCheckmark: false,
+      label: Text(name),
+      selected: isSelected,
+      onSelected: (_) => onChanged(),
     );
   }
 }
