@@ -102,3 +102,20 @@ These are decisions made on the owner's behalf during the production-readiness e
 - **Decision:** Every AI plan is written to a file in the app's private storage, one folder per account, before it is shown. Trips of the account are copied there after each refresh. The folder stays after a sign-out and is removed when the account is deleted.
 - **Alternatives:** Save every plan to the account at once (the traveler decides what belongs there), `shared_preferences` (rewrites all plans on every change), a database (one more dependency for whole documents that are read by id).
 - **Why:** A plan takes a minute to make and was lost by leaving the screen, and a saved trip could not be opened without a connection, which is when a traveler needs it.
+
+### D-23 · One theme instead of styles per page
+- **Decision:** `AppTheme` holds the colours, type and shapes of both themes, and every page takes them from there. `flutter_screenutil`, `elegant_notification`, `curved_navigation_bar`, `smooth_page_indicator`, `flutter_svg` and `timeago` are gone with the pages that used them.
+- **Why:** Each page had its own colours and sizes, dark mode had unreadable places, and `flutter_screenutil` scaled everything by the width of the screen, so tablets showed a huge phone and the text size chosen in the system was partly ignored.
+
+### D-24 · What the traveler adds to a plan stays on the phone
+- **Decision:** The start date, visited stops and packing list are part of the trip file on the phone (`TripCompanion`). They are not sent to the account.
+- **Alternatives:** Wait for a new endpoint (the backend has none for them).
+- **Why:** They are useful during the trip, often without internet. A file written before this feature opens with an empty companion, and a trip that is loaded again from the account keeps what was added.
+
+### D-25 · Guests keep their plans
+- **Decision:** A guest has a folder of trips like an account has. Signing in or up moves these trips into the folder of the account.
+- **Why:** A guest could make a plan and lost it when the page was closed.
+
+### D-26 · Sharing a plan as text
+- **Decision:** `share_plus` opens the share sheet of the phone with the plan as plain text.
+- **Alternatives:** A link (needs a public page on the backend), a picture or PDF (more code and packages, harder to correct or copy from).
