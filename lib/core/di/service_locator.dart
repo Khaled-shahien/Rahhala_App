@@ -17,6 +17,7 @@ import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/network/unauthorized_interceptor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show appBuildNumber;
 import 'package:rahhala_app/core/services/image_picker_service.dart';
 import 'package:rahhala_app/core/services/image_picker_service_impl.dart';
 import 'package:rahhala_app/core/theme/theme_controller.dart';
@@ -51,6 +52,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rahhala_app/core/localization/app_locale_controller.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_cubit.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_service.dart';
+import 'package:rahhala_app/core/update/app_update_service.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
 
 import 'package:rahhala_app/core/network/api_consumer.dart';
 import 'package:rahhala_app/core/network/dio_consumer.dart';
@@ -131,8 +134,19 @@ Future<void> setupServiceLocator() async {
       authSessionService: sl<AuthSessionService>(),
     ),
   );
+  // A client of its own: the host of this file must not get the token.
+  sl.registerLazySingleton<AppUpdateService>(
+    () => AppUpdateService(
+      dio: Dio(BaseOptions(connectTimeout: const Duration(seconds: 5))),
+      configUrl: AppConfig.appConfigUrl,
+      currentBuild: () => int.tryParse(appBuildNumber ?? '') ?? 0,
+    ),
+  );
   sl.registerFactory<AppBootstrapCubit>(
-    () => AppBootstrapCubit(service: sl<AppBootstrapService>()),
+    () => AppBootstrapCubit(
+      service: sl<AppBootstrapService>(),
+      updates: sl<AppUpdateService>(),
+    ),
   );
   sl.registerFactory<OnboardingCubit>(
     () => OnboardingCubit(repository: sl<OnboardingRepository>()),
@@ -410,6 +424,7 @@ Future<void> _clearStaleKeychainOnFreshInstall(
 void _registerSessionResetCallbacks() {
   sl<SessionManager>()
     ..registerAccountDeletedCallback(() => sl<TripStore>().deleteAll())
+    ..registerResetCallback(clearNotices)
     ..registerResetCallback(() => sl<TripCreationCubit>().reset())
     ..registerResetCallback(() => sl<ChatBotCubit>().clearConversation())
     ..registerResetCallback(() => PaintingBinding.instance.imageCache.clear())

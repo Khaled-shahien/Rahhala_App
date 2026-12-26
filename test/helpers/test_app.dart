@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/theme/app_theme.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/l10n/generated/app_localizations.dart';
 
 const Size smallPhone = Size(320, 640);
@@ -78,6 +79,7 @@ Future<void> pumpPage(
       // Another language rebuilds the whole app.
       key: ValueKey((language, brightness)),
       navigatorKey: navigatorKey,
+      scaffoldMessengerKey: appMessengerKey,
       debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.dark ? AppTheme.dark : AppTheme.light,
       locale: Locale(language),

@@ -144,12 +144,16 @@ class _ProfilePageState extends State<ProfilePage> {
         kind: NoticeKind.error,
       );
     } else if (state is ProfileAccountDeleted) {
-      showAppNotification(
-        context: context,
-        title: context.l10n.profileAccountDeleted,
-      );
-      unawaited(_end(SessionEndReason.accountDeleted));
+      unawaited(_onAccountDeleted());
     }
+  }
+
+  Future<void> _onAccountDeleted() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final title = context.l10n.profileAccountDeleted;
+    // The end of a session takes older notices away.
+    await _end(SessionEndReason.accountDeleted);
+    if (messenger.mounted) showNoticeOn(messenger, title: title);
   }
 
   @override

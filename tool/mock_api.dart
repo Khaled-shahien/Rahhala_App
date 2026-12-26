@@ -11,6 +11,7 @@
 // POST /_mock {"fail": "/api/Home", "status": 500} makes matching requests
 // fail; POST /_mock {"fail": ""} stops that. {"delay": 4000} slows replies and
 // {"numbers": true} sends plan costs as numbers, as a language model may do.
+// {"config": {"maintenance": true}} is what the app reads when it starts.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -20,6 +21,7 @@ late int _aiDelay;
 String _failing = '';
 int _failStatus = 500;
 bool _numbers = false;
+Map<String, dynamic> _config = {};
 
 late Map<String, dynamic> _user;
 late Map<String, List<Map<String, dynamic>>> _reviews;
@@ -187,6 +189,7 @@ Future<void> _handle(HttpRequest request) async {
     _failStatus = (body['status'] as int?) ?? 500;
     _delay = (body['delay'] as int?) ?? _delay;
     _numbers = (body['numbers'] as bool?) ?? _numbers;
+    _config = (body['config'] as Map<String, dynamic>?) ?? _config;
     if (body['reset'] == true) _reset();
     return _json(request, {'fail': _failing, 'delay': _delay});
   }
@@ -208,6 +211,8 @@ Future<void> _handle(HttpRequest request) async {
 
   final id = path.split('/').last;
   switch (lower) {
+    case '/app-config.json':
+      return _json(request, _config);
     case '/api/auth/login':
       if ((body['password'] as String? ?? '').isEmpty ||
           body['password'] == 'wrong') {

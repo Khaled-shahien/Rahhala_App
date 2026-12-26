@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_cubit.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_service.dart';
+import 'package:rahhala_app/core/update/app_update_service.dart';
 import 'package:rahhala_app/features/onboarding/domain/repositories/onboarding_repository.dart';
 
 class _FakeOnboardingRepository implements OnboardingRepository {
@@ -65,6 +66,15 @@ class _FakeAuthSessionService implements AuthSessionService {
 
 class _MockAppBootstrapService extends Mock implements AppBootstrapService {}
 
+class _Updates extends Fake implements AppUpdateService {
+  _Updates([this.status = AppUpdateStatus.upToDate]);
+
+  final AppUpdateStatus status;
+
+  @override
+  Future<AppUpdateStatus> check() async => status;
+}
+
 void main() {
   Future<BootstrapResult> initialize({
     required bool onboardingCompleted,
@@ -117,6 +127,7 @@ void main() {
       );
       return AppBootstrapCubit(
         service: service,
+        updates: _Updates(),
         minimumSplashDuration: Duration.zero,
       );
     },
@@ -143,6 +154,7 @@ void main() {
     });
     final cubit = AppBootstrapCubit(
       service: service,
+      updates: _Updates(),
       minimumSplashDuration: const Duration(milliseconds: 400),
     );
 
@@ -158,12 +170,43 @@ void main() {
   });
 
   blocTest<AppBootstrapCubit, AppBootstrapState>(
+    'a version that is too old does not start',
+    build: () {
+      final service = _MockAppBootstrapService();
+      when(() => service.initialize()).thenAnswer(
+        (_) async => const BootstrapResult(
+          destination: BootstrapDestination.home,
+          hasCompletedOnboarding: true,
+          isAuthenticated: true,
+        ),
+      );
+      return AppBootstrapCubit(
+        service: service,
+        updates: _Updates(const AppUpdateStatus(
+          requirement: AppUpdateRequirement.updateRequired,
+        )),
+        minimumSplashDuration: Duration.zero,
+      );
+    },
+    act: (cubit) => cubit.initialize(),
+    expect: () => [
+      const AppBootstrapLoading(),
+      isA<AppBootstrapBlocked>().having(
+        (state) => state.status.requirement,
+        'requirement',
+        AppUpdateRequirement.updateRequired,
+      ),
+    ],
+  );
+
+  blocTest<AppBootstrapCubit, AppBootstrapState>(
     'emits an error state when initialization throws',
     build: () {
       final service = _MockAppBootstrapService();
       when(() => service.initialize()).thenThrow(StateError('prefs broken'));
       return AppBootstrapCubit(
         service: service,
+        updates: _Updates(),
         minimumSplashDuration: Duration.zero,
       );
     },

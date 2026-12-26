@@ -2,7 +2,7 @@
   "APP_FLAVOR": "development",
   "API_BASE_URL": "http://10.0.2.2:5005",
   "CHATBOT_BASE_URL": "http://10.0.2.2:5005",
-  "APP_CONFIG_URL": "",
+  "APP_CONFIG_URL": "http://10.0.2.2:5005/app-config.json",
   "ENABLE_ANALYTICS": false,
   "ENABLE_CRASH_REPORTING": false
 }

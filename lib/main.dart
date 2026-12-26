@@ -10,6 +10,7 @@ import 'package:rahhala_app/core/routing/app_router.dart';
 import 'package:rahhala_app/core/theme/app_theme.dart';
 import 'package:rahhala_app/core/theme/status_bar.dart';
 import 'package:rahhala_app/core/theme/theme_controller.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/western_digits.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_creation_cubit.dart';
 import 'package:rahhala_app/features/trip_history/presentation/widgets/trip_ready_listener.dart';
@@ -64,6 +65,7 @@ class RahhalaApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: appMessengerKey,
           onGenerateTitle: (context) => context.l10n.appTitle,
           routerConfig: AppRouter.router,
           locale: localeController.locale,

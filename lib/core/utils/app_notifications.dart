@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 enum NoticeKind { success, info, error }
 
+/// The place of the app where notices are shown.
+final GlobalKey<ScaffoldMessengerState> appMessengerKey = GlobalKey();
+
+/// Takes every notice away. At the end of a session an "Undo" would write into
+/// the trips of the next person.
+void clearNotices() => appMessengerKey.currentState?.clearSnackBars();
+
 /// Shows a short message at the bottom of the page.
 void showAppNotification({
   required BuildContext context,

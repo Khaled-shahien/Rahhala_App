@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rahhala_app/core/auth/session_manager.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/network/end_points.dart';
@@ -9,6 +12,7 @@ import 'package:rahhala_app/features/auth/presentation/pages/signup_page.dart';
 import 'package:rahhala_app/features/custom_trip/presentation/pages/custom_trip_flow_screen.dart';
 import 'package:rahhala_app/features/home/presentation/pages/place_details_screen.dart';
 import 'package:rahhala_app/features/nearby/domain/services/location_service.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_store.dart';
 
 import 'features/trips/trip_fakes.dart';
@@ -219,6 +223,27 @@ void main() {
     await letTimePass(tester, steps: 8);
     expect(page, findsNothing);
     expect(find.byTooltip(en.placeAddFavourite('Luxor')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('a deleted trip cannot come back for the next person',
+      (tester) async {
+    await setUpWholeApp();
+    final store = sl<TripStore>() as MemoryTripStore;
+    await store.save(Trip.created(
+      id: 'local-1',
+      plan: samplePlan,
+      request: sampleRequest,
+      createdAt: DateTime(2026, 12, 26),
+    ));
+    await pumpPage(tester, const HomePage(initialTab: HomeTab.trips));
+    await letTimePass(tester, steps: 8);
+    await tap(tester, find.byIcon(Icons.delete_outline_rounded).first);
+    expect(find.text(en.commonUndo), findsOneWidget);
+
+    unawaited(sl<SessionManager>().endSession(SessionEndReason.logout));
+    await letTimePass(tester, steps: 8);
+    expect(find.text(en.commonUndo), findsNothing);
     await leave(tester);
   });
 

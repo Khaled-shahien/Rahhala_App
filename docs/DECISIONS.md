@@ -71,7 +71,7 @@ These are decisions made on the owner's behalf during the production-readiness e
 - **Why:** Restored EncryptedSharedPreferences can't be decrypted on a new device (it crashes or the token is lost), and the token shouldn't leave the device. **Behaviour change:** settings such as language and theme aren't restored on a new phone.
 
 ### D-15 · Force update / maintenance mode via an optional remote JSON
-- **Decision:** Add `AppUpdateService`. It fetches `APP_CONFIG_URL` (if configured) returning `{ "minSupportedBuild": int, "latestBuild": int, "maintenance": bool, "message"?: string, "storeUrl"?: string }` and blocks the app at splash when it's below the minimum build or in maintenance. When the URL isn't set it does nothing. Network failures **fail open**: a dead config endpoint never locks users out.
+- **Decision:** Add `AppUpdateService`. It fetches `APP_CONFIG_URL` (if configured) returning `{ "minSupportedBuild": int, "latestBuild": int, "maintenance": bool, "message"?: string, "storeUrl"?: string }` and blocks the app at splash when it's below the minimum build or in maintenance. When the URL isn't set it does nothing. Network failures **fail open**: a dead config endpoint never locks users out. The splash screen asks for it with a client of its own, so the host of the file never gets the token of the user.
 - **Alternatives:** Firebase Remote Config (Firebase isn't configured for this project yet).
 - **Why:** It works with any static hosting (even a GitHub Pages JSON) and has no new dependency.
 
