@@ -18,15 +18,6 @@ class ChatMessage extends Equatable {
     };
   }
 
-  factory ChatMessage.fromJson(Map<String, dynamic> json) {
-    return ChatMessage(
-      role: json['role'] ?? 'user',
-      message: json['message'] ?? '',
-      timestamp:
-          json['timestamp'] != null ? DateTime.parse(json['timestamp']) : null,
-    );
-  }
-
   @override
   List<Object?> get props => [role, message, timestamp];
 }

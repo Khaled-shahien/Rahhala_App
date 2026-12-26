@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:rahhala_app/core/errors/exceptions.dart';
 import 'package:rahhala_app/core/network/end_points.dart';
+import 'package:rahhala_app/core/utils/json_readers.dart';
 import 'package:rahhala_app/features/chatbot/domain/entities/chat_message.dart';
 
 /// Remote data source for ChatBot API operations
@@ -39,7 +40,7 @@ class ChatBotApiService {
         },
       );
 
-      return response.data;
+      return readMap(response.data);
     } on DioException catch (e) {
       handleDioException(e);
     }
@@ -103,7 +104,7 @@ class ChatBotApiService {
         },
       );
 
-      return response.data;
+      return readMap(response.data);
     } on DioException catch (e) {
       handleDioException(e);
     }
@@ -131,7 +132,7 @@ class ChatBotApiService {
         },
       );
 
-      return response.data;
+      return readMap(response.data);
     } on DioException catch (e) {
       handleDioException(e);
     }
@@ -156,7 +157,7 @@ class ChatBotApiService {
         },
       );
 
-      return response.data;
+      return readMap(response.data);
     } on DioException catch (e) {
       handleDioException(e);
     }
@@ -181,7 +182,7 @@ class ChatBotApiService {
         },
       );
 
-      return response.data;
+      return readMap(response.data);
     } on DioException catch (e) {
       handleDioException(e);
     }

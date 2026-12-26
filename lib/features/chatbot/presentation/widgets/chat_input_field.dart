@@ -97,7 +97,7 @@ class ChatInputField extends StatelessWidget {
         onPressed: isLoading
             ? null
             : () {
-                if (controller.text.isNotEmpty) {
+                if (controller.text.trim().isNotEmpty) {
                   onSend(controller.text);
                   controller.clear();
                   HapticFeedback.lightImpact();
