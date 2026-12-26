@@ -98,67 +98,67 @@ const _places = <String, List<String>>{
   'luxor': [
     'Luxor',
     'Egypt',
-    'luxor.png',
+    'luxor.jpg',
     'A city on the Nile built over ancient Thebes. The Karnak and Luxor '
         'temples stand on the east bank, the Valley of the Kings on the west.',
   ],
   'aswan': [
     'Aswan',
     'Egypt',
-    'aswan.png',
+    'aswan.jpg',
     'A quiet city in the south of Egypt with granite islands in the Nile, '
         'the Philae temple and colourful Nubian villages.',
   ],
   'dahab': [
     'Dahab',
     'Egypt',
-    'dahab.png',
+    'dahab.jpg',
     'A small town on the Gulf of Aqaba, known for diving, wind surfing and '
         'evenings by the sea.',
   ],
   'hurghada': [
     'Hurghada',
     'Egypt',
-    'hurghada.png',
+    'hurghada.jpg',
     'A Red Sea resort with coral reefs and boat trips to nearby islands.',
   ],
   'siwa': [
     'Siwa',
     'Egypt',
-    'siwa.png',
+    'siwa.jpg',
     'An oasis in the Western Desert with salt lakes, palm groves and springs.',
   ],
   'hvar': [
     'Hvar',
     'Croatia',
-    'hvar.png',
+    'hvar.jpg',
     'An island in the Adriatic Sea with a harbour, a fortress and lavender '
         'fields.',
   ],
   'madrid': [
     'Madrid',
     'Spain',
-    'madrid.png',
+    'madrid.jpg',
     'The capital of Spain. The temple of Debod, a gift from Egypt, stands in '
         'one of its parks.',
   ],
   'sharm': [
     'Sharm El Sheikh',
     'Egypt',
-    'sharm.png',
+    'sharm.jpg',
     'A resort at the southern tip of Sinai next to the Ras Mohammed park.',
   ],
   'edfu': [
     'Edfu',
     'Egypt',
-    'edfu.png',
+    'edfu.jpg',
     'A town between Luxor and Aswan with one of the best kept temples of '
         'Egypt.',
   ],
   'dendera': [
     'Dendera',
     'Egypt',
-    'dendera.png',
+    'dendera.jpg',
     'A temple of Hathor north of Luxor, known for its painted ceiling.',
   ],
 };
@@ -289,7 +289,7 @@ Future<void> _handle(HttpRequest request) async {
       _reset();
       return ok({'message': 'Your account is gone.'});
     case '/api/user/edit_photo':
-      _user['profileImageUrl'] = '$base/images/siwa.png';
+      _user['profileImageUrl'] = '$base/images/siwa.jpg';
       return ok({'message': 'Photo updated.'});
     case '/api/home/favourites':
       return ok({
@@ -423,17 +423,17 @@ Map<String, dynamic> _details(String base, String id) {
     'description': _places[id]![3],
     'hotels': id == 'luxor'
         ? [
-            item('Nile view hotel', 'aswan.png', 4.4),
-            item('West bank guest house', 'siwa.png', 4.7),
+            item('Nile view hotel', 'aswan.jpg', 4.4),
+            item('West bank guest house', 'siwa.jpg', 4.7),
           ]
         : <Object>[],
     'restaurants': id == 'luxor'
-        ? [item('Corniche restaurant', 'sharm.png', 4.2)]
+        ? [item('Corniche restaurant', 'sharm.jpg', 4.2)]
         : <Object>[],
     'activities': id == 'luxor'
         ? [
-            item('Balloon ride', 'aswan.png', 4.8),
-            item('Karnak temple', 'dendera.png', 4.9),
+            item('Balloon ride', 'aswan.jpg', 4.8),
+            item('Karnak temple', 'dendera.jpg', 4.9),
           ]
         : <Object>[],
     'reviews': reviews,
@@ -474,12 +474,13 @@ Map<String, dynamic> _nearby(HttpRequest request, String base) {
         'photoUrl': '$base/images/$image',
       };
   final results = [
-    place('Riverside Café', 'Cafes', .002, .001, 240, 'sharm.png', 4.5, true),
-    place('Old Market', 'Attractions', -.004, .003, 610, 'dendera.png', 4.2, true),
-    place('Museum of the City', 'Attractions', .008, -.004, 980, 'edfu.png', 4.7,
+    place('Riverside Café', 'Cafe', .002, .001, 240, 'sharm.jpg', 4.5, true),
+    place('Old Market', 'Shopping', -.004, .003, 610, 'dendera.jpg', 4.2, true),
+    place('City Food Store', 'Supermarket', .008, -.004, 980, 'edfu.jpg', 4.7,
         false),
-    place('Palm Garden Hotel', 'Hotels', .012, .009, 1700, 'siwa.png', 4.1, true),
-    place('Fish & Nile', 'Restaurants', -.006, -.008, 1100, 'dahab.png', 4.4, true),
+    place('Palm Garden', 'Restaurant', .012, .009, 1700, 'siwa.jpg', 4.1, true),
+    place('Fish & Nile', 'Restaurant', -.006, -.008, 1100, 'dahab.jpg', 4.4,
+        true),
   ];
   final sections = <String, List<Map<String, dynamic>>>{};
   for (final result in results) {
@@ -498,52 +499,63 @@ const _stops = [
   [
     'Karnak Temple',
     'lat: 25.7188, lng: 32.6573',
-    'dendera.png',
+    'dendera.jpg',
     'Walk through the hall of 134 columns and along the sacred lake.',
     '450 EGP'
   ],
   [
     'Luxor Temple',
     'lat: 25.6995, lng: 32.6391',
-    'edfu.png',
+    'edfu.jpg',
     'See the avenue of sphinxes when the lights come on.',
     '400 EGP'
   ],
   [
     'Valley of the Kings',
     'lat: 25.7402, lng: 32.6014',
-    'luxor.png',
+    'luxor.jpg',
     'Three royal tombs are part of the ticket. Bring water.',
     '600 EGP'
   ],
   [
     'Hatshepsut Temple',
     'lat: 25.7380, lng: 32.6066',
-    'siwa.png',
+    'siwa.jpg',
     'Three terraces against the cliffs of Deir el-Bahari.',
     '360 EGP'
   ],
   [
     'Nile felucca',
     'lat: 25.6980, lng: 32.6355',
-    'aswan.png',
+    'aswan.jpg',
     'An hour on the river at sunset.',
     '300 EGP'
   ],
   [
     'Luxor Museum',
     'lat: 25.7077, lng: 32.6447',
-    'sharm.png',
+    'sharm.jpg',
     'A small collection with very good lighting and signs.',
     '300 EGP'
   ],
 ];
 
+/// The picture of a sample place with this name or country, or any of them.
+String _pictureOf(String destination) {
+  final name = destination.toLowerCase();
+  final places = _places.values;
+  final match = places
+      .where((place) =>
+          place[0].toLowerCase() == name || place[1].toLowerCase() == name)
+      .firstOrNull;
+  return (match ?? places.elementAt(name.length % places.length))[2];
+}
+
 Map<String, dynamic> _plan(String destination, int days, {int variant = 0}) {
   const times = ['Morning', 'Afternoon', 'Evening'];
   return {
     'destination': destination,
-    'countryImage': '/images/luxor.png',
+    'countryImage': '/images/${_pictureOf(destination)}',
     'days': [
       for (var day = 0; day < days; day++)
         {
@@ -694,7 +706,7 @@ Future<void> _image(HttpRequest request) async {
     request.response.statusCode = 404;
     return request.response.close();
   }
-  request.response.headers.contentType = ContentType('image', 'png');
+  request.response.headers.contentType = ContentType('image', 'jpeg');
   await request.response.addStream(file.openRead());
   return request.response.close();
 }
