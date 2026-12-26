@@ -2497,6 +2497,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supermarket'**
   String get nearbyCategorySupermarket;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @errorTripNotCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not make a plan this time. Please try again.'**
+  String get errorTripNotCreated;
+
+  /// No description provided for @tripStillPreparingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We are still working on your trip'**
+  String get tripStillPreparingTitle;
+
+  /// No description provided for @tripStillPreparingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will find the plan in Plan History when it is ready.'**
+  String get tripStillPreparingBody;
+
+  /// No description provided for @tripReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip is ready'**
+  String get tripReady;
+
+  /// No description provided for @tripOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tripOpen;
+
+  /// No description provided for @tripDetailsInAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your account'**
+  String get tripDetailsInAccount;
+
+  /// No description provided for @tripHistoryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the trips on this phone. We could not reach your account.'**
+  String get tripHistoryOffline;
+
+  /// No description provided for @tripHistoryOnThisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get tripHistoryOnThisPhone;
+
+  /// No description provided for @tripHistoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip deleted'**
+  String get tripHistoryDeleted;
+
+  /// No description provided for @tripAnotherPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers stay here. Start this trip when the other one is ready.'**
+  String get tripAnotherPreparing;
+
+  /// No description provided for @tripDetailsRestorePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the previous version'**
+  String get tripDetailsRestorePrevious;
 }
 
 class _AppLocalizationsDelegate

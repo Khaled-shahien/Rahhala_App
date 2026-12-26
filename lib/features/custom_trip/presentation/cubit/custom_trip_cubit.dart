@@ -1,87 +1,43 @@
-// lib/features/custom_trip/presentation/cubit/custom_trip_cubit.dart
-
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rahhala_app/core/errors/exceptions.dart';
-import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:equatable/equatable.dart';
-import '../../domain/entities/trip_data_entity.dart';
-import '../../domain/usecases/generate_trip_plan_usecase.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 
-part 'custom_trip_state.dart';
+class CustomTripState extends Equatable {
+  const CustomTripState({this.selectedRegion, this.numberOfDays = 1});
 
+  /// English name of the governorate, which is what the API understands.
+  final String? selectedRegion;
+  final int numberOfDays;
+
+  @override
+  List<Object?> get props => [selectedRegion, numberOfDays];
+}
+
+/// The questions of a trip inside Egypt: governorate and days.
 class CustomTripCubit extends Cubit<CustomTripState> {
-  final GenerateTripPlanUsecase generateTripPlanUsecase;
+  CustomTripCubit() : super(const CustomTripState());
 
-  CustomTripCubit({required this.generateTripPlanUsecase})
-      : super(const CustomTripInitial());
+  static const int minDays = 1;
+  static const int maxDays = 30;
 
-  String? _selectedRegion;
-  int _numberOfDays = 1;
-
-  String? get selectedRegion => _selectedRegion;
-  int get numberOfDays => _numberOfDays;
-
-  void updateRegion(String? region) {
-    _selectedRegion = region;
-    emit(state.copyWith(selectedRegion: region));
-  }
-
-  void updateDays(int days) {
-    if (days >= 1 && days <= 30) {
-      _numberOfDays = days;
-      emit(state.copyWith(numberOfDays: days));
-    }
-  }
-
-  Future<void> generateTripPlan() async {
-    if (_selectedRegion == null || _selectedRegion!.isEmpty) {
-      emit(CustomTripFailure(
-        message: AppMessages.current.customTripSelectRegion,
-        selectedRegion: _selectedRegion,
-        numberOfDays: _numberOfDays,
+  void updateRegion(String region) => emit(CustomTripState(
+        selectedRegion: region,
+        numberOfDays: state.numberOfDays,
       ));
-      return;
-    }
 
-    emit(CustomTripLoading(
-      selectedRegion: _selectedRegion,
-      numberOfDays: _numberOfDays,
-    ));
-
-    try {
-      final result = await generateTripPlanUsecase.call(
-        region: _selectedRegion!,
-        numberOfDays: _numberOfDays,
-      );
-
-      result.fold(
-        (errorMessage) {
-          emit(CustomTripFailure(
-            message: errorMessage,
-            selectedRegion: _selectedRegion,
-            numberOfDays: _numberOfDays,
-          ));
-        },
-        (tripData) {
-          emit(CustomTripSuccess(
-            selectedRegion: _selectedRegion,
-            numberOfDays: _numberOfDays,
-            tripData: tripData,
-          ));
-        },
-      );
-    } catch (e) {
-      emit(CustomTripFailure(
-        message: failureFromError(e).message,
-        selectedRegion: _selectedRegion,
-        numberOfDays: _numberOfDays,
+  void updateDays(int days) => emit(CustomTripState(
+        selectedRegion: state.selectedRegion,
+        numberOfDays: days.clamp(minDays, maxDays),
       ));
-    }
-  }
 
-  void reset() {
-    _selectedRegion = null;
-    _numberOfDays = 1;
-    emit(const CustomTripInitial());
+  /// What to ask the planner for, or null while no governorate is chosen.
+  TripRequest? toRequest() {
+    final region = state.selectedRegion ?? '';
+    if (region.isEmpty) return null;
+    return TripRequest(
+      place: region,
+      numberOfDays: state.numberOfDays,
+      isCustom: true,
+    );
   }
 }

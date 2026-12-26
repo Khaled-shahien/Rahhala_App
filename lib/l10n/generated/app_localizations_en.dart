@@ -1312,4 +1312,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyCategorySupermarket => 'Supermarket';
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get errorTripNotCreated =>
+      'We could not make a plan this time. Please try again.';
+
+  @override
+  String get tripStillPreparingTitle => 'We are still working on your trip';
+
+  @override
+  String get tripStillPreparingBody =>
+      'You will find the plan in Plan History when it is ready.';
+
+  @override
+  String get tripReady => 'Your trip is ready';
+
+  @override
+  String get tripOpen => 'Open';
+
+  @override
+  String get tripDetailsInAccount => 'Saved to your account';
+
+  @override
+  String get tripHistoryOffline =>
+      'Showing the trips on this phone. We could not reach your account.';
+
+  @override
+  String get tripHistoryOnThisPhone => 'Only on this phone';
+
+  @override
+  String get tripHistoryDeleted => 'Trip deleted';
+
+  @override
+  String get tripAnotherPreparing =>
+      'Your answers stay here. Start this trip when the other one is ready.';
+
+  @override
+  String get tripDetailsRestorePrevious => 'Bring back the previous version';
 }

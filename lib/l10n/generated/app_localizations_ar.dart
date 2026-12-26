@@ -1286,4 +1286,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nearbyCategorySupermarket => 'سوبر ماركت';
+
+  @override
+  String get commonUndo => 'تراجع';
+
+  @override
+  String get errorTripNotCreated =>
+      'تعذر إعداد الخطة هذه المرة. حاول مرة أخرى.';
+
+  @override
+  String get tripStillPreparingTitle => 'ما زلنا نجهّز رحلتك';
+
+  @override
+  String get tripStillPreparingBody => 'ستجد الخطة في سجل الخطط عندما تجهز.';
+
+  @override
+  String get tripReady => 'رحلتك جاهزة';
+
+  @override
+  String get tripOpen => 'فتح';
+
+  @override
+  String get tripDetailsInAccount => 'محفوظة في حسابك';
+
+  @override
+  String get tripHistoryOffline =>
+      'هذه الرحلات الموجودة على هاتفك. تعذر الوصول إلى حسابك.';
+
+  @override
+  String get tripHistoryOnThisPhone => 'على هذا الهاتف فقط';
+
+  @override
+  String get tripHistoryDeleted => 'حُذفت الرحلة';
+
+  @override
+  String get tripAnotherPreparing =>
+      'إجاباتك محفوظة هنا. ابدأ هذه الرحلة عندما تجهز الرحلة الأخرى.';
+
+  @override
+  String get tripDetailsRestorePrevious => 'استرجع النسخة السابقة';
 }

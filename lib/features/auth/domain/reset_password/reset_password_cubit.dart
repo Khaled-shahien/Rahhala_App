@@ -20,6 +20,7 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState> {
       password: password,
       confirmPassword: confirmPassword,
     );
+    if (isClosed) return;
     result.fold(
       (failure) => emit(ResetPasswordFailure(errorMessage: failure.message)),
       (model) => emit(ResetPasswordSuccess(model: model)),

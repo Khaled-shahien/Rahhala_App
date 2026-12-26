@@ -26,6 +26,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       phoneNumber: phoneNumber,
       country: country,
     );
+    if (isClosed) return;
     result.fold(
       (failure) => emit(RegisterFailure(errorMessage: failure.message)),
       (model) => emit(RegisterSuccess(model: model)),

@@ -145,9 +145,12 @@ class EditProfileError extends EditProfileState {
   List<Object?> get props => [message, formData];
 }
 
-class EditProfileFailure extends EditProfileError {
-  const EditProfileFailure(
-    super.message, {
-    super.formData,
-  });
+/// The stored details could not be read, so there is no form to show.
+class EditProfileLoadFailed extends EditProfileState {
+  const EditProfileLoadFailed(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
 }

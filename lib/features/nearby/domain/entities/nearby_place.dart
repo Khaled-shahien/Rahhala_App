@@ -1,3 +1,5 @@
+import 'package:rahhala_app/core/utils/json_readers.dart';
+
 class NearbyPlaceModel {
   final String id;
   final String name;
@@ -28,20 +30,20 @@ class NearbyPlaceModel {
   });
 
   factory NearbyPlaceModel.fromJson(Map<String, dynamic> json) {
-    final location = json['location'] ?? {};
+    final location = readMap(json['location']);
     return NearbyPlaceModel(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      primaryCategory: json['primaryCategory'] ?? 'Other',
-      categories: List<String>.from(json['categories'] ?? []),
-      vicinity: json['vicinity'] ?? '',
-      latitude: (location['lat'] ?? 0).toDouble(),
-      longitude: (location['lng'] ?? 0).toDouble(),
-      distanceMeters: (json['distanceMeters'] ?? 0).toDouble(),
-      distanceText: json['distanceText'] ?? '',
-      rating: json['rating'] != null ? (json['rating']).toDouble() : null,
-      openNow: json['openNow'],
-      photoUrl: json['photoUrl'],
+      id: readString(json['id']),
+      name: readString(json['name']),
+      primaryCategory: readString(json['primaryCategory'], fallback: 'Other'),
+      categories: readStringList(json['categories']),
+      vicinity: readString(json['vicinity']),
+      latitude: readDouble(location['lat']),
+      longitude: readDouble(location['lng']),
+      distanceMeters: readDouble(json['distanceMeters']),
+      distanceText: readString(json['distanceText']),
+      rating: json['rating'] == null ? null : readDouble(json['rating']),
+      openNow: json['openNow'] == null ? null : readBool(json['openNow']),
+      photoUrl: readOptionalString(json['photoUrl']),
     );
   }
 

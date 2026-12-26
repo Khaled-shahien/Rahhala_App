@@ -559,5 +559,17 @@
   "nearbyCategoryCafe": "Cafe",
   "nearbyCategoryShopping": "Shopping",
   "nearbyCategoryEmergency": "Emergency",
-  "nearbyCategorySupermarket": "Supermarket"
+  "nearbyCategorySupermarket": "Supermarket",
+  "commonUndo": "Undo",
+  "errorTripNotCreated": "We could not make a plan this time. Please try again.",
+  "tripStillPreparingTitle": "We are still working on your trip",
+  "tripStillPreparingBody": "You will find the plan in Plan History when it is ready.",
+  "tripReady": "Your trip is ready",
+  "tripOpen": "Open",
+  "tripDetailsInAccount": "Saved to your account",
+  "tripHistoryOffline": "Showing the trips on this phone. We could not reach your account.",
+  "tripHistoryOnThisPhone": "Only on this phone",
+  "tripHistoryDeleted": "Trip deleted",
+  "tripAnotherPreparing": "Your answers stay here. Start this trip when the other one is ready.",
+  "tripDetailsRestorePrevious": "Bring back the previous version"
 }

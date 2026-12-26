@@ -13,6 +13,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpState> {
   }) async {
     emit(VerifyOtpLoading());
     final result = await authRepo.verifyOtp(email: email, otp: otp);
+    if (isClosed) return;
     result.fold(
       (failure) => emit(VerifyOtpFailure(errorMessage: failure.message)),
       (model) => emit(VerifyOtpSuccess(model: model)),

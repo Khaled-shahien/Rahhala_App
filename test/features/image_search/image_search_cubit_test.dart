@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -109,4 +110,35 @@ void main() {
       ),
     ],
   );
+
+  test('the answer to an older photo does not replace a newer one', () async {
+    final slow = Completer<Either<Failure, ImageSearchResponse>>();
+    when(() => repository.searchByImage('old.jpg'))
+        .thenAnswer((_) => slow.future);
+    when(() => repository.searchByImage('new.jpg'))
+        .thenAnswer((_) async => const Right(response));
+    final cubit = buildCubit();
+    addTearDown(cubit.close);
+
+    final old = cubit.searchByPath('old.jpg');
+    await cubit.searchByPath('new.jpg');
+    slow.complete(const Left(ServerFailure(message: 'late')));
+    await old;
+
+    expect(cubit.photoPath, 'new.jpg');
+    expect(cubit.state, isA<ImageSearchSuccess>());
+  });
+
+  test('leaving the results stops the search', () async {
+    final slow = Completer<Either<Failure, ImageSearchResponse>>();
+    when(() => repository.searchByImage('photo.jpg'))
+        .thenAnswer((_) => slow.future);
+    final cubit = buildCubit();
+    final search = cubit.searchByPath('photo.jpg');
+    cubit.reset();
+    slow.complete(const Right(response));
+    await search;
+    expect(cubit.state, isA<ImageSearchInitial>());
+    await cubit.close();
+  });
 }

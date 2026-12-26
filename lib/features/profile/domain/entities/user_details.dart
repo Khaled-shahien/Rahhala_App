@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:rahhala_app/core/config/app_config.dart';
+import 'package:rahhala_app/core/utils/json_readers.dart';
 
 class UserModelDetails extends Equatable {
   final String id;
@@ -31,7 +33,8 @@ class UserModelDetails extends Equatable {
   });
 
   factory UserModelDetails.fromJson(Map<String, dynamic> json) {
-    final data = json['data'] ?? json['result'] ?? json;
+    final wrapped = json['data'] ?? json['result'];
+    final data = wrapped == null ? json : readMap(wrapped);
 
     String fullName = '';
     final fName = data['firstName']?.toString().trim() ?? '';
@@ -57,7 +60,7 @@ class UserModelDetails extends Equatable {
 
     if (imageUrl != null && imageUrl.isNotEmpty) {
       if (!imageUrl.startsWith('http')) {
-        imageUrl = 'https://rahhallaweb2026.runasp.net$imageUrl';
+        imageUrl = Uri.parse(AppConfig.apiBaseUrl).resolve(imageUrl).toString();
       }
     }
 

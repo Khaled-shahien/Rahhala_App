@@ -91,22 +91,14 @@ class _ChatBotScreenContentState extends State<_ChatBotScreenContent> {
       appBar: _buildAppBar(context),
       body: BlocConsumer<ChatBotCubit, ChatBotState>(
         listener: (context, state) {
-          if (state is ChatBotMessageSent || state is ChatBotMessageReceived) {
-            _scrollToBottom();
-          }
-          if (state is ChatBotError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage),
-                backgroundColor: Colors.redAccent,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          }
+          // The list has its new height after the next frame.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _scrollToBottom();
+          });
         },
         builder: (context, state) {
           final cubit = context.read<ChatBotCubit>();
-          final messages = cubit.conversationHistory;
+          final messages = state.messages;
 
           return Column(
             children: [
@@ -132,7 +124,9 @@ class _ChatBotScreenContentState extends State<_ChatBotScreenContent> {
                         },
                       ),
               ),
-              if (state is ChatBotLoading)
+              if (state.error case final error?)
+                _UnansweredNote(error: error, onRetry: cubit.retry),
+              if (state.isWaiting)
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   child: Align(
@@ -157,13 +151,8 @@ class _ChatBotScreenContentState extends State<_ChatBotScreenContent> {
                   child: SafeArea(
                     child: ChatInputField(
                       controller: _messageController,
-                      isLoading: state is ChatBotLoading,
-                      onSend: (message) {
-                        if (message.trim().isNotEmpty) {
-                          cubit.sendMessage(message);
-                          _messageController.clear();
-                        }
-                      },
+                      isLoading: state.isWaiting,
+                      onSend: cubit.sendMessage,
                     ),
                   ),
                 ),
@@ -466,6 +455,36 @@ class _ChatBotScreenContentState extends State<_ChatBotScreenContent> {
                 style: const TextStyle(color: Colors.white)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Stands under a question that got no answer.
+class _UnansweredNote extends StatelessWidget {
+  const _UnansweredNote({required this.error, required this.onRetry});
+
+  final String error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 12, 4),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: color, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(error, style: TextStyle(color: color))),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.commonTryAgain),
+            ),
+          ],
+        ),
       ),
     );
   }

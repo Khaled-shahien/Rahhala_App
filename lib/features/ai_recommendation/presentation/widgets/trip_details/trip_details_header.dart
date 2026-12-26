@@ -14,6 +14,7 @@ class TripDetailsHeader extends StatelessWidget {
     required this.onBack,
     required this.onRegenerate,
     this.showRegenerate = true,
+    this.onUndo,
   });
 
   final TripPlan plan;
@@ -21,6 +22,9 @@ class TripDetailsHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onRegenerate;
   final bool showRegenerate;
+
+  /// Brings back the previous version, or null when there is none.
+  final VoidCallback? onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +139,6 @@ class TripDetailsHeader extends StatelessWidget {
             left: 16.w,
             right: 16.w,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
                   onPressed: onBack,
@@ -147,6 +150,19 @@ class TripDetailsHeader extends StatelessWidget {
                     size: 20.sp,
                   ),
                 ),
+                const Spacer(),
+                if (onUndo != null)
+                  IconButton(
+                    onPressed: onUndo,
+                    tooltip: context.l10n.tripDetailsRestorePrevious,
+                    style:
+                        IconButton.styleFrom(backgroundColor: Colors.black38),
+                    icon: Icon(
+                      Icons.undo_rounded,
+                      color: Colors.white,
+                      size: 20.sp,
+                    ),
+                  ),
                 if (showRegenerate) _buildRegenerateControl(context),
               ],
             ),

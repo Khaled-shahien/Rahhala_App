@@ -1,254 +1,119 @@
 import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 import 'package:rahhala_app/core/crash/app_error_reporter.dart';
+import 'package:rahhala_app/core/errors/error_model.dart';
 import 'package:rahhala_app/core/errors/exceptions.dart';
 import 'package:rahhala_app/core/errors/failures.dart';
 import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/network/api_consumer.dart';
 import 'package:rahhala_app/core/network/end_points.dart';
-import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
+import 'package:rahhala_app/core/utils/json_readers.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/models/ask_gemini_request.dart';
+import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/gemini_repository.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 
 class GeminiRepositoryImpl implements GeminiRepository {
-  final ApiConsumer apiConsumer;
-
   GeminiRepositoryImpl({required this.apiConsumer});
 
+  final ApiConsumer apiConsumer;
+
   @override
-  Future<Either<Failure, TripPlanResponse>> getTripPlan({
-    required String country,
-    required int numberOfDays,
-    required String budget,
-    required List<String> interestTypes,
-    required String season,
-  }) async {
-    try {
-      // Create the request model
-      final request = AskGeminiRequest(
-        country: country,
-        numberOfDays: numberOfDays,
-        budget: budget,
-        interestTypes: interestTypes,
-        season: season,
-      );
-
-      final response = await apiConsumer.post(
-        EndPoints.askGemini,
-        data: request.toJson(),
-      );
-
-      Map<String, dynamic> jsonResponse;
-      if (response is String) {
-        try {
-          // Attempt to parse the JSON response
-          jsonResponse = jsonDecode(response);
-        } on FormatException {
-          // Handle potentially malformed JSON by attempting to fix common issues
-          String cleanResponse = response.trim();
-
-          // Ensure JSON is properly closed
-          if (!cleanResponse.endsWith('}') && !cleanResponse.endsWith(']')) {
-            // Try to close any open objects or arrays
-            int openBraces = 0;
-            int openBrackets = 0;
-
-            for (int i = 0; i < cleanResponse.length; i++) {
-              if (cleanResponse[i] == '{') {
-                openBraces++;
-              } else if (cleanResponse[i] == '}') {
-                openBraces--;
-              } else if (cleanResponse[i] == '[') {
-                openBrackets++;
-              } else if (cleanResponse[i] == ']') {
-                openBrackets--;
-              }
-            }
-
-            // Close any unclosed structures
-            while (openBraces > 0) {
-              cleanResponse += '}';
-              openBraces--;
-            }
-            while (openBrackets > 0) {
-              cleanResponse += ']';
-              openBrackets--;
-            }
-
-            try {
-              jsonResponse = jsonDecode(cleanResponse);
-            } catch (parseError) {
-              AppErrorReporter.record(
-                'GeminiRepository.getTripPlan failed to parse cleaned JSON',
-                error: parseError,
-              );
-              return Left(ServerFailure(
-                  message: AppMessages.current.errorParsing,
-                  type: FailureType.parsing));
-            }
-          } else {
-            return Left(ServerFailure(
-                message: AppMessages.current.errorParsing,
-                type: FailureType.parsing));
-          }
-        }
-      } else if (response is Map<String, dynamic>) {
-        jsonResponse = response;
-      } else {
-        return Left(ServerFailure(
-            message: AppMessages.current.errorParsing,
-            type: FailureType.parsing));
-      }
-
-      final tripResponse = TripPlanResponse.fromJson(jsonResponse);
-      return Right(tripResponse);
-    } on ServerException catch (e) {
-      return Left(failureFromError(e));
-    } on FormatException {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorParsing,
-          type: FailureType.parsing));
-    } on TypeError {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorParsing,
-          type: FailureType.parsing));
-    } catch (e) {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorUnknown,
-          type: FailureType.unknown));
-    }
+  Future<Either<Failure, TripPlan>> getTripPlan(TripRequest request) {
+    return _post(
+      request.isCustom ? EndPoints.generateSpecificPlan : EndPoints.askGemini,
+      data: request.isCustom
+          ? request.toJson()
+          : AskGeminiRequest(
+              country: request.place,
+              numberOfDays: request.numberOfDays,
+              budget: request.budget,
+              interestTypes: request.interests,
+              season: request.season,
+            ).toJson(),
+      read: _readPlan,
+      fallbackMessage: AppMessages.current.errorTripNotCreated,
+    );
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> saveTripPlan({
-    required TripPlanResponse tripPlan,
-    required Map<String, dynamic> geminiRequest,
-  }) async {
-    try {
-      // Send the entire trip plan response as the request body
-      final response = await apiConsumer.post(
-        EndPoints.saveTrip,
-        data: {
-          'success': tripPlan.success,
-          'tripData': {
-            'destination': tripPlan.response.destination,
-            'countryImage': tripPlan.response.countryImage,
-            'days': tripPlan.response.days.map((day) {
-              return {
-                'day': day.day,
-                'title': day.title,
-                'estimatedDayCost': day.estimatedDayCost,
-                'activities': day.activities.map((activity) {
-                  return {
-                    'time': activity.time,
-                    'place': activity.place,
-                    'coordinates': activity.coordinates,
-                    'description': activity.description,
-                    'estimatedCost': activity.estimatedCost,
-                    'transportation': activity.transportation.map((transport) {
-                      return {
-                        'from': transport.from,
-                        'to': transport.to,
-                        'method': transport.method,
-                        'estimatedCost': transport.estimatedCost,
-                      };
-                    }).toList(),
-                    'image': activity.image,
-                  };
-                }).toList(),
-              };
-            }).toList(),
-            'totalEstimatedCost': tripPlan.response.totalEstimatedCost,
-            'budgetTips': tripPlan.response.budgetTips,
-            'travelTips': tripPlan.response.travelTips,
-            'emergencycontact': tripPlan.response.emergencyContact,
-            'tripId': tripPlan.tripId ?? '00000000-0000-0000-0000-000000000000',
-          },
-          'geminiRequest': geminiRequest,
-        },
-      );
-
-      Map<String, dynamic> jsonResponse;
-      if (response is String) {
-        jsonResponse = jsonDecode(response);
-      } else if (response is Map<String, dynamic>) {
-        jsonResponse = response;
-      } else {
-        return Left(ServerFailure(
-            message: AppMessages.current.errorParsing,
-            type: FailureType.parsing));
-      }
-
-      // Validate the response structure
-      if (jsonResponse['success'] == true && jsonResponse['tripId'] != null) {
-        return Right(jsonResponse);
-      } else {
-        return Left(ServerFailure(
-          message: jsonResponse['message']?.toString() ??
-              AppMessages.current.errorTripSaveFailed,
-        ));
-      }
-    } on ServerException catch (e) {
-      return Left(failureFromError(e));
-    } on FormatException {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorParsing,
-          type: FailureType.parsing));
-    } on TypeError {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorParsing,
-          type: FailureType.parsing));
-    } catch (e) {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorUnknown,
-          type: FailureType.unknown));
-    }
+  Future<Either<Failure, String>> saveTripPlan({
+    required TripPlan plan,
+    required TripRequest request,
+  }) {
+    return _post(
+      EndPoints.saveTrip,
+      data: _planBody(plan, request),
+      read: (json) => readOptionalString(json['tripId']),
+      fallbackMessage: AppMessages.current.errorTripSaveFailed,
+    );
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> regenerateTripPlan(
-    Map<String, dynamic> requestBody,
-  ) async {
+  Future<Either<Failure, TripPlan>> regenerateTripPlan({
+    required TripPlan plan,
+    required TripRequest request,
+  }) {
+    return _post(
+      EndPoints.regenerateTrip,
+      data: _planBody(plan, request),
+      read: _readPlan,
+      fallbackMessage: AppMessages.current.errorTripRegenerateFailed,
+    );
+  }
+
+  Map<String, dynamic> _planBody(TripPlan plan, TripRequest request) => {
+        'success': true,
+        'tripData': {...plan.toJson(), 'tripId': unsavedTripId},
+        'geminiRequest': request.toJson(),
+      };
+
+  /// A plan without days has nothing to show, so it counts as no plan.
+  TripPlan? _readPlan(Map<String, dynamic> json) {
+    final plan = TripPlan.fromJson(readMap(json['tripData']));
+    return plan.days.isEmpty ? null : plan;
+  }
+
+  /// Sends [data] and reads the answer with [read], which returns null when
+  /// the answer holds nothing usable.
+  Future<Either<Failure, T>> _post<T>(
+    String endPoint, {
+    required Map<String, dynamic> data,
+    required T? Function(Map<String, dynamic> json) read,
+    required String fallbackMessage,
+  }) async {
     try {
-      final response = await apiConsumer.post(
-        EndPoints.regenerateTrip,
-        data: requestBody,
-      );
-
-      Map<String, dynamic> jsonResponse;
-      if (response is String) {
-        jsonResponse = jsonDecode(response);
-      } else if (response is Map<String, dynamic>) {
-        jsonResponse = response;
-      } else {
+      final response = await apiConsumer.post(endPoint, data: data);
+      final json =
+          readMap(response is String ? jsonDecode(response) : response);
+      final succeeded = readBool(json['success']);
+      final result = succeeded ? read(json) : null;
+      if (result != null) return Right(result);
+      return Left(ServerFailure(
+        message: succeeded
+            ? fallbackMessage
+            : ErrorModel.extractServerMessage(json) ?? fallbackMessage,
+        // An empty answer is no refusal: the server may have done the work.
+        type: succeeded || json.isEmpty
+            ? FailureType.parsing
+            : FailureType.server,
+      ));
+    } catch (error, stackTrace) {
+      final failure = failureFromError(error);
+      if (failure.type == FailureType.parsing ||
+          failure.type == FailureType.unknown) {
+        AppErrorReporter.record(
+          'GeminiRepository: $endPoint failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
         return Left(ServerFailure(
-            message: AppMessages.current.errorParsing,
-            type: FailureType.parsing));
-      }
-
-      // Validate the response structure
-      if (jsonResponse['success'] == true && jsonResponse['tripData'] != null) {
-        return Right(jsonResponse);
-      } else {
-        return Left(ServerFailure(
-          message: jsonResponse['message']?.toString() ??
-              AppMessages.current.errorTripRegenerateFailed,
+          message: fallbackMessage,
+          type: failure.type,
         ));
       }
-    } on ServerException catch (e) {
-      return Left(failureFromError(e));
-    } on FormatException {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorParsing,
-          type: FailureType.parsing));
-    } on TypeError {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorParsing,
-          type: FailureType.parsing));
-    } catch (e) {
-      return Left(ServerFailure(
-          message: AppMessages.current.errorUnknown,
-          type: FailureType.unknown));
+      return Left(failure);
     }
   }
 }

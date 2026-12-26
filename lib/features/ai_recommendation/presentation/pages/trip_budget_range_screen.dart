@@ -33,7 +33,7 @@ class TripBudgetRangeScreen extends StatelessWidget {
 
     return BlocBuilder<AiTripCubit, AiTripState>(
       builder: (context, state) {
-        if (state is! AiTripData || cubit.budgetRanges.isEmpty) {
+        if (cubit.budgetRanges.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
         final canGoNext = state.selectedRange != null &&

@@ -7,10 +7,8 @@ import 'package:rahhala_app/core/constants/app_colors.dart';
 import 'package:rahhala_app/core/errors/failures.dart';
 import 'package:rahhala_app/core/utils/token_storage.dart';
 import 'package:rahhala_app/core/utils/user_session.dart';
-import 'package:rahhala_app/features/ai_recommendation/data/repositories/gemini_repository.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_cubit.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_options.dart';
-import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_state.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/repositories/trip_options_repository.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/trip_option.dart';
 import 'package:rahhala_app/features/home/data/models/home_model.dart';
@@ -32,8 +30,6 @@ class _MockHomeRepository extends Mock implements HomeRepository {}
 
 class _MockImageSearchRepository extends Mock
     implements ImageSearchRepository {}
-
-class _MockGeminiRepository extends Mock implements GeminiRepository {}
 
 class _FakeTripOptionsRepository implements TripOptionsRepository {
   @override
@@ -167,7 +163,7 @@ void main() {
       when(() => repository.getHomePlaces(page: 2, pageSize: 8))
           .thenThrow(Exception('network'));
 
-      final cubit = HomeCubit(repository);
+      final cubit = HomeCubit(repository, pageSize: 8);
       addTearDown(cubit.close);
 
       await cubit.getHomeData();
@@ -212,7 +208,7 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    await cubit.pickAndSearch('image.jpg');
+    await cubit.searchByPath('image.jpg');
 
     expect(cubit.state, isA<ImageSearchFailure>());
     expect((cubit.state as ImageSearchFailure).message, 'backend is down');
@@ -220,17 +216,16 @@ void main() {
 
   test('AI trip day updates are clamped to the supported range', () {
     final cubit = AiTripCubit(
-      geminiRepository: _MockGeminiRepository(),
       tripOptionsRepository: _FakeTripOptionsRepository(),
     );
     addTearDown(cubit.close);
 
     cubit.init();
     cubit.updateDays(99);
-    expect((cubit.state as AiTripData).totalDays, AiTripOptions.maxDays);
+    expect(cubit.state.totalDays, AiTripOptions.maxDays);
 
     cubit.updateDays(0);
-    expect((cubit.state as AiTripData).totalDays, AiTripOptions.minDays);
+    expect(cubit.state.totalDays, AiTripOptions.minDays);
   });
 
   test('AppColors.lightBackground is a usable color', () {

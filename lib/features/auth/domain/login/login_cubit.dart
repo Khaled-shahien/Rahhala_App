@@ -23,6 +23,7 @@ class LoginCubit extends Cubit<LoginState> {
       email: email,
       password: password,
     );
+    if (isClosed) return;
     await result.fold(
       (failure) async {
         emit(LoginFailure(errorMessage: failure.message));
@@ -33,6 +34,7 @@ class LoginCubit extends Cubit<LoginState> {
             login: loginModel,
             email: email,
           );
+          if (isClosed) return;
           emit(LoginSuccess(loginModel: loginModel, session: session));
         } catch (e, stackTrace) {
           AppErrorReporter.record(
@@ -40,6 +42,7 @@ class LoginCubit extends Cubit<LoginState> {
             error: e,
             stackTrace: stackTrace,
           );
+          if (isClosed) return;
           emit(LoginFailure(
             errorMessage: AppMessages.current.errorSessionSaveFailed,
           ));

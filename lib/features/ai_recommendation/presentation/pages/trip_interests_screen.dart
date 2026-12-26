@@ -34,7 +34,7 @@ class TripInterestsScreen extends StatelessWidget {
 
     return BlocBuilder<AiTripCubit, AiTripState>(
       builder: (context, state) {
-        if (state is! AiTripData || cubit.availableInterests.isEmpty) {
+        if (cubit.availableInterests.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
         final canGoNext = state.selectedInterests.isNotEmpty;
@@ -83,17 +83,9 @@ class TripInterestsScreen extends StatelessWidget {
               NextButton(
                 onPressed: canGoNext
                     ? () {
-                        cubit.generateTripPlan();
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => BlocProvider.value(
-                              value: cubit,
-                              child: const TripSplashScreen(),
-                            ),
-                          ),
-                        );
+                        final request = cubit.toRequest();
+                        if (request == null) return;
+                        startTripCreation(context, request);
                       }
                     : null,
                 text: l10n.commonNext,

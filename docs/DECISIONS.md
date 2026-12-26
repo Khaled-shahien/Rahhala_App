@@ -93,3 +93,12 @@ These are decisions made on the owner's behalf during the production-readiness e
 ### D-20 · No attachment button in the chat
 - **Decision:** Remove the paper-clip button from the ANIS message field.
 - **Why:** It did nothing when tapped, and the chatbot backend has no attachment endpoint. It can return together with that feature.
+
+### D-21 · Photos come from the system camera and photo picker
+- **Decision:** Remove the in-app camera and gallery grid with the packages `camera` and `photo_manager`, and the permissions `CAMERA`, `READ_MEDIA_IMAGES` and `READ_EXTERNAL_STORAGE`. Photo search and the profile photo use `image_picker`.
+- **Why:** One photo per search does not justify access to every photo on the phone, and Google Play restricts `READ_MEDIA_IMAGES` to apps that need it for their main purpose. The system camera also has focus, zoom and flash, which the in-app one handled poorly.
+
+### D-22 · Plans live on the phone first
+- **Decision:** Every AI plan is written to a file in the app's private storage, one folder per account, before it is shown. Trips of the account are copied there after each refresh. The folder stays after a sign-out and is removed when the account is deleted.
+- **Alternatives:** Save every plan to the account at once (the traveler decides what belongs there), `shared_preferences` (rewrites all plans on every change), a database (one more dependency for whole documents that are read by id).
+- **Why:** A plan takes a minute to make and was lost by leaving the screen, and a saved trip could not be opened without a connection, which is when a traveler needs it.

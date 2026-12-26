@@ -11,24 +11,6 @@ class ChatContext extends Equatable {
     required this.createdAt,
   });
 
-  Map<String, dynamic> toJson() {
-    return {
-      'contextId': contextId,
-      'title': title,
-      'createdAt': createdAt.toIso8601String(),
-    };
-  }
-
-  factory ChatContext.fromJson(Map<String, dynamic> json) {
-    return ChatContext(
-      contextId: json['contextId'] ?? '',
-      title: json['title'],
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'])
-          : DateTime.now(),
-    );
-  }
-
   @override
   List<Object?> get props => [contextId, title, createdAt];
 }

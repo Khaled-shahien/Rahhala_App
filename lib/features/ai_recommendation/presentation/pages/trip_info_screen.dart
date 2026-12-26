@@ -29,9 +29,6 @@ class TripInfoScreen extends StatelessWidget {
 
     return BlocBuilder<AiTripCubit, AiTripState>(
       builder: (context, state) {
-        if (state is! AiTripData) {
-          return const Center(child: CircularProgressIndicator());
-        }
         final hasDestination = (state.destination?.trim().isNotEmpty ?? false);
         final hasValidSeason = state.selectedMonth != null &&
             seasons.any((season) => season['value'] == state.selectedMonth);
