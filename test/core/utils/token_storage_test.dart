@@ -81,6 +81,43 @@ void main() {
     expect(values, {'auth_token': 'new'});
   });
 
+  test('one failed write does not lose the rest of the session', () async {
+    final storage = create();
+    await storage.initialize();
+    await storage.setToken('abc');
+    await storage.setEmail('mona@example.com');
+    isBroken = true;
+    await storage.setProfileImageUrl('https://example.com/mona.png');
+
+    final next = create();
+    await next.initialize();
+    expect(next.token, 'abc');
+    expect(next.email, 'mona@example.com');
+    expect(next.profileImageUrl, 'https://example.com/mona.png');
+  });
+
+  test('a session that could not be erased does not come back', () async {
+    final storage = create();
+    await storage.initialize();
+    await storage.setToken('abc');
+    when(() => secure.deleteAll()).thenThrow(PlatformException(code: 'busy'));
+    isBroken = true;
+    await storage.clearAll();
+    expect(storage.hasToken, isFalse);
+
+    // After a restart the storage works again and still holds the token.
+    isBroken = false;
+    when(() => secure.deleteAll()).thenAnswer((_) async => values.clear());
+    final next = create();
+    await next.initialize();
+    expect(next.hasToken, isFalse);
+
+    await next.setToken('new');
+    final last = create();
+    await last.initialize();
+    expect(last.token, 'new');
+  });
+
   test('signing out always ends the session', () async {
     final storage = create();
     await storage.initialize();

@@ -7,6 +7,9 @@ import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 /// that are only on this phone. All of them can be opened without a
 /// connection once they are on the phone.
 abstract class TripHistoryRepository {
+  /// Fires after a trip on this phone was added, changed or removed.
+  Stream<void> get changes;
+
   /// What is on this phone, newest first.
   Future<List<Trip>> getStoredTrips();
 
@@ -14,8 +17,8 @@ abstract class TripHistoryRepository {
   /// trips, newest first.
   Future<Either<Failure, List<Trip>>> refreshTrips();
 
-  /// Loads the days of trips that came only from the list. Stops quietly when
-  /// a trip cannot be loaded.
+  /// Loads the days of trips that came only from the list. A trip that cannot
+  /// be loaded is left for the next time.
   Future<void> downloadDays();
 
   /// Returns [trip] with its days, from the phone when they are there.
@@ -31,7 +34,10 @@ abstract class TripHistoryRepository {
   /// the new plan becomes a trip of its own.
   Future<Either<Failure, Trip>> regenerate(Trip trip);
 
-  /// Writes [trip] as it is, for example to undo a change.
+  /// Brings back the plan that the last new version of [trip] replaced.
+  Future<Trip> undoRegenerate(Trip trip);
+
+  /// Writes [trip] as it is, for example to undo a deletion.
   Future<void> restore(Trip trip);
 
   /// Removes a trip that is only on this phone.

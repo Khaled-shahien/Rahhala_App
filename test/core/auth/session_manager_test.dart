@@ -43,6 +43,20 @@ void main() {
     expect(calls, ['second']);
   });
 
+  test('storage that fails does not stop the sign-out halfway', () async {
+    when(() => authSession.clearSession()).thenThrow(StateError('storage'));
+    final calls = <String>[];
+    manager.registerResetCallback(() => calls.add('chat'));
+    var notified = 0;
+    manager.addListener(() => notified++);
+
+    await manager.endSession(SessionEndReason.logout);
+
+    expect(calls, ['chat']);
+    expect(notified, 1);
+    expect(manager.consumeEndReason(), SessionEndReason.logout);
+  });
+
   test('consumeEndReason returns the reason once', () async {
     await manager.endSession(SessionEndReason.expired);
 

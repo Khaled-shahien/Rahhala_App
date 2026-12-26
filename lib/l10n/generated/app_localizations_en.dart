@@ -1345,4 +1345,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripHistoryDeleted => 'Trip deleted';
+
+  @override
+  String get tripAnotherPreparing =>
+      'Your answers stay here. Start this trip when the other one is ready.';
+
+  @override
+  String get tripDetailsRestorePrevious => 'Bring back the previous version';
 }

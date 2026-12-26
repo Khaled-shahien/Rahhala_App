@@ -74,8 +74,8 @@ class SessionManager extends ChangeNotifier {
     if (reason == SessionEndReason.accountDeleted) {
       await _runAll(_accountDeletedCallbacks);
     }
-    await _authSessionService.clearSession();
-    await _runAll(_resetCallbacks);
+    // Whatever the storage answers, the next person must not see this data.
+    await _runAll([_authSessionService.clearSession, ..._resetCallbacks]);
     _pendingReason = reason;
     notifyListeners();
   }
@@ -86,7 +86,7 @@ class SessionManager extends ChangeNotifier {
         await callback();
       } catch (e, stackTrace) {
         AppErrorReporter.record(
-          'SessionManager: reset callback failed',
+          'SessionManager: a step of the sign-out failed',
           error: e,
           stackTrace: stackTrace,
         );

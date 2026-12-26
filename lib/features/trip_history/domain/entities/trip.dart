@@ -61,6 +61,7 @@ class Trip extends Equatable {
     this.country = '',
     this.numberOfDays = 0,
     this.saveInterrupted = false,
+    this.previousPlan,
   });
 
   /// Id on this phone. It never changes, also not when the trip is saved to
@@ -75,9 +76,12 @@ class Trip extends Equatable {
   final String country;
   final int numberOfDays;
 
-  /// True when the last attempt to save ended without an answer. The server
-  /// may have stored the trip, so the next attempt has to look first.
+  /// True from the moment a save is sent until the server has answered. The
+  /// server may have stored the trip, so the next attempt has to look first.
   final bool saveInterrupted;
+
+  /// The plan that the last new version replaced.
+  final TripPlan? previousPlan;
 
   bool get isInAccount => serverId != null;
 
@@ -143,6 +147,27 @@ class Trip extends Equatable {
             server.numberOfDays == 0 ? numberOfDays : server.numberOfDays,
       );
 
+  /// This trip with another [plan]. The current one can be brought back.
+  Trip withNewPlan(TripPlan plan) => copyWith(
+        plan: plan,
+        previousPlan: () => this.plan,
+        numberOfDays: plan.days.length,
+        saveInterrupted: false,
+      );
+
+  /// This trip with the plan it had before [withNewPlan].
+  Trip withPreviousPlan() {
+    final previous = previousPlan;
+    if (previous == null) return this;
+    return copyWith(
+      plan: previous,
+      previousPlan: () => null,
+      numberOfDays: previous.days.length,
+      // A save of that plan may have been under way.
+      saveInterrupted: true,
+    );
+  }
+
   static TripRequest? _merged(TripRequest? mine, TripRequest? theirs) {
     if (mine == null || theirs == null) return theirs ?? mine;
     return TripRequest(
@@ -159,6 +184,7 @@ class Trip extends Equatable {
     String? Function()? serverId,
     int? numberOfDays,
     bool? saveInterrupted,
+    TripPlan? Function()? previousPlan,
   }) =>
       Trip(
         id: id,
@@ -169,6 +195,7 @@ class Trip extends Equatable {
         country: country,
         numberOfDays: numberOfDays ?? this.numberOfDays,
         saveInterrupted: saveInterrupted ?? this.saveInterrupted,
+        previousPlan: previousPlan == null ? this.previousPlan : previousPlan(),
       );
 
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
@@ -183,6 +210,9 @@ class Trip extends Equatable {
         country: readString(json['country']),
         numberOfDays: readInt(json['numberOfDays']),
         saveInterrupted: readBool(json['saveInterrupted']),
+        previousPlan: json['previousPlan'] is Map
+            ? TripPlan.fromJson(readMap(json['previousPlan']))
+            : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -194,6 +224,7 @@ class Trip extends Equatable {
         'country': country,
         'numberOfDays': numberOfDays,
         'saveInterrupted': saveInterrupted,
+        'previousPlan': previousPlan?.toJson(),
       };
 
   @override
@@ -206,5 +237,6 @@ class Trip extends Equatable {
         country,
         numberOfDays,
         saveInterrupted,
+        previousPlan,
       ];
 }

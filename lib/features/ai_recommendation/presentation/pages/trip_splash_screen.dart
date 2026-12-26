@@ -16,6 +16,19 @@ import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 /// keep their answers.
 void startTripCreation(BuildContext context, TripRequest request) {
   final cubit = sl<TripCreationCubit>();
+  final state = cubit.state;
+  if (state is TripCreationInProgress && state.request != request) {
+    // Only one plan is made at a time, and the waiting screen would show the
+    // wrong one.
+    showAppNotification(
+      context: context,
+      title: context.l10n.tripStillPreparingTitle,
+      message: context.l10n.tripAnotherPreparing,
+    );
+    return;
+  }
+  // The answer can come before the waiting screen is built.
+  cubit.isWatched = true;
   unawaited(cubit.create(request));
   unawaited(Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -47,6 +60,13 @@ class _TripSplashScreenState extends State<TripSplashScreen> {
   void initState() {
     super.initState();
     _creation = context.read<TripCreationCubit>()..isWatched = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = _creation.state;
+      state is TripCreationIdle
+          ? Navigator.of(context).pop()
+          : _onState(context, state);
+    });
 
     _textTimer = Timer.periodic(const Duration(milliseconds: 2500), (timer) {
       if (mounted) {

@@ -24,10 +24,15 @@ PlaceModel _place(String id, {bool favourite = false}) => PlaceModel(
       isFavourite: favourite,
     );
 
-HomeResponse _page(List<PlaceModel> places, {int page = 1}) => HomeResponse(
+HomeResponse _page(
+  List<PlaceModel> places, {
+  int page = 1,
+  int pageSize = 8,
+}) =>
+    HomeResponse(
       success: true,
       page: page,
-      pageSize: 8,
+      pageSize: pageSize,
       places: places,
     );
 
@@ -80,11 +85,28 @@ void main() {
           expect((cubit.state as HomeError).message, en.errorParsing),
     );
 
+    test('goes on when the server sends smaller pages than asked', () async {
+      when(() => repository.getHomePlaces(page: 1, pageSize: 50))
+          .thenAnswer((_) async => _page(_places(1, 8)));
+      when(() => repository.getHomePlaces(page: 2, pageSize: 50))
+          .thenAnswer((_) async => _page(_places(9, 8), page: 2));
+      when(() => repository.getHomePlaces(page: 3, pageSize: 50))
+          .thenAnswer((_) async => _page(_places(9, 8), page: 3));
+      final cubit = HomeCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.getHomeData();
+      await cubit.loadMore();
+      expect((cubit.state as HomeSuccess).places, hasLength(16));
+      // A page with nothing new ends the list.
+      await cubit.loadMore();
+      expect((cubit.state as HomeSuccess).hasMore, isFalse);
+    });
+
     test('asks for the whole catalogue at once', () async {
       // The server shuffles the places for every request, so a second page
       // would repeat some of them and never show others.
       when(() => repository.getHomePlaces(page: 1, pageSize: 50))
-          .thenAnswer((_) async => _page(_places(0, 24)));
+          .thenAnswer((_) async => _page(_places(0, 24), pageSize: 50));
       final cubit = HomeCubit(repository);
       addTearDown(cubit.close);
       await cubit.getHomeData();

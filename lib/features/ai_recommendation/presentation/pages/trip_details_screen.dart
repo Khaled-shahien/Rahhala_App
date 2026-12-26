@@ -8,6 +8,7 @@ import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/widgets/background_decorator.dart';
+import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_day_section.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_details_header.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_details_theme.dart';
@@ -52,15 +53,15 @@ class TripDetailsView extends StatelessWidget {
       return;
     }
     final regenerated = notice.kind == TripNoticeKind.regenerated;
+    // The notice stays when this page is closed.
+    final cubit = context.read<TripPlanCubit>();
     showAppNotification(
       context: context,
       title: l10n.commonSuccess,
       message:
           regenerated ? l10n.tripDetailsRegenerated : l10n.tripDetailsSaved,
       actionLabel: regenerated ? l10n.commonUndo : null,
-      onAction: regenerated
-          ? () => unawaited(context.read<TripPlanCubit>().undoRegenerate())
-          : null,
+      onAction: regenerated ? () => unawaited(cubit.undoRegenerate()) : null,
     );
   }
 
@@ -124,6 +125,11 @@ class TripDetailsView extends StatelessWidget {
                     onBack: () => Navigator.pop(context),
                     onRegenerate: () => unawaited(_confirmRegenerate(context)),
                     showRegenerate: canChange,
+                    onUndo: state.canUndo && !state.isRegenerating
+                        ? () => unawaited(
+                              context.read<TripPlanCubit>().undoRegenerate(),
+                            )
+                        : null,
                   ),
                   Expanded(child: _buildBody(context, state)),
                 ],
@@ -166,7 +172,9 @@ class TripDetailsView extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(height: 16.h),
-          ...plan.days.map((day) => TripDaySection(day: day)),
+          // Another version of the plan starts with fresh maps and routes.
+          for (final (index, day) in plan.days.indexed)
+            TripDaySection(key: ValueKey((index, day)), day: day),
           SizedBox(height: 16.h),
           TripInfoSections(
             budgetTips: plan.budgetTips,
@@ -175,7 +183,7 @@ class TripDetailsView extends StatelessWidget {
           ),
           _buildEmergencyContactSection(
             context,
-            emergencyContact: plan.emergencyContact,
+            contacts: plan.emergencyContacts,
           ),
           SizedBox(height: 32.h),
         ],
@@ -185,13 +193,12 @@ class TripDetailsView extends StatelessWidget {
 
   Widget _buildEmergencyContactSection(
     BuildContext context, {
-    required String emergencyContact,
+    required List<EmergencyContact> contacts,
   }) {
-    if (emergencyContact.isEmpty) return const SizedBox.shrink();
+    if (contacts.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final contacts = emergencyContact.split(',');
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
@@ -242,9 +249,7 @@ class TripDetailsView extends StatelessWidget {
               spacing: 10.w,
               runSpacing: 10.h,
               children: contacts.map((contact) {
-                final parts = contact.trim().split(':');
-                final label = parts.isNotEmpty ? parts[0].trim() : '';
-                final number = parts.length > 1 ? parts[1].trim() : '';
+                final EmergencyContact(:label, :number) = contact;
                 return Container(
                   padding:
                       EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),

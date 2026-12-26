@@ -99,6 +99,14 @@ class MemoryTripStore implements TripStore {
   }
 
   @override
+  Future<Trip?> update(String id, Trip Function(Trip stored) change) async {
+    _check();
+    final stored = trips[id];
+    if (stored == null) return null;
+    return trips[id] = change(stored);
+  }
+
+  @override
   Future<void> delete(String id) async => trips.remove(id);
 
   @override

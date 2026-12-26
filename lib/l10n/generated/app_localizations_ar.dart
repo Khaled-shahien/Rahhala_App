@@ -1318,4 +1318,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripHistoryDeleted => 'حُذفت الرحلة';
+
+  @override
+  String get tripAnotherPreparing =>
+      'إجاباتك محفوظة هنا. ابدأ هذه الرحلة عندما تجهز الرحلة الأخرى.';
+
+  @override
+  String get tripDetailsRestorePrevious => 'استرجع النسخة السابقة';
 }

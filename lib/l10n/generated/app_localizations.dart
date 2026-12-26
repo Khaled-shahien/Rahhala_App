@@ -2557,6 +2557,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trip deleted'**
   String get tripHistoryDeleted;
+
+  /// No description provided for @tripAnotherPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers stay here. Start this trip when the other one is ready.'**
+  String get tripAnotherPreparing;
+
+  /// No description provided for @tripDetailsRestorePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the previous version'**
+  String get tripDetailsRestorePrevious;
 }
 
 class _AppLocalizationsDelegate

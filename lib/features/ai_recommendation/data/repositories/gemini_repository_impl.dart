@@ -87,10 +87,17 @@ class GeminiRepositoryImpl implements GeminiRepository {
       final response = await apiConsumer.post(endPoint, data: data);
       final json =
           readMap(response is String ? jsonDecode(response) : response);
-      final result = readBool(json['success']) ? read(json) : null;
+      final succeeded = readBool(json['success']);
+      final result = succeeded ? read(json) : null;
       if (result != null) return Right(result);
       return Left(ServerFailure(
-        message: ErrorModel.extractServerMessage(json) ?? fallbackMessage,
+        message: succeeded
+            ? fallbackMessage
+            : ErrorModel.extractServerMessage(json) ?? fallbackMessage,
+        // An empty answer is no refusal: the server may have done the work.
+        type: succeeded || json.isEmpty
+            ? FailureType.parsing
+            : FailureType.server,
       ));
     } catch (error, stackTrace) {
       final failure = failureFromError(error);

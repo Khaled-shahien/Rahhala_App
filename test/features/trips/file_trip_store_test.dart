@@ -83,6 +83,19 @@ void main() {
     expect((await store.load('a'))!.numberOfDays, 19);
   });
 
+  test('a change starts from what is stored now', () async {
+    await store.save(_trip('1'));
+    await Future.wait([
+      store.update('1', (t) => t.copyWith(serverId: () => 'server-1')),
+      store.update('1', (t) => t.withNewPlan(samplePlan)),
+    ]);
+    final stored = (await store.load('1'))!;
+    expect(stored.serverId, 'server-1');
+    expect(stored.previousPlan, samplePlan);
+    expect(await store.update('gone', (t) => t), isNull);
+    expect(await store.load('gone'), isNull);
+  });
+
   test('a deleted trip is gone', () async {
     await store.save(_trip('a'));
     await store.delete('a');

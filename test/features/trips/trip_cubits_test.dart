@@ -45,6 +45,7 @@ void main() {
     when(() => trips.restore(any())).thenAnswer((_) async {});
     when(() => trips.delete(any())).thenAnswer((_) async {});
     when(() => trips.downloadDays()).thenAnswer((_) async {});
+    when(() => trips.changes).thenAnswer((_) => const Stream.empty());
   });
 
   group('TripCreationCubit', () {
@@ -115,19 +116,59 @@ void main() {
       expect(cubit.state.isSaving, isFalse);
     });
 
-    test('a new version can be taken back', () async {
-      final next = _draft.copyWith(
-        plan: TripPlan.fromJson(
-          {...samplePlan.toJson(), 'destination': 'Aswan'},
-        ),
+    final otherPlan =
+        TripPlan.fromJson({...samplePlan.toJson(), 'destination': 'Aswan'});
+
+    test('a new version can be taken back, also after leaving', () async {
+      final next = _draft.withNewPlan(otherPlan);
+      when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
+      when(() => trips.undoRegenerate(any())).thenAnswer((_) async => _draft);
+      for (final isLeft in [false, true]) {
+        final cubit = open(_draft);
+        expect(cubit.state.canUndo, isFalse);
+        await cubit.regenerate();
+        expect(cubit.state.trip.plan.destination, 'Aswan');
+        expect(cubit.state.canUndo, isTrue);
+        if (isLeft) await cubit.close();
+        await cubit.undoRegenerate();
+        verify(() => trips.undoRegenerate(next)).called(1);
+        if (!isLeft) expect(cubit.state.trip, _draft);
+      }
+    });
+
+    test('a version made earlier can still be taken back', () {
+      expect(open(_draft.withNewPlan(otherPlan)).state.canUndo, isTrue);
+    });
+
+    test('undo of a version of a saved trip shows the saved trip', () async {
+      final next = Trip.created(
+        id: 'local-2',
+        plan: otherPlan,
+        request: sampleRequest,
+        createdAt: DateTime(2026, 12, 27),
       );
       when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
+      final cubit = open(_saved);
+      await cubit.regenerate();
+      expect(cubit.state.trip, next);
+      await cubit.undoRegenerate();
+      expect(cubit.state.trip, _saved);
+      expect(cubit.state.canUndo, isFalse);
+      verify(() => trips.delete(next)).called(1);
+    });
+
+    test('a version that was saved is not taken back', () async {
+      final next = _draft.withNewPlan(otherPlan);
+      when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
+      when(() => trips.saveToAccount(any())).thenAnswer(
+        (_) async => Right(next.copyWith(serverId: () => 'server-2')),
+      );
       final cubit = open(_draft);
       await cubit.regenerate();
-      expect(cubit.state.trip.plan.destination, 'Aswan');
+      await cubit.save();
       await cubit.undoRegenerate();
-      expect(cubit.state.trip, _draft);
-      verify(() => trips.restore(_draft)).called(1);
+      expect(cubit.state.trip.serverId, 'server-2');
+      verifyNever(() => trips.undoRegenerate(any()));
     });
 
     test('a failed load can be repeated', () async {
@@ -176,6 +217,39 @@ void main() {
       expect(states, [(1, true, null), (1, false, 'offline')]);
       expect(cubit.state.requiresLogin, isFalse);
       verifyNever(() => trips.downloadDays());
+    });
+
+    test('a trip deleted during a failing refresh stays deleted', () async {
+      final answer = Completer<Either<Failure, List<Trip>>>();
+      final onPhone = [_draft];
+      when(() => trips.getStoredTrips()).thenAnswer((_) async => [...onPhone]);
+      when(() => trips.refreshTrips()).thenAnswer((_) => answer.future);
+      final cubit = TripHistoryCubit(repository: trips);
+      addTearDown(cubit.close);
+      final loading = cubit.loadTrips();
+      await Future<void>.delayed(Duration.zero);
+      onPhone.clear();
+      await cubit.delete(_draft);
+      answer.complete(const Left(_offline));
+      await loading;
+      expect(cubit.state.trips, isEmpty);
+    });
+
+    test('shows a plan that is added while the list is open', () async {
+      final changes = StreamController<void>();
+      addTearDown(changes.close);
+      final onPhone = <Trip>[];
+      when(() => trips.changes).thenAnswer((_) => changes.stream);
+      when(() => trips.getStoredTrips()).thenAnswer((_) async => [...onPhone]);
+      when(() => trips.refreshTrips()).thenAnswer((_) async => const Right([]));
+      final cubit = TripHistoryCubit(repository: trips);
+      addTearDown(cubit.close);
+      await cubit.loadTrips();
+      onPhone.add(_draft);
+      changes.add(null);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.trips, [_draft]);
     });
 
     test('brings the days of the trips to the phone', () async {

@@ -71,8 +71,13 @@ class UserRepoImpl implements UserRepo {
     try {
       final res = await api.get(EndPoints.userDetails);
       final map = _ensureMap(res);
-      final pl = _payload(map);
-      return Right(UserModelDetails.fromJson(pl));
+      final details = UserModelDetails.fromJson(_payload(map));
+      // Every account has these. Without them the answer was something else,
+      // and an empty form would invite the user to overwrite their profile.
+      if (details.email.isEmpty && details.fullName.isEmpty) {
+        throw const FormatException('An answer without user details');
+      }
+      return Right(details);
     } catch (e) {
       return Left(failureFromError(e));
     }

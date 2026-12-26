@@ -59,6 +59,7 @@ void main() {
     when(() => trips.getStoredTrips()).thenAnswer((_) async => [_draft]);
     when(() => trips.delete(any())).thenAnswer((_) async {});
     when(() => trips.restore(any())).thenAnswer((_) async {});
+    when(() => trips.changes).thenAnswer((_) => const Stream.empty());
     await sl.reset();
     sl
       ..registerSingleton<TripCreationCubit>(creation)
@@ -149,6 +150,71 @@ void main() {
     await tester.tap(find.text('Open'));
     await settle(tester);
     expect(find.byType(TripDetailsScreen), findsOneWidget);
+  });
+
+  testWidgets('an answer that is there at once is not missed', (tester) async {
+    when(() => plans.getTripPlan(any())).thenAnswer(
+      (_) async => const Left(ServerFailure(message: 'No connection')),
+    );
+    await pump(tester, questions());
+    await tester.tap(find.text('create'));
+    await settle(tester);
+    expect(find.byType(TripSplashScreen), findsNothing);
+    expect(find.text('No connection'), findsOneWidget);
+    expect(creation.state, const TripCreationIdle());
+  });
+
+  testWidgets('another trip waits for the one that is being made',
+      (tester) async {
+    final answer = Completer<Either<Failure, TripPlan>>();
+    when(() => plans.getTripPlan(any())).thenAnswer((_) => answer.future);
+    unawaited(creation.create(customRequest));
+    await pump(tester, questions());
+    await tester.tap(find.text('create'));
+    await settle(tester);
+    expect(find.byType(TripSplashScreen), findsNothing);
+    expect(find.textContaining('Your answers stay here'), findsOneWidget);
+    verify(() => plans.getTripPlan(customRequest)).called(1);
+
+    answer.complete(const Right(samplePlan));
+    await settle(tester);
+  });
+
+  testWidgets('undo works after the plan was closed', (tester) async {
+    final next = _draft.withNewPlan(
+      TripPlan.fromJson({...samplePlan.toJson(), 'destination': 'Aswan'}),
+    );
+    when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
+    when(() => trips.undoRegenerate(any())).thenAnswer((_) async => _draft);
+    await pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => TripDetailsScreen(trip: _draft),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.refresh_rounded));
+    await settle(tester);
+    await tester.tap(find.text('Regenerate').last);
+    await settle(tester);
+    expect(find.text('Aswan'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await settle(tester);
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    verify(() => trips.undoRegenerate(next)).called(1);
   });
 
   testWidgets('a saved trip offers no second save', (tester) async {

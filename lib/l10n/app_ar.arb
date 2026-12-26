@@ -446,5 +446,7 @@
   "tripDetailsInAccount": "محفوظة في حسابك",
   "tripHistoryOffline": "هذه الرحلات الموجودة على هاتفك. تعذر الوصول إلى حسابك.",
   "tripHistoryOnThisPhone": "على هذا الهاتف فقط",
-  "tripHistoryDeleted": "حُذفت الرحلة"
+  "tripHistoryDeleted": "حُذفت الرحلة",
+  "tripAnotherPreparing": "إجاباتك محفوظة هنا. ابدأ هذه الرحلة عندما تجهز الرحلة الأخرى.",
+  "tripDetailsRestorePrevious": "استرجع النسخة السابقة"
 }

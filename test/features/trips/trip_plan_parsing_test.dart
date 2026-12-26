@@ -65,6 +65,26 @@ void main() {
     expect(TripPlan.fromJson(json as Map<String, dynamic>), samplePlan);
   });
 
+  test('emergency numbers are found on one line and on several', () {
+    for (final text in [
+      'Police: 122, Ambulance: 123',
+      'Police: 122\nAmbulance: 123'
+    ]) {
+      final plan = TripPlan.fromJson({'emergencycontact': text});
+      expect(plan.emergencyContacts, const [
+        EmergencyContact(label: 'Police', number: '122'),
+        EmergencyContact(label: 'Ambulance', number: '123'),
+      ]);
+    }
+    expect(
+      TripPlan.fromJson(const {
+        'emergencycontact': {'police': 122, 'ambulance': 123},
+      }).emergencyContacts,
+      hasLength(2),
+    );
+    expect(TripPlan.fromJson(const {}).emergencyContacts, isEmpty);
+  });
+
   test('readers never throw', () {
     expect(readInt('12'), 12);
     expect(readInt('about 12', fallback: 3), 3);

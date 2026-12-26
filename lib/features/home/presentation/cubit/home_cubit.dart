@@ -69,7 +69,7 @@ class HomeCubit extends Cubit<HomeState> {
       );
       if (isClosed || generation != _generation) return;
       _places = response.places;
-      _hasMore = response.places.length >= pageSize;
+      _hasMore = _isFull(response);
 
       emit(HomeSuccess(places: List.from(_places), hasMore: _hasMore));
     } catch (e) {
@@ -77,6 +77,15 @@ class HomeCubit extends Cubit<HomeState> {
       AppLogger.instance.w('HomeCubit: Failed to load home data', error: e);
       emit(HomeError(failureFromError(e).message));
     }
+  }
+
+  /// Whether more places can follow. The server may send smaller pages than
+  /// it was asked for, and then says so.
+  bool _isFull(HomeResponse response) {
+    final size = response.pageSize > 0 && response.pageSize < pageSize
+        ? response.pageSize
+        : pageSize;
+    return response.places.length >= size;
   }
 
   Future<void> loadMore() async {
@@ -104,10 +113,11 @@ class HomeCubit extends Cubit<HomeState> {
         _hasMore = false;
       } else {
         final knownIds = _places.map((place) => place.id).toSet();
-        _places.addAll(
-          response.places.where((place) => !knownIds.contains(place.id)),
-        );
-        _hasMore = response.places.length >= pageSize;
+        final added = response.places
+            .where((place) => !knownIds.contains(place.id))
+            .toList();
+        _places.addAll(added);
+        _hasMore = added.isNotEmpty && _isFull(response);
       }
 
       _isLoadingMore = false;

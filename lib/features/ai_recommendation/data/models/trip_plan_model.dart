@@ -102,6 +102,13 @@ class TripPlan extends Equatable {
     );
   }
 
+  /// [emergencyContact] in parts. The model writes the contacts on one line
+  /// or one below the other, and sometimes only a number.
+  List<EmergencyContact> get emergencyContacts => [
+        for (final part in emergencyContact.split(RegExp(r'[,،;؛\n]')))
+          if (part.trim().isNotEmpty) EmergencyContact.parse(part),
+      ];
+
   /// The shape the backend expects back when a plan is saved.
   Map<String, dynamic> toJson() => {
         'destination': destination,
@@ -123,6 +130,27 @@ class TripPlan extends Equatable {
         travelTips,
         emergencyContact,
       ];
+}
+
+class EmergencyContact extends Equatable {
+  const EmergencyContact({required this.label, required this.number});
+
+  /// Reads "Police: 122". Without a colon all of it is the label.
+  factory EmergencyContact.parse(String text) {
+    final colon = text.indexOf(':');
+    return colon < 0
+        ? EmergencyContact(label: text.trim(), number: '')
+        : EmergencyContact(
+            label: text.substring(0, colon).trim(),
+            number: text.substring(colon + 1).trim(),
+          );
+  }
+
+  final String label;
+  final String number;
+
+  @override
+  List<Object?> get props => [label, number];
 }
 
 class DailyPlan extends Equatable {

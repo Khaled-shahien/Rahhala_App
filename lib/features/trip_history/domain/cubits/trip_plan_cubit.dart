@@ -22,6 +22,7 @@ class TripPlanState extends Equatable {
     this.isLoading = false,
     this.isSaving = false,
     this.isRegenerating = false,
+    this.source,
     this.loadError,
     this.notice,
   });
@@ -30,6 +31,13 @@ class TripPlanState extends Equatable {
   final bool isLoading;
   final bool isSaving;
   final bool isRegenerating;
+
+  /// The trip of the account that [trip] is a new version of.
+  final Trip? source;
+
+  /// Whether the last new version can be taken back.
+  bool get canUndo =>
+      !trip.isInAccount && (trip.previousPlan != null || source != null);
 
   /// Why the days are missing.
   final String? loadError;
@@ -40,6 +48,7 @@ class TripPlanState extends Equatable {
     bool? isLoading,
     bool? isSaving,
     bool? isRegenerating,
+    Trip? Function()? source,
     String? Function()? loadError,
     TripNotice? notice,
   }) =>
@@ -48,13 +57,14 @@ class TripPlanState extends Equatable {
         isLoading: isLoading ?? this.isLoading,
         isSaving: isSaving ?? this.isSaving,
         isRegenerating: isRegenerating ?? this.isRegenerating,
+        source: source == null ? this.source : source(),
         loadError: loadError == null ? this.loadError : loadError(),
         notice: notice ?? this.notice,
       );
 
   @override
   List<Object?> get props =>
-      [trip, isLoading, isSaving, isRegenerating, loadError, notice];
+      [trip, isLoading, isSaving, isRegenerating, source, loadError, notice];
 }
 
 /// One open trip: loads its days, saves it and asks for another version.
@@ -64,9 +74,6 @@ class TripPlanCubit extends Cubit<TripPlanState> {
         super(TripPlanState(trip: trip));
 
   final TripHistoryRepository _repository;
-
-  /// The trip before the last new version, for [undoRegenerate].
-  Trip? _previous;
 
   Future<void> load() async {
     if (state.isLoading || state.trip.hasDays) return;
@@ -113,25 +120,26 @@ class TripPlanCubit extends Cubit<TripPlanState> {
         isRegenerating: false,
         notice: TripNotice(TripNoticeKind.failed, failure.message),
       ),
-      (trip) {
-        _previous = before;
-        return state.copyWith(
-          isRegenerating: false,
-          trip: trip,
-          notice: TripNotice(TripNoticeKind.regenerated),
-        );
-      },
+      (trip) => state.copyWith(
+        isRegenerating: false,
+        trip: trip,
+        source: trip.id == before.id ? null : () => before,
+        notice: TripNotice(TripNoticeKind.regenerated),
+      ),
     ));
   }
 
-  /// Brings back the plan that the last new version replaced.
+  /// Brings back the plan that the last new version replaced. It also works
+  /// after the page was left, because the notice with "Undo" is still there.
   Future<void> undoRegenerate() async {
-    final previous = _previous;
-    if (previous == null || state.isSaving || state.isRegenerating) return;
-    _previous = null;
-    final replaced = state.trip;
-    emit(state.copyWith(trip: previous));
-    if (replaced.id != previous.id) await _repository.delete(replaced);
-    await _repository.restore(previous);
+    if (!state.canUndo || state.isSaving || state.isRegenerating) return;
+    final source = state.source;
+    if (state.trip.previousPlan == null && source != null) {
+      await _repository.delete(state.trip);
+      if (!isClosed) emit(state.copyWith(trip: source, source: () => null));
+      return;
+    }
+    final trip = await _repository.undoRegenerate(state.trip);
+    if (!isClosed) emit(state.copyWith(trip: trip));
   }
 }

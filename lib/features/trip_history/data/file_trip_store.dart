@@ -81,15 +81,32 @@ class FileTripStore implements TripStore {
   @override
   Future<void> save(Trip trip) => _write((folder) async {
         await folder.create(recursive: true);
-        final file = _file(folder, trip.id);
-        // The old file stays until the new one is complete.
-        final next = File('${file.path}.tmp');
-        await next.writeAsString(
-          jsonEncode({'version': _version, 'trip': trip.toJson()}),
-          flush: true,
-        );
-        await next.rename(file.path);
+        await _replace(_file(folder, trip.id), trip);
       });
+
+  @override
+  Future<Trip?> update(String id, Trip Function(Trip stored) change) async {
+    Trip? changed;
+    await _write((folder) async {
+      final file = _file(folder, id);
+      final stored = file.existsSync() ? await _read(file) : null;
+      if (stored == null) return;
+      final next = change(stored);
+      if (next != stored) await _replace(file, next);
+      changed = next;
+    });
+    return changed;
+  }
+
+  /// The old file stays until the new one is complete.
+  Future<void> _replace(File file, Trip trip) async {
+    final next = File('${file.path}.tmp');
+    await next.writeAsString(
+      jsonEncode({'version': _version, 'trip': trip.toJson()}),
+      flush: true,
+    );
+    await next.rename(file.path);
+  }
 
   @override
   Future<void> delete(String id) => _write((folder) async {
