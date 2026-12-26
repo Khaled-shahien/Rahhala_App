@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:rahhala_app/core/crash/app_error_reporter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TokenStorage {
@@ -32,33 +33,55 @@ class TokenStorage {
       return;
     }
 
-    for (final key in _allKeys) {
-      final secureValue = await _secureStorage.read(key: key);
-      if (secureValue != null && secureValue.isNotEmpty) {
-        _cache[key] = secureValue;
-        continue;
+    // The keys of the phone can become unusable, for example after a system
+    // update. The app then opens signed out instead of not at all.
+    try {
+      for (final key in _allKeys) {
+        await _load(key);
       }
-
-      final legacyValue = _legacyPrefs.getString(key);
-      if (legacyValue != null && legacyValue.isNotEmpty) {
-        await _secureStorage.write(key: key, value: legacyValue);
-        await _legacyPrefs.remove(key);
-        _cache[key] = legacyValue;
-      }
+    } catch (e, stackTrace) {
+      _cache.clear();
+      AppErrorReporter.record(
+        'TokenStorage: the session could not be read',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
 
     _initialized = true;
   }
 
+  Future<void> _load(String key) async {
+    final secureValue = await _secureStorage.read(key: key);
+    if (secureValue != null && secureValue.isNotEmpty) {
+      _cache[key] = secureValue;
+      return;
+    }
+
+    final legacyValue = _legacyPrefs.getString(key);
+    if (legacyValue != null && legacyValue.isNotEmpty) {
+      await _secureStorage.write(key: key, value: legacyValue);
+      await _legacyPrefs.remove(key);
+      _cache[key] = legacyValue;
+    }
+  }
+
   Future<void> _writeValue(String key, String value) async {
-    await _secureStorage.write(key: key, value: value);
+    try {
+      await _secureStorage.write(key: key, value: value);
+    } catch (_) {
+      // Values written with keys that no longer work are in the way.
+      await _secureStorage.deleteAll();
+      await _secureStorage.write(key: key, value: value);
+    }
     _cache[key] = value;
   }
 
   Future<void> _clearValue(String key) async {
-    await _secureStorage.delete(key: key);
-    await _legacyPrefs.remove(key);
+    // Signed out in this run, whatever the storage answers.
     _cache.remove(key);
+    await _legacyPrefs.remove(key);
+    await _secureStorage.delete(key: key);
   }
 
   Future<void> setToken(String token) async {
@@ -141,8 +164,18 @@ class TokenStorage {
   }
 
   Future<void> clearAll() async {
-    for (final key in _allKeys) {
-      await _clearValue(key);
+    _cache.clear();
+    try {
+      for (final key in _allKeys) {
+        await _clearValue(key);
+      }
+    } catch (e, stackTrace) {
+      AppErrorReporter.record(
+        'TokenStorage: clearing one by one failed, clearing everything',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      await _secureStorage.deleteAll();
     }
   }
 

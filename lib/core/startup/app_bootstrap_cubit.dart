@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/crash/app_error_reporter.dart';
+import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_service.dart';
 
 abstract class AppBootstrapState extends Equatable {
@@ -66,7 +67,7 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
       );
       await minimumDisplay;
       if (isClosed) return;
-      emit(const AppBootstrapError('Startup failed'));
+      emit(AppBootstrapError(AppMessages.current.errorUnknown));
     }
   }
 }
