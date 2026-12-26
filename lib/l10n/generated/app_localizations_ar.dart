@@ -352,12 +352,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nearbyCategoryAll => 'الكل';
 
   @override
-  String get editProfileTitle => 'تعديل بياناتي';
-
-  @override
-  String get editProfileSaving => 'جارٍ الحفظ...';
-
-  @override
   String get tripHistoryTitle => 'الرحلات المخططة';
 
   @override
@@ -453,6 +447,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customTripHowManyDays => 'كم عدد الأيام؟';
 
   @override
+  String get editProfileTitle => 'تعديل بياناتي';
+
+  @override
   String get editProfileFullName => 'الاسم الكامل';
 
   @override
@@ -495,6 +492,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editProfileSaveChanges => 'حفظ التغييرات';
 
   @override
+  String get editProfileSaving => 'جارٍ الحفظ...';
+
+  @override
   String get editProfileChooseGallery => 'اختر من المعرض';
 
   @override
@@ -532,9 +532,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeFavouriteError => 'تعذر تحديث المفضلة. حاول مرة أخرى.';
-
-  @override
-  String get reviewLoginRequired => 'سجّل الدخول لكتابة تقييم.';
 
   @override
   String get reviewSubmitTitle => 'ما رأيك في المكان؟';
@@ -739,6 +736,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviewDeleted => 'تم حذف تقييمك.';
+
+  @override
+  String get reviewLoginRequired => 'سجّل الدخول لكتابة تقييم.';
 
   @override
   String get reviewUpdateFailed => 'تعذر تعديل التقييم. حاول مرة أخرى.';
@@ -983,7 +983,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navFavourites => 'المفضلة';
 
   @override
-  String get navNearby => 'القريبة';
+  String get navNearby => 'حولي';
 
   @override
   String get navTrips => 'رحلاتي';
@@ -1000,9 +1000,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authCodeLabel => 'الرمز المكوّن من 6 أرقام';
-
-  @override
-  String get authCodeSent => 'أُرسل رمز جديد.';
 
   @override
   String authCodeSentTo(String email) {
@@ -1453,4 +1450,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String tripNavNextStop(String name) {
     return 'المحطة التالية: $name';
   }
+
+  @override
+  String get timeMorning => 'صباحًا';
+
+  @override
+  String get timeNoon => 'ظهرًا';
+
+  @override
+  String get timeAfternoon => 'بعد الظهر';
+
+  @override
+  String get timeEvening => 'مساءً';
+
+  @override
+  String get timeNight => 'ليلًا';
+
+  @override
+  String get wayWalk => 'سيرًا على الأقدام';
+
+  @override
+  String get wayTaxi => 'تاكسي';
+
+  @override
+  String get wayCar => 'سيارة';
+
+  @override
+  String get wayBus => 'أوتوبيس';
+
+  @override
+  String get wayMetro => 'مترو';
+
+  @override
+  String get wayTrain => 'قطار';
+
+  @override
+  String get wayBoat => 'مركب';
+
+  @override
+  String get wayFlight => 'طيران';
 }

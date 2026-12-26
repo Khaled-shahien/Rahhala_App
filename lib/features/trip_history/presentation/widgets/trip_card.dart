@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/localization/plan_words.dart';
 import 'package:rahhala_app/core/localization/country_names.dart';
 import 'package:rahhala_app/core/localization/relative_day.dart';
 import 'package:rahhala_app/core/utils/bidi.dart';
@@ -78,7 +79,7 @@ class TripCard extends StatelessWidget {
                               if (country.isNotEmpty && country != title)
                                 isolate(country),
                               l10n.tripHistoryDaysCount(trip.numberOfDays),
-                              if (trip.plan.totalEstimatedCost.isNotEmpty)
+                              if (isRealCost(trip.plan.totalEstimatedCost))
                                 isolate(trip.plan.totalEstimatedCost),
                             ].join(' · '),
                             style: quiet,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/localization/plan_words.dart';
 import 'package:rahhala_app/core/localization/relative_day.dart';
 import 'package:rahhala_app/core/utils/bidi.dart';
 import 'package:rahhala_app/core/utils/external_links.dart';
@@ -43,7 +44,7 @@ class TripDayCard extends StatelessWidget {
         l10n.tripStopsCount(day.activities.length)
       else
         l10n.tripStopsVisited(done, day.activities.length),
-      if (day.estimatedDayCost.isNotEmpty) isolate(day.estimatedDayCost),
+      if (isRealCost(day.estimatedDayCost)) isolate(day.estimatedDayCost),
     ].join(' · ');
 
     return Card(
@@ -138,8 +139,8 @@ class _Stop extends StatelessWidget {
     final quiet =
         theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
     final facts = [
-      if (activity.time.isNotEmpty) isolate(activity.time),
-      if (activity.estimatedCost.isNotEmpty) isolate(activity.estimatedCost),
+      if (activity.time.isNotEmpty) isolate(planWord(l10n, activity.time)),
+      if (isRealCost(activity.estimatedCost)) isolate(activity.estimatedCost),
     ].join(' · ');
     final point = activity.point;
 
@@ -247,14 +248,16 @@ class _Stop extends StatelessWidget {
   }
 
   static String _wayText(BuildContext context, Transportation way) {
+    final l10n = context.l10n;
+    final method = isolate(planWord(l10n, way.method));
     final from = isolate(way.from);
     final to = isolate(way.to);
     return [
       if (way.from.isEmpty || way.to.isEmpty)
-        isolate(way.method)
+        method
       else
-        context.l10n.tripTransport(isolate(way.method), from, to),
-      if (way.estimatedCost.isNotEmpty) isolate(way.estimatedCost),
+        l10n.tripTransport(method, from, to),
+      if (isRealCost(way.estimatedCost)) isolate(way.estimatedCost),
     ].join(' · ');
   }
 

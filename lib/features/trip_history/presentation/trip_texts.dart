@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/localization/plan_words.dart';
 import 'package:rahhala_app/core/localization/relative_day.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_dates.dart';
@@ -38,7 +39,7 @@ String tripAsText(BuildContext context, Trip trip) {
   final lines = <String>[
     l10n.tripShareTitle(plan.destination, trip.plan.days.length),
     if (dates != null) dates,
-    if (plan.totalEstimatedCost.isNotEmpty)
+    if (isRealCost(plan.totalEstimatedCost))
       l10n.tripDetailsTotalCost(plan.totalEstimatedCost),
   ];
   for (final (index, day) in plan.days.indexed) {
@@ -53,8 +54,8 @@ String tripAsText(BuildContext context, Trip trip) {
     for (final (i, activity) in day.activities.indexed) {
       lines.add([
         '${i + 1}. ${activity.place}',
-        if (activity.time.isNotEmpty) activity.time,
-        if (activity.estimatedCost.isNotEmpty) activity.estimatedCost,
+        if (activity.time.isNotEmpty) planWord(l10n, activity.time),
+        if (isRealCost(activity.estimatedCost)) activity.estimatedCost,
       ].join(' · '));
     }
   }

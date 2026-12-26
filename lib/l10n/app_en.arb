@@ -132,8 +132,6 @@
   "nearbyNoPlaces": "No places of this kind around you",
   "nearbyCategoryAll": "All",
 
-  "editProfileTitle": "Edit Profile",
-  "editProfileSaving": "Saving...",
 
   "tripHistoryTitle": "Planned trips",
   "tripHistoryNoPlans": "No trips yet",
@@ -206,7 +204,6 @@
   "homeLoadMoreError": "Could not load more places. Please try again.",
   "homeFavouriteError": "Could not update your favourites. Please try again.",
 
-  "reviewLoginRequired": "Login is required to add a rating and review.",
   "reviewSubmitTitle": "How was it?",
   "reviewHint": "What should others know?",
   "reviewUpdateHint": "What should others know?",
@@ -374,7 +371,6 @@
   "authCheckingCode": "Checking the code...",
   "authCodeHint": "The code can take a minute. Look in the spam folder too.",
   "authCodeLabel": "6-digit code",
-  "authCodeSent": "A new code is on its way.",
   "authCodeSentTo": "We sent a code to {email}.",
   "@authCodeSentTo": {"placeholders": {"email": {"type": "String"}}},
   "authContinueAsGuest": "Continue as guest",
@@ -511,5 +507,18 @@
   "packingBookingCopies": "Copies of bookings",
   "packingPlugAdapter": "Plug adapter",
   "tripNavNextStop": "Next stop: {name}",
-  "@tripNavNextStop": {"placeholders": {"name": {"type": "String"}}}
+  "@tripNavNextStop": {"placeholders": {"name": {"type": "String"}}},
+  "timeMorning": "Morning",
+  "timeNoon": "Noon",
+  "timeAfternoon": "Afternoon",
+  "timeEvening": "Evening",
+  "timeNight": "Night",
+  "wayWalk": "Walk",
+  "wayTaxi": "Taxi",
+  "wayCar": "Car",
+  "wayBus": "Bus",
+  "wayMetro": "Metro",
+  "wayTrain": "Train",
+  "wayBoat": "Boat",
+  "wayFlight": "Flight"
 }

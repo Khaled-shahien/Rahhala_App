@@ -121,8 +121,6 @@
   "nearbyNoPlaces": "لا توجد أماكن من هذا النوع حولك",
   "nearbyCategoryAll": "الكل",
 
-  "editProfileTitle": "تعديل الملف الشخصي",
-  "editProfileSaving": "جاري الحفظ...",
 
   "tripHistoryTitle": "الرحلات المخططة",
   "tripHistoryNoPlans": "لا توجد رحلات بعد",
@@ -188,7 +186,6 @@
   "homeLoadMoreError": "تعذر تحميل المزيد من الأماكن. حاول مرة أخرى.",
   "homeFavouriteError": "تعذر تحديث المفضلة. حاول مرة أخرى.",
 
-  "reviewLoginRequired": "يجب تسجيل الدخول لإضافة تقييم ومراجعة.",
   "reviewSubmitTitle": "ما رأيك في المكان؟",
   "reviewHint": "ماذا يفيد غيرك أن يعرف؟",
   "reviewUpdateHint": "ماذا يفيد غيرك أن يعرف؟",
@@ -336,13 +333,12 @@
   "durationMinutes": "{minutes} د",
   "durationHours": "{hours} س {minutes} د",
   "navFavourites": "المفضلة",
-  "navNearby": "القريبة",
+  "navNearby": "حولي",
   "navTrips": "رحلاتي",
   "authAccountCreated": "حسابك جاهز.",
   "authCheckingCode": "جارٍ التحقق من الرمز...",
   "authCodeHint": "قد يستغرق وصول الرمز دقيقة. ابحث أيضًا في مجلد الرسائل غير المرغوب فيها.",
   "authCodeLabel": "الرمز المكوّن من 6 أرقام",
-  "authCodeSent": "أُرسل رمز جديد.",
   "authCodeSentTo": "أرسلنا رمزًا إلى {email}.",
   "authContinueAsGuest": "المتابعة كضيف",
   "authLogInOrSignUp": "تسجيل الدخول أو إنشاء حساب",
@@ -457,5 +453,18 @@
   "packingSwimwear": "ملابس سباحة",
   "packingBookingCopies": "نسخ من الحجوزات",
   "packingPlugAdapter": "محوّل كهرباء",
-  "tripNavNextStop": "المحطة التالية: {name}"
+  "tripNavNextStop": "المحطة التالية: {name}",
+  "timeMorning": "صباحًا",
+  "timeNoon": "ظهرًا",
+  "timeAfternoon": "بعد الظهر",
+  "timeEvening": "مساءً",
+  "timeNight": "ليلًا",
+  "wayWalk": "سيرًا على الأقدام",
+  "wayTaxi": "تاكسي",
+  "wayCar": "سيارة",
+  "wayBus": "أوتوبيس",
+  "wayMetro": "مترو",
+  "wayTrain": "قطار",
+  "wayBoat": "مركب",
+  "wayFlight": "طيران"
 }

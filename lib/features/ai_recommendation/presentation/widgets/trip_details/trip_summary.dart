@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/localization/plan_words.dart';
 import 'package:rahhala_app/core/utils/bidi.dart';
 import 'package:rahhala_app/core/widgets/choice_sheet.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_plan_cubit.dart';
@@ -29,7 +30,7 @@ class TripSummary extends StatelessWidget {
       l10n.tripHistoryDaysCount(
         plan.days.isEmpty ? trip.numberOfDays : plan.days.length,
       ),
-      if (plan.totalEstimatedCost.isNotEmpty)
+      if (isRealCost(plan.totalEstimatedCost))
         l10n.tripDetailsTotalCost(isolate(plan.totalEstimatedCost)),
     ].join(' · ');
 

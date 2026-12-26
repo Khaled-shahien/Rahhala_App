@@ -734,18 +734,6 @@ abstract class AppLocalizations {
   /// **'All'**
   String get nearbyCategoryAll;
 
-  /// No description provided for @editProfileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit profile'**
-  String get editProfileTitle;
-
-  /// No description provided for @editProfileSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving...'**
-  String get editProfileSaving;
-
   /// No description provided for @tripHistoryTitle.
   ///
   /// In en, this message translates to:
@@ -908,6 +896,12 @@ abstract class AppLocalizations {
   /// **'How many days?'**
   String get customTripHowManyDays;
 
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
   /// No description provided for @editProfileFullName.
   ///
   /// In en, this message translates to:
@@ -992,6 +986,12 @@ abstract class AppLocalizations {
   /// **'Save the changes'**
   String get editProfileSaveChanges;
 
+  /// No description provided for @editProfileSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get editProfileSaving;
+
   /// No description provided for @editProfileChooseGallery.
   ///
   /// In en, this message translates to:
@@ -1063,12 +1063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update your favourites. Please try again.'**
   String get homeFavouriteError;
-
-  /// No description provided for @reviewLoginRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in to write a review.'**
-  String get reviewLoginRequired;
 
   /// No description provided for @reviewSubmitTitle.
   ///
@@ -1471,6 +1465,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your review was deleted.'**
   String get reviewDeleted;
+
+  /// No description provided for @reviewLoginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to write a review.'**
+  String get reviewLoginRequired;
 
   /// No description provided for @reviewUpdateFailed.
   ///
@@ -1927,12 +1927,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'6-digit code'**
   String get authCodeLabel;
-
-  /// No description provided for @authCodeSent.
-  ///
-  /// In en, this message translates to:
-  /// **'A new code is on its way.'**
-  String get authCodeSent;
 
   /// No description provided for @authCodeSentTo.
   ///
@@ -2623,6 +2617,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next stop: {name}'**
   String tripNavNextStop(String name);
+
+  /// No description provided for @timeMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get timeMorning;
+
+  /// No description provided for @timeNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Noon'**
+  String get timeNoon;
+
+  /// No description provided for @timeAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get timeAfternoon;
+
+  /// No description provided for @timeEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get timeEvening;
+
+  /// No description provided for @timeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get timeNight;
+
+  /// No description provided for @wayWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get wayWalk;
+
+  /// No description provided for @wayTaxi.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxi'**
+  String get wayTaxi;
+
+  /// No description provided for @wayCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get wayCar;
+
+  /// No description provided for @wayBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus'**
+  String get wayBus;
+
+  /// No description provided for @wayMetro.
+  ///
+  /// In en, this message translates to:
+  /// **'Metro'**
+  String get wayMetro;
+
+  /// No description provided for @wayTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Train'**
+  String get wayTrain;
+
+  /// No description provided for @wayBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Boat'**
+  String get wayBoat;
+
+  /// No description provided for @wayFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight'**
+  String get wayFlight;
 }
 
 class _AppLocalizationsDelegate

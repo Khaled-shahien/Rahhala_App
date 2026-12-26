@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rahhala_app/core/localization/country_names.dart';
 import 'package:rahhala_app/core/localization/distance.dart';
 import 'package:rahhala_app/core/localization/duration_text.dart';
+import 'package:rahhala_app/core/localization/plan_words.dart';
 import 'package:rahhala_app/core/localization/relative_day.dart';
 import 'package:rahhala_app/core/utils/bidi.dart';
 
@@ -76,5 +77,21 @@ void main() {
     expect(countryName(arabic, ''), '');
     expect(countrySearchNames('Egypt'), containsAll(['Egypt', 'مصر']));
     expect(countrySearchNames('Atlantis'), ['Atlantis']);
+  });
+
+  test('usual words of a plan follow the language, others stay', () {
+    expect(planWord(ar, 'Morning '), 'صباحًا');
+    expect(planWord(en, 'morning'), 'Morning');
+    expect(planWord(ar, 'Private car'), 'سيارة');
+    expect(planWord(ar, '09:00 AM'), '09:00 AM');
+    expect(planWord(ar, 'Horse carriage'), 'Horse carriage');
+  });
+
+  test('a cost of nothing is not shown as a zero', () {
+    expect(isRealCost('0'), isFalse);
+    expect(isRealCost('0 EGP'), isFalse);
+    expect(isRealCost(' '), isFalse);
+    expect(isRealCost('10 EGP'), isTrue);
+    expect(isRealCost('Free'), isTrue);
   });
 }

@@ -350,12 +350,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyCategoryAll => 'All';
 
   @override
-  String get editProfileTitle => 'Edit profile';
-
-  @override
-  String get editProfileSaving => 'Saving...';
-
-  @override
   String get tripHistoryTitle => 'Planned trips';
 
   @override
@@ -448,6 +442,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customTripHowManyDays => 'How many days?';
 
   @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
   String get editProfileFullName => 'Full name';
 
   @override
@@ -490,6 +487,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileSaveChanges => 'Save the changes';
 
   @override
+  String get editProfileSaving => 'Saving...';
+
+  @override
   String get editProfileChooseGallery => 'Choose from gallery';
 
   @override
@@ -528,9 +528,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeFavouriteError =>
       'Could not update your favourites. Please try again.';
-
-  @override
-  String get reviewLoginRequired => 'Log in to write a review.';
 
   @override
   String get reviewSubmitTitle => 'How was it?';
@@ -747,6 +744,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewDeleted => 'Your review was deleted.';
+
+  @override
+  String get reviewLoginRequired => 'Log in to write a review.';
 
   @override
   String get reviewUpdateFailed =>
@@ -1013,9 +1013,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCodeLabel => '6-digit code';
-
-  @override
-  String get authCodeSent => 'A new code is on its way.';
 
   @override
   String authCodeSentTo(String email) {
@@ -1446,4 +1443,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String tripNavNextStop(String name) {
     return 'Next stop: $name';
   }
+
+  @override
+  String get timeMorning => 'Morning';
+
+  @override
+  String get timeNoon => 'Noon';
+
+  @override
+  String get timeAfternoon => 'Afternoon';
+
+  @override
+  String get timeEvening => 'Evening';
+
+  @override
+  String get timeNight => 'Night';
+
+  @override
+  String get wayWalk => 'Walk';
+
+  @override
+  String get wayTaxi => 'Taxi';
+
+  @override
+  String get wayCar => 'Car';
+
+  @override
+  String get wayBus => 'Bus';
+
+  @override
+  String get wayMetro => 'Metro';
+
+  @override
+  String get wayTrain => 'Train';
+
+  @override
+  String get wayBoat => 'Boat';
+
+  @override
+  String get wayFlight => 'Flight';
 }
