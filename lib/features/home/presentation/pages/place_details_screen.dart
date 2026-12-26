@@ -10,7 +10,11 @@ import 'package:rahhala_app/core/utils/external_links.dart';
 import 'package:rahhala_app/core/widgets/picture_app_bar.dart';
 import 'package:rahhala_app/core/widgets/message_view.dart';
 import 'package:rahhala_app/core/widgets/page_width.dart';
+import 'package:rahhala_app/core/widgets/login_prompt.dart';
 import 'package:rahhala_app/features/home/domain/entities/home_entities.dart';
+import 'package:rahhala_app/features/home/domain/favourite_changes.dart';
+import 'package:rahhala_app/features/home/domain/repositories/home_repository.dart';
+import 'package:rahhala_app/features/home/presentation/cubit/place_favourite_cubit.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/place_details_cubit.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/place_details_state.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/review_cubit.dart';
@@ -21,9 +25,16 @@ import 'package:rahhala_app/features/home/presentation/widgets/review_card.dart'
 import 'package:rahhala_app/features/home/presentation/widgets/submit_review.dart';
 
 class PlaceDetailsScreen extends StatelessWidget {
-  const PlaceDetailsScreen({super.key, required this.placeId});
+  const PlaceDetailsScreen({
+    super.key,
+    required this.placeId,
+    required this.isFavourite,
+  });
 
   final String placeId;
+
+  /// The server does not say it on this page, so the list passes it on.
+  final bool isFavourite;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
@@ -32,6 +43,14 @@ class PlaceDetailsScreen extends StatelessWidget {
             create: (_) => sl<PlaceDetailsCubit>()..getPlaceDetails(placeId),
           ),
           BlocProvider(create: (_) => sl<ReviewCubit>()),
+          BlocProvider(
+            create: (_) => PlaceFavouriteCubit(
+              sl<HomeRepository>(),
+              sl<FavouriteChanges>(),
+              placeId: placeId,
+              isFavourite: isFavourite,
+            ),
+          ),
         ],
         child: BlocListener<ReviewCubit, ReviewState>(
           listener: _onReviewChanged,
@@ -89,7 +108,11 @@ class _PlaceBody extends StatelessWidget {
 
     return CustomScrollView(
       slivers: [
-        PictureAppBar(imageUrl: place.imageUrl, expandedHeight: 280),
+        PictureAppBar(
+          imageUrl: place.imageUrl,
+          expandedHeight: 280,
+          actions: [_Heart(placeName: place.name)],
+        ),
         SliverToBoxAdapter(
           child: PageWidth(
             maxWidth: 760,
@@ -170,6 +193,41 @@ class _PlaceBody extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _Heart extends StatelessWidget {
+  const _Heart({required this.placeName});
+
+  final String placeName;
+
+  Future<void> _onPressed(BuildContext context) async {
+    if (!sl<AuthSessionService>().hasToken) {
+      return askToLoginForFavourites(context);
+    }
+    final isKept = await context.read<PlaceFavouriteCubit>().toggle();
+    if (isKept || !context.mounted) return;
+    showAppNotification(
+      context: context,
+      title: context.l10n.homeFavouriteError,
+      kind: NoticeKind.error,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocBuilder<PlaceFavouriteCubit, bool>(
+      builder: (context, isFavourite) => SurfaceIconButton(
+        onPressed: () => _onPressed(context),
+        tooltip: isFavourite
+            ? l10n.placeRemoveFavourite(placeName)
+            : l10n.placeAddFavourite(placeName),
+        icon: isFavourite
+            ? Icon(Icons.favorite, color: Theme.of(context).colorScheme.error)
+            : const Icon(Icons.favorite_border),
+      ),
     );
   }
 }

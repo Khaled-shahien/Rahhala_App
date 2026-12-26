@@ -146,7 +146,8 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => PlaceDetailsScreen(placeId: item.id),
+          builder: (_) =>
+              PlaceDetailsScreen(placeId: item.id, isFavourite: true),
         ),
       ),
       onFavouriteTap: () => _cubit.removeFavourite(item.id),

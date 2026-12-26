@@ -99,15 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _toggleFavourite(PlaceModel place) {
     if (!sl<AuthSessionService>().hasToken) {
-      final l10n = context.l10n;
-      showAppNotification(
-        context: context,
-        title: l10n.favouritesLoginToSave,
-        kind: NoticeKind.info,
-        actionLabel: l10n.commonLogin,
-        onAction: () => openLogin(context),
-      );
-      return;
+      return askToLoginForFavourites(context);
     }
     _homeCubit.toggleFavourite(place.id, place.isFavourite);
   }
@@ -115,7 +107,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void _open(PlaceModel place) => Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => PlaceDetailsScreen(placeId: place.id),
+          builder: (_) => PlaceDetailsScreen(
+            placeId: place.id,
+            isFavourite: place.isFavourite,
+          ),
         ),
       );
 

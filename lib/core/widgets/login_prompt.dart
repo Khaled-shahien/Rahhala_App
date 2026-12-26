@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/widgets/message_view.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/login_page.dart';
 
@@ -7,6 +8,18 @@ import 'package:rahhala_app/features/auth/presentation/pages/login_page.dart';
 void openLogin(BuildContext context) => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const LoginPage()),
     );
+
+/// Tells a guest that favourites need an account.
+void askToLoginForFavourites(BuildContext context) {
+  final l10n = context.l10n;
+  showAppNotification(
+    context: context,
+    title: l10n.favouritesLoginToSave,
+    kind: NoticeKind.info,
+    actionLabel: l10n.commonLogin,
+    onAction: () => openLogin(context),
+  );
+}
 
 /// Shown where something needs an account.
 class LoginPrompt extends StatelessWidget {

@@ -5,7 +5,9 @@ import 'package:rahhala_app/core/localization/app_messages.dart';
 import 'package:rahhala_app/core/network/end_points.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/pages/ai_recommendation_flow_screen.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/home_page.dart';
+import 'package:rahhala_app/features/auth/presentation/pages/signup_page.dart';
 import 'package:rahhala_app/features/custom_trip/presentation/pages/custom_trip_flow_screen.dart';
+import 'package:rahhala_app/features/home/presentation/pages/place_details_screen.dart';
 import 'package:rahhala_app/features/nearby/domain/services/location_service.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_store.dart';
 
@@ -180,6 +182,90 @@ void main() {
     await letTimePass(tester, steps: 8);
     expect(find.byTooltip(en.placeRemoveFavourite('Luxor')), findsOneWidget);
     expect(find.text(en.favouritesRemoveFailed), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('the heart on the page of a place changes the list behind it',
+      (tester) async {
+    final (:api, location: _) = await setUpWholeApp();
+    var isBroken = false;
+    api.onCall = (method, path, data) {
+      if (path == EndPoints.favouriteByPlaceId('luxor')) {
+        if (isBroken) throw StateError('no connection');
+        return {'success': true};
+      }
+      return sampleAnswer(method, path, data);
+    };
+    await pumpPage(tester, const HomePage());
+    await letTimePass(tester, steps: 8);
+    await tester.tap(find.text('Luxor'), warnIfMissed: false);
+    await letTimePass(tester, steps: 8);
+
+    // It opens with the heart of the list.
+    final page = find.byType(PlaceDetailsScreen);
+    Finder heart(String label) =>
+        find.descendant(of: page, matching: find.byTooltip(label));
+    await tester.tap(heart(en.placeRemoveFavourite('Luxor')));
+    await letTimePass(tester, steps: 8);
+    expect(heart(en.placeAddFavourite('Luxor')), findsOneWidget);
+
+    isBroken = true;
+    await tester.tap(heart(en.placeAddFavourite('Luxor')));
+    await letTimePass(tester, steps: 8);
+    expect(heart(en.placeAddFavourite('Luxor')), findsOneWidget);
+    expect(find.text(en.homeFavouriteError), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await letTimePass(tester, steps: 8);
+    expect(page, findsNothing);
+    expect(find.byTooltip(en.placeAddFavourite('Luxor')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('the keyboard stays closed after a review was sent',
+      (tester) async {
+    final (:api, location: _) = await setUpWholeApp();
+    await pumpPage(
+      tester,
+      const PlaceDetailsScreen(placeId: 'luxor', isFavourite: false),
+    );
+    await letTimePass(tester, steps: 8);
+    await tap(tester, find.byTooltip(en.ratingGive(4)));
+    await tester.enterText(find.byType(TextField), 'Go early');
+    await tap(tester, find.text(en.reviewSubmit));
+    expect(api.calls.where((call) => call.$1 == 'POST'), isNotEmpty);
+
+    // A page gives the focus back after a dialog, which opened the keyboard.
+    await tap(tester, find.byTooltip(en.reviewDeleteTooltip).first);
+    await tester.tap(find.text(en.commonCancel));
+    await letTimePass(tester, steps: 8);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await leave(tester);
+  });
+
+  testWidgets('a form leads to what is missing and takes a right answer',
+      (tester) async {
+    await setUpWholeApp(isSignedIn: false);
+    await pumpPage(tester, const SignUpPage(), size: smallPhone);
+    await letTimePass(tester);
+    await tap(
+      tester,
+      find.widgetWithText(FilledButton, en.authCreateAccount),
+    );
+    // The first field was above the screen.
+    final name = find.widgetWithText(TextFormField, en.authFullNameLabel);
+    expect(name.hitTestable(), findsOneWidget);
+    expect(find.text(en.validationNameRequired), findsOneWidget);
+    expect(find.text(en.validationEmailRequired), findsOneWidget);
+
+    await tester.enterText(name, 'Mo');
+    await letTimePass(tester);
+    expect(find.text(en.validationNameTooShort), findsOneWidget);
+    await tester.enterText(name, 'Mona');
+    await letTimePass(tester);
+    expect(find.text(en.validationNameTooShort), findsNothing);
+    // The others wait for their turn.
+    expect(find.text(en.validationEmailRequired), findsOneWidget);
     await leave(tester);
   });
 
