@@ -65,6 +65,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 return const Center(child: CircularProgressIndicator());
               }
 
+              if (state is EditProfileLoadFailed) {
+                return Column(
+                  children: [
+                    _Header(title: context.l10n.editProfileTitle),
+                    Expanded(child: _LoadFailed(message: state.message)),
+                  ],
+                );
+              }
+
               final isSaving = state is EditProfileLoading;
               final isUploading = state is EditProfileUploading;
 
@@ -155,7 +164,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               hintText: context.l10n.editProfilePhoneHint,
                               keyboardType: TextInputType.phone,
                               inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'[0-9+]'),
+                                ),
                               ],
                               prefixIcon: Icons.phone_outlined,
                               validator: AppValidators.validatePhone,
@@ -360,6 +371,33 @@ class _EditProfilePageState extends State<EditProfilePage> {
       'Other' => context.l10n.editProfileGenderOther,
       _ => value,
     };
+  }
+}
+
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () =>
+                  context.read<EditProfileCubit>().loadInitialProfile(),
+              child: Text(context.l10n.commonTryAgain),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

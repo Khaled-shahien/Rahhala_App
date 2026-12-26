@@ -34,8 +34,11 @@ class EditProfileCubit extends Cubit<EditProfileState> {
 
     try {
       final res = await _repo.getDetails();
+      if (isClosed) return;
       res.fold(
-        (_) => emit(EditProfileInitial(formData: _formData)),
+        // Without the stored details there is nothing safe to edit: saving
+        // the form would replace them with empty fields.
+        (failure) => emit(EditProfileLoadFailed(failure.message)),
         (details) {
           _formData = _detailsFormData(details);
           emit(EditProfileInitial(formData: _formData));
@@ -47,10 +50,8 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         error: e,
         stackTrace: stackTrace,
       );
-      emit(EditProfileError(
-        AppMessages.current.errorProfileLoadFailed,
-        formData: _formData,
-      ));
+      if (isClosed) return;
+      emit(EditProfileLoadFailed(AppMessages.current.errorProfileLoadFailed));
     }
   }
 
@@ -59,13 +60,16 @@ class EditProfileCubit extends Cubit<EditProfileState> {
       final photo = await _imagePickerService.pickImage(
         source: source,
         imageQuality: 85,
+        maxWidth: 1080,
+        maxHeight: 1080,
       );
-      if (photo == null) return;
+      if (photo == null || isClosed) return;
 
       emit(EditProfilePhotoSelected(photo: photo, formData: _formData));
       emit(EditProfileUploading(photo: photo, formData: _formData));
 
       final res = await _profilePhotoUploadUseCase(photo);
+      if (isClosed) return;
       res.fold(
         (failure) => emit(EditProfileError(
           failure.message,
@@ -89,6 +93,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         error: e,
         stackTrace: stackTrace,
       );
+      if (isClosed) return;
       emit(EditProfileError(
         AppMessages.current.errorPhotoUploadFailed,
         formData: _formData,
@@ -117,9 +122,11 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         fullName: fullName,
         phoneNumber: phoneNumber,
         country: country,
-        birthDate: dob,
-        gender: gender,
+        // An empty answer is left out, so that it does not replace anything.
+        birthDate: dob.isEmpty ? null : dob,
+        gender: gender.isEmpty ? null : gender,
       );
+      if (isClosed) return;
 
       await res.fold(
         (failure) async => emit(EditProfileError(
@@ -128,6 +135,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         )),
         (ok) async {
           await _authSessionService.saveSession(fullName: fullName);
+          if (isClosed) return;
           emit(EditProfileSuccess(
             ok,
             formData: _formData,
@@ -141,6 +149,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         error: e,
         stackTrace: stackTrace,
       );
+      if (isClosed) return;
       emit(EditProfileError(
         AppMessages.current.errorProfileSaveFailed,
         formData: _formData,
@@ -153,7 +162,6 @@ class EditProfileCubit extends Cubit<EditProfileState> {
       fullName: _authSessionService.fullName?.trim() ?? '',
       email: _authSessionService.email?.trim() ?? '',
       profileImageUrl: _authSessionService.profileImageUrl?.trim(),
-      birthDate: _defaultBirthDate(),
     );
   }
 
@@ -163,7 +171,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
       email: _firstNonEmpty(details.email, _formData?.email),
       phoneNumber: details.phoneNumber?.trim() ?? '',
       country: details.countryName?.trim() ?? '',
-      birthDate: _formatDate(details.birthDate) ?? _defaultBirthDate(),
+      birthDate: _formatDate(details.birthDate) ?? '',
       gender: details.gender?.trim() ?? '',
       profileImageUrl:
           _firstNonEmpty(details.profileImageUrl, _formData?.profileImageUrl),
@@ -182,10 +190,5 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     if (date == null) return null;
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
-  }
-
-  String _defaultBirthDate() {
-    final date = DateTime.now().subtract(const Duration(days: 6570));
-    return _formatDate(date)!;
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -181,4 +182,70 @@ void main() {
       ),
     ],
   );
+
+  test('a failed load opens no form that could overwrite the profile',
+      () async {
+    when(() => repo.getDetails()).thenAnswer(
+      (_) async => const Left(ServerFailure(message: 'No connection')),
+    );
+    final cubit = buildCubit();
+    addTearDown(cubit.close);
+    await cubit.loadInitialProfile();
+    expect(cubit.state, const EditProfileLoadFailed('No connection'));
+  });
+
+  test('a missing birth date is neither invented nor sent', () async {
+    when(() => repo.getDetails()).thenAnswer(
+      (_) async => const Right(
+        UserModelDetails(
+          id: '1',
+          firstName: 'Mona',
+          lastName: 'Adel',
+          fullName: 'Mona Adel',
+          email: 'mona@example.com',
+        ),
+      ),
+    );
+    when(
+      () => repo.editProfile(
+        fullName: any(named: 'fullName'),
+        phoneNumber: any(named: 'phoneNumber'),
+        country: any(named: 'country'),
+        birthDate: any(named: 'birthDate'),
+        gender: any(named: 'gender'),
+      ),
+    ).thenAnswer((_) async => Right(SuccessMessageModel(message: 'ok')));
+    final cubit = buildCubit();
+    addTearDown(cubit.close);
+    await cubit.loadInitialProfile();
+    final form = cubit.state.formData!;
+    expect(form.birthDate, isEmpty);
+
+    await cubit.save(
+      fullName: form.fullName,
+      phoneNumber: '01000000000',
+      country: 'Egypt',
+      dob: form.birthDate,
+      gender: form.gender,
+    );
+    verify(
+      () => repo.editProfile(
+        fullName: 'Mona Adel',
+        phoneNumber: '01000000000',
+        country: 'Egypt',
+        birthDate: null,
+        gender: null,
+      ),
+    ).called(1);
+  });
+
+  test('leaving while the profile loads does not throw', () async {
+    final answer = Completer<Either<Failure, UserModelDetails>>();
+    when(() => repo.getDetails()).thenAnswer((_) => answer.future);
+    final cubit = buildCubit();
+    final loading = cubit.loadInitialProfile();
+    await cubit.close();
+    answer.complete(const Left(ServerFailure(message: 'late')));
+    await loading;
+  });
 }
