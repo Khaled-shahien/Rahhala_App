@@ -33,6 +33,9 @@ class LocationServiceException implements Exception {
 }
 
 abstract class LocationService {
+  /// Whether the position can be read without a question to the traveler.
+  Future<bool> isAllowed();
+
   /// Throws a [LocationServiceException] that says why there is no answer.
   Future<LocationPoint> getCurrentLocation();
 

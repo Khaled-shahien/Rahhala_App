@@ -4,6 +4,13 @@ import 'package:rahhala_app/features/nearby/domain/services/location_service.dar
 
 class GeolocatorLocationService implements LocationService {
   @override
+  Future<bool> isAllowed() async =>
+      switch (await Geolocator.checkPermission()) {
+        LocationPermission.always || LocationPermission.whileInUse => true,
+        _ => false,
+      };
+
+  @override
   Future<LocationPoint> getCurrentLocation() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {

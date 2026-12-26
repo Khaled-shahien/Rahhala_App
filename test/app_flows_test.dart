@@ -269,6 +269,22 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('places nearby need one tap less once the location is allowed',
+      (tester) async {
+    final (api: _, :location) = await setUpWholeApp();
+    await pumpPage(tester, const HomePage(initialTab: HomeTab.nearby));
+    await letTimePass(tester, steps: 8);
+    expect(find.text(en.nearbyAllowAccess), findsOneWidget);
+    expect(find.text('Old Market'), findsNothing);
+    await leave(tester);
+
+    location.wasAllowedBefore = true;
+    await pumpPage(tester, const HomePage(initialTab: HomeTab.nearby));
+    await letTimePass(tester, steps: 8);
+    expect(find.text('Old Market'), findsOneWidget);
+    await leave(tester);
+  });
+
   testWidgets('a position refused for good leads to the settings',
       (tester) async {
     final (api: _, :location) = await setUpWholeApp();

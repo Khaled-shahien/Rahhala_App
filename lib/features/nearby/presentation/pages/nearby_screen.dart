@@ -27,7 +27,7 @@ class NearbyScreen extends StatelessWidget {
       );
     }
     return BlocProvider(
-      create: (_) => sl<NearbyCubit>(),
+      create: (_) => sl<NearbyCubit>()..loadIfAllowed(),
       child: const _NearbyBody(),
     );
   }

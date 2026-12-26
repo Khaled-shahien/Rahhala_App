@@ -14,6 +14,10 @@ import '../features/trips/trip_fakes.dart';
 class FakeLocation implements LocationService {
   LocationFailureReason? failure;
   int settingsOpened = 0;
+  bool wasAllowedBefore = false;
+
+  @override
+  Future<bool> isAllowed() async => wasAllowedBefore;
 
   @override
   Future<LocationPoint> getCurrentLocation() async {

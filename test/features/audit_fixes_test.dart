@@ -43,6 +43,9 @@ class _MockImageAcquisitionService extends Mock
 
 class _FakeDeniedLocationService implements LocationService {
   @override
+  Future<bool> isAllowed() async => false;
+
+  @override
   Future<LocationPoint> getCurrentLocation() async {
     throw const LocationServiceException(
       reason: LocationFailureReason.permissionDenied,

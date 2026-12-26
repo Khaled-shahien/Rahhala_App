@@ -34,6 +34,9 @@ class _Location implements LocationService {
       StreamController.broadcast(sync: true);
 
   @override
+  Future<bool> isAllowed() async => failure == null;
+
+  @override
   Future<LocationPoint> getCurrentLocation() async {
     if (failure case final reason?) {
       throw LocationServiceException(reason: reason, message: '');
