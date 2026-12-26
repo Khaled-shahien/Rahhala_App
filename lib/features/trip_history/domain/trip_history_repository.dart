@@ -2,10 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:rahhala_app/core/errors/failures.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip_companion.dart';
 
 /// The trips of the person who is signed in: those of the account and those
-/// that are only on this phone. All of them can be opened without a
-/// connection once they are on the phone.
+/// that are only on this phone. A guest has only the latter. All of them can
+/// be opened without a connection once they are on the phone.
 abstract class TripHistoryRepository {
   /// Fires after a trip on this phone was added, changed or removed.
   Stream<void> get changes;
@@ -25,7 +26,11 @@ abstract class TripHistoryRepository {
   Future<Either<Failure, Trip>> loadTrip(Trip trip);
 
   /// Keeps a new plan on this phone.
-  Future<Trip> keepPlan(TripPlan plan, TripRequest request);
+  Future<Trip> keepPlan(
+    TripPlan plan,
+    TripRequest request, {
+    TripCompanion companion,
+  });
 
   /// Stores [trip] in the account, once.
   Future<Either<Failure, Trip>> saveToAccount(Trip trip);
@@ -36,6 +41,12 @@ abstract class TripHistoryRepository {
 
   /// Brings back the plan that the last new version of [trip] replaced.
   Future<Trip> undoRegenerate(Trip trip);
+
+  /// Changes what the traveler added to [trip], such as the start date.
+  Future<Trip> changeCompanion(
+    Trip trip,
+    TripCompanion Function(TripCompanion companion) change,
+  );
 
   /// Writes [trip] as it is, for example to undo a deletion.
   Future<void> restore(Trip trip);

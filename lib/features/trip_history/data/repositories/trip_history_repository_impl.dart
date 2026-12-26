@@ -14,6 +14,7 @@ import 'package:rahhala_app/core/utils/json_readers.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/models/trip_plan_model.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/gemini_repository.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip_companion.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_history_repository.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_store.dart';
 
@@ -62,6 +63,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
     // A trip that is saved while the list is on its way is missing in it.
     // Only trips that were in the account before count as gone.
     final owner = _owner();
+    if (owner == null) return Left(_signedOut());
     final before = {
       for (final trip in await getStoredTrips())
         if (trip.serverId != null) trip.serverId!,
@@ -160,13 +162,18 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
   }
 
   @override
-  Future<Trip> keepPlan(TripPlan plan, TripRequest request) async {
+  Future<Trip> keepPlan(
+    TripPlan plan,
+    TripRequest request, {
+    TripCompanion companion = const TripCompanion(),
+  }) async {
     final now = _now();
     final trip = Trip.created(
       id: 'local-${now.microsecondsSinceEpoch}-${_random.nextInt(1 << 20)}',
       plan: plan,
       request: request,
       createdAt: now,
+      companion: companion,
     );
     await restore(trip);
     return trip;
@@ -299,7 +306,17 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
           isInAccount = isInAccount || stored.isInAccount;
           return isInAccount ? stored : stored.withNewPlan(plan);
         });
-        if (isInAccount) return Right(await keepPlan(plan, request));
+        if (isInAccount) {
+          final companion = (await _tryLoad(trip.id) ?? trip).companion;
+          return Right(
+            await keepPlan(
+              plan,
+              request,
+              // The date and the bag stay useful for the new version.
+              companion: companion.forNewPlan(),
+            ),
+          );
+        }
         final next = changed ?? trip.withNewPlan(plan);
         // A trip that was deleted in the meantime stays deleted.
         if (changed == null && !wasOnPhone) await restore(next);
@@ -312,6 +329,15 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
   Future<Trip> undoRegenerate(Trip trip) async =>
       await _change(trip.id, (stored) => stored.withPreviousPlan()) ??
       trip.withPreviousPlan();
+
+  @override
+  Future<Trip> changeCompanion(
+    Trip trip,
+    TripCompanion Function(TripCompanion companion) change,
+  ) async {
+    Trip changed(Trip trip) => trip.copyWith(companion: change(trip.companion));
+    return await _change(trip.id, changed) ?? changed(trip);
+  }
 
   @override
   Future<void> restore(Trip trip) async {

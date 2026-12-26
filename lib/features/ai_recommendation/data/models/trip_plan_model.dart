@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:rahhala_app/core/utils/json_readers.dart';
+import 'package:rahhala_app/features/ai_recommendation/domain/navigation/trip_route.dart';
 
 /// The id the backend gives a plan that it has not stored yet.
 const String unsavedTripId = '00000000-0000-0000-0000-000000000000';
@@ -176,6 +178,13 @@ class DailyPlan extends Equatable {
     );
   }
 
+  /// The activities that can be shown on a map.
+  List<RouteStop> get stops => [
+        for (final (index, activity) in activities.indexed)
+          if (activity.point case final point?)
+            RouteStop(number: index + 1, name: activity.place, point: point),
+      ];
+
   Map<String, dynamic> toJson() => {
         'day': day,
         'title': title,
@@ -219,6 +228,21 @@ class Activity extends Equatable {
       transportation: readMapList(json['transportation'])
           .map(Transportation.fromJson)
           .toList(),
+    );
+  }
+
+  static final RegExp _coordinates = RegExp(
+    r'lat\s*:\s*([-+]?\d+(?:\.\d+)?)\s*,\s*lng\s*:\s*([-+]?\d+(?:\.\d+)?)',
+    caseSensitive: false,
+  );
+
+  /// Where [place] is, or null when the plan does not say.
+  LatLng? get point {
+    final match = _coordinates.firstMatch(coordinates ?? '');
+    if (match == null) return null;
+    return pointFrom(
+      double.tryParse(match.group(1)!),
+      double.tryParse(match.group(2)!),
     );
   }
 

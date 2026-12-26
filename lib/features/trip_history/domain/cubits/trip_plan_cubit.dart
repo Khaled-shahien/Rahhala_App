@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip_companion.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_history_repository.dart';
 
 enum TripNoticeKind { saved, regenerated, failed }
@@ -141,5 +142,15 @@ class TripPlanCubit extends Cubit<TripPlanState> {
     }
     final trip = await _repository.undoRegenerate(state.trip);
     if (!isClosed) emit(state.copyWith(trip: trip));
+  }
+
+  /// Changes what the traveler added. The page shows it at once.
+  Future<void> changeCompanion(
+    TripCompanion Function(TripCompanion companion) change,
+  ) async {
+    final trip = state.trip;
+    emit(
+        state.copyWith(trip: trip.copyWith(companion: change(trip.companion))));
+    await _repository.changeCompanion(trip, change);
   }
 }
