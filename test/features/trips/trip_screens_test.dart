@@ -375,19 +375,23 @@ void main() {
       expect(names, [en.packingDocuments, 'Camera']);
     });
 
-    testWidgets('offers nothing twice in another language', (tester) async {
+    testWidgets('speaks the language that is chosen later', (tester) async {
       final packed = draftTrip.copyWith(
-        companion: const TripCompanion()
-            .withPacking([PackingItem(en.packingDocuments)]),
+        companion: const TripCompanion().withPacking([
+          PackingItem(en.packingDocuments),
+          const PackingItem('Camera'),
+        ]),
       );
       final ar = texts('ar');
       await app.pump(tester, TripDetailsScreen(trip: packed), language: 'ar');
       await letTimePass(tester);
       await tester.tap(find.text(ar.packingTitle));
       await tester.pumpAndSettle();
-      expect(find.text(en.packingDocuments), findsOneWidget);
+      // Once in the list, and not among the ideas again.
+      expect(find.text(ar.packingDocuments), findsOneWidget);
+      expect(find.text(en.packingDocuments), findsNothing);
+      expect(find.text('Camera'), findsOneWidget);
       expect(find.text(ar.packingClothes), findsOneWidget);
-      expect(find.text(ar.packingDocuments), findsNothing);
     });
 
     testWidgets('is written as a message to share', (tester) async {

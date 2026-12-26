@@ -90,7 +90,8 @@ class _PackingListScreenState extends State<PackingListScreen> {
     _change((items) => [...items.where((other) => other.name != item.name)]);
     showAppNotification(
       context: context,
-      title: context.l10n.packingRemoved(isolate(item.name)),
+      title: context.l10n
+          .packingRemoved(isolate(_translated(context.l10n, item.name))),
       actionLabel: context.l10n.commonUndo,
       onAction: () => unawaited(cubit.changeCompanion(
         (companion) => _contains(companion.packing, item.name)
@@ -104,17 +105,8 @@ class _PackingListScreenState extends State<PackingListScreen> {
     );
   }
 
-  /// The list keeps the words of the language it was made in.
-  static final List<AppLocalizations> _languages = [
-    for (final locale in AppLocalizations.supportedLocales)
-      lookupAppLocalizations(locale),
-  ];
-
-  static bool _hasIdea(List<PackingItem> items, PackingIdea idea) =>
-      _languages.any((l10n) => _contains(items, packingIdeaName(l10n, idea)));
-
   static bool _contains(List<PackingItem> items, String name) =>
-      items.any((item) => foldForSearch(item.name) == foldForSearch(name));
+      items.any((item) => _key(item.name) == _key(name));
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +123,8 @@ class _PackingListScreenState extends State<PackingListScreen> {
               final items = companion.packing;
               final ideas = [
                 for (final idea in packingIdeasFor(state.trip))
-                  if (!_hasIdea(items, idea)) packingIdeaName(l10n, idea),
+                  if (!_contains(items, packingIdeaName(l10n, idea)))
+                    packingIdeaName(l10n, idea),
               ];
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
@@ -242,6 +235,27 @@ class PackingProgress extends StatelessWidget {
   }
 }
 
+/// The ideas by their names in every language. The list keeps the words of the
+/// language it was made in.
+final Map<String, PackingIdea> _ideasByName = {
+  for (final locale in AppLocalizations.supportedLocales)
+    for (final idea in PackingIdea.values)
+      foldForSearch(packingIdeaName(lookupAppLocalizations(locale), idea)):
+          idea,
+};
+
+/// The same for the names of one thing in all languages.
+Object _key(String name) {
+  final text = foldForSearch(name);
+  return _ideasByName[text] ?? text;
+}
+
+/// [name] in the language of the app, when it is one of the ideas.
+String _translated(AppLocalizations l10n, String name) {
+  final idea = _ideasByName[foldForSearch(name)];
+  return idea == null ? name : packingIdeaName(l10n, idea);
+}
+
 class _PackingTile extends StatelessWidget {
   const _PackingTile({
     super.key,
@@ -258,6 +272,7 @@ class _PackingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final name = _translated(context.l10n, item.name);
     return Row(
       children: [
         Expanded(
@@ -267,7 +282,7 @@ class _PackingTile extends StatelessWidget {
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: EdgeInsets.zero,
             title: Text(
-              item.name,
+              name,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: item.isPacked ? colors.onSurfaceVariant : null,
                 decoration: item.isPacked ? TextDecoration.lineThrough : null,
@@ -277,7 +292,7 @@ class _PackingTile extends StatelessWidget {
         ),
         IconButton(
           onPressed: onRemove,
-          tooltip: context.l10n.packingRemove(isolate(item.name)),
+          tooltip: context.l10n.packingRemove(isolate(name)),
           icon: const Icon(Icons.close_rounded),
         ),
       ],
