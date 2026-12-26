@@ -14,6 +14,9 @@ abstract class TripHistoryRepository {
   /// What is on this phone, newest first.
   Future<List<Trip>> getStoredTrips();
 
+  /// The trip with [id] as it is on this phone now, or null when it is not.
+  Future<Trip?> storedTrip(String id);
+
   /// Reads the trips of the account, puts them on the phone and returns all
   /// trips, newest first.
   Future<Either<Failure, List<Trip>>> refreshTrips();

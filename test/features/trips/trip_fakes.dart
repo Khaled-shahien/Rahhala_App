@@ -75,6 +75,9 @@ class MemoryTripStore implements TripStore {
   int saves = 0;
   bool isBroken = false;
 
+  /// Runs after a trip was written.
+  void Function()? onSaved;
+
   void _check() {
     if (isBroken) throw const FileSystemFullException();
   }
@@ -96,6 +99,7 @@ class MemoryTripStore implements TripStore {
     _check();
     saves++;
     trips[trip.id] = trip;
+    onSaved?.call();
   }
 
   @override

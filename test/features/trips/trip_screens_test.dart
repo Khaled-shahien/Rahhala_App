@@ -44,6 +44,18 @@ void main() {
         ),
       );
 
+  /// A page with a button that opens another one.
+  Widget page(WidgetBuilder other) => Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: other),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+
   testWidgets('a failed plan returns to the questions and says why',
       (tester) async {
     final answer = Completer<Either<Failure, TripPlan>>();
@@ -116,21 +128,7 @@ void main() {
     );
     when(() => trips.regenerate(any())).thenAnswer((_) async => Right(next));
     when(() => trips.undoRegenerate(any())).thenAnswer((_) async => draftTrip);
-    await app.pump(
-      tester,
-      Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => TripDetailsScreen(trip: draftTrip),
-              ),
-            ),
-            child: const Text('open'),
-          ),
-        ),
-      ),
-    );
+    await app.pump(tester, page((_) => TripDetailsScreen(trip: draftTrip)));
     await tester.tap(find.text('open'));
     await letTimePass(tester);
     await tester.tap(find.byTooltip(en.tripMore));
@@ -147,6 +145,48 @@ void main() {
     await letTimePass(tester);
     expect(tester.takeException(), isNull);
     verify(() => trips.undoRegenerate(next)).called(1);
+  });
+
+  testWidgets('a new version is announced after the plan was closed',
+      (tester) async {
+    final answer = Completer<Either<Failure, Trip>>();
+    when(() => trips.regenerate(any())).thenAnswer((_) => answer.future);
+    await app.pump(tester, page((_) => TripDetailsScreen(trip: draftTrip)));
+    await tester.tap(find.text('open'));
+    await letTimePass(tester);
+    await tester.tap(find.byTooltip(en.tripMore));
+    await letTimePass(tester);
+    await tester.tap(find.text(en.tripDetailsRegenerateTitle));
+    await letTimePass(tester);
+    await tester.tap(find.text(en.tripDetailsRegenerate));
+    await letTimePass(tester);
+    await tester.tap(find.byType(BackButtonIcon));
+    await letTimePass(tester);
+
+    answer.complete(Right(draftTrip.withNewPlan(
+      TripPlan.fromJson({...samplePlan.toJson(), 'destination': 'Aswan'}),
+    )));
+    await letTimePass(tester);
+    expect(find.text(en.tripDetailsRegenerated), findsOneWidget);
+    await tester.tap(find.text(en.tripOpen));
+    await letTimePass(tester);
+    expect(find.byType(TripDetailsScreen), findsOneWidget);
+    expect(find.text('Aswan'), findsWidgets);
+  });
+
+  testWidgets('back from a new plan leads past the questions', (tester) async {
+    when(() => plans.getTripPlan(any()))
+        .thenAnswer((_) async => const Right(samplePlan));
+    await app.pump(tester, page((_) => questions()));
+    await tester.tap(find.text('open'));
+    await letTimePass(tester);
+    await tester.tap(find.text('create'));
+    await letTimePass(tester);
+    expect(find.byType(TripDetailsScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await letTimePass(tester);
+    expect(find.text('open'), findsOneWidget);
+    expect(find.text('create'), findsNothing);
   });
 
   testWidgets('a saved trip offers no second save', (tester) async {
@@ -262,6 +302,9 @@ void main() {
       expect(find.textContaining('1 stop'), findsOneWidget);
 
       final visited = find.text(en.tripStopVisited);
+      for (final label in [en.tripStopVisited, en.tripStopDirections]) {
+        expect(find.bySemanticsLabel('$label: Karnak'), findsOneWidget);
+      }
       // In the middle, away from the bar at the bottom.
       await Scrollable.ensureVisible(tester.element(visited), alignment: 0.5);
       await letTimePass(tester);
@@ -330,6 +373,21 @@ void main() {
           .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
           .map((tile) => (tile.title! as Text).data);
       expect(names, [en.packingDocuments, 'Camera']);
+    });
+
+    testWidgets('offers nothing twice in another language', (tester) async {
+      final packed = draftTrip.copyWith(
+        companion: const TripCompanion()
+            .withPacking([PackingItem(en.packingDocuments)]),
+      );
+      final ar = texts('ar');
+      await app.pump(tester, TripDetailsScreen(trip: packed), language: 'ar');
+      await letTimePass(tester);
+      await tester.tap(find.text(ar.packingTitle));
+      await tester.pumpAndSettle();
+      expect(find.text(en.packingDocuments), findsOneWidget);
+      expect(find.text(ar.packingClothes), findsOneWidget);
+      expect(find.text(ar.packingDocuments), findsNothing);
     });
 
     testWidgets('is written as a message to share', (tester) async {

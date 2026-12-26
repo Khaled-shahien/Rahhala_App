@@ -219,7 +219,11 @@ class _Stop extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       FilterChip(
-                        label: Text(l10n.tripStopVisited),
+                        label: Text(
+                          l10n.tripStopVisited,
+                          semanticsLabel:
+                              '${l10n.tripStopVisited}: ${activity.place}',
+                        ),
                         selected: isVisited,
                         onSelected: onChanged,
                       ),
@@ -234,7 +238,11 @@ class _Stop extends StatelessWidget {
                                 ),
                         ),
                         icon: const Icon(Icons.directions_outlined, size: 20),
-                        label: Text(l10n.tripStopDirections),
+                        label: Text(
+                          l10n.tripStopDirections,
+                          semanticsLabel:
+                              '${l10n.tripStopDirections}: ${activity.place}',
+                        ),
                       ),
                     ],
                   ),

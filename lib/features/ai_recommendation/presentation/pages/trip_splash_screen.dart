@@ -90,10 +90,12 @@ class _TripSplashScreenState extends State<TripSplashScreen> {
     switch (state) {
       case TripCreationDone(:final trip):
         _creation.acknowledge();
-        unawaited(Navigator.of(context).pushReplacement(
+        // The questions are answered, so "Back" leads to the list of trips.
+        unawaited(Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute<void>(
             builder: (_) => TripDetailsScreen(trip: trip),
           ),
+          (route) => route.isFirst || route.settings is Page,
         ));
       case TripCreationFailed(:final message):
         _creation.acknowledge();

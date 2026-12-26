@@ -74,13 +74,34 @@ class TripDetailsView extends StatelessWidget {
     final cubit = context.read<TripPlanCubit>();
     if (action == _MenuAction.previousVersion) return cubit.undoRegenerate();
     final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     final isSure = await confirm(
       context,
       title: l10n.tripDetailsRegenerateTitle,
       message: l10n.tripDetailsRegenerateBody,
       actionLabel: l10n.tripDetailsRegenerate,
     );
-    if (isSure && !cubit.isClosed) await cubit.regenerate();
+    if (!isSure || cubit.isClosed) return;
+    final result = await cubit.regenerate();
+    // An open page tells it itself. This is for a page that was left.
+    if (result == null || !cubit.isClosed || !messenger.mounted) return;
+    final hasFailed = result.notice?.kind == TripNoticeKind.failed;
+    showNoticeOn(
+      messenger,
+      title: hasFailed ? l10n.commonError : l10n.tripDetailsRegenerated,
+      message:
+          hasFailed ? result.notice?.message : result.trip.plan.destination,
+      kind: hasFailed ? NoticeKind.error : NoticeKind.success,
+      actionLabel: hasFailed ? null : l10n.tripOpen,
+      onAction: hasFailed
+          ? null
+          : () => unawaited(navigator.push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TripDetailsScreen(trip: result.trip),
+                ),
+              )),
+    );
   }
 
   static Future<void> _share(BuildContext context, Trip trip) async {

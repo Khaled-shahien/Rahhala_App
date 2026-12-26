@@ -224,6 +224,38 @@ void main() {
     });
   });
 
+  test('nothing more is written once somebody else signed in', () async {
+    serveTrips([serverTrip('one'), serverTrip('two')]);
+    store.onSaved = () => owner = 'omar@example.com';
+    expect((await repository.refreshTrips()).isLeft(), isTrue);
+    expect(store.trips.keys, ['one']);
+  });
+
+  test('the days of the next trip are not asked for another account', () async {
+    serveTrips([serverTrip('one'), serverTrip('two')]);
+    await repository.refreshTrips();
+    api.calls.clear();
+    final answer = api.onCall;
+    api.onCall = (method, path, data) {
+      owner = 'omar@example.com';
+      return answer(method, path, data);
+    };
+    await repository.downloadDays();
+    expect(api.calls, hasLength(1));
+    expect(store.trips.values.any((trip) => trip.hasDays), isFalse);
+  });
+
+  test('tells about a change only when there is one', () async {
+    serveTrips([serverTrip('one')]);
+    var changes = 0;
+    final sub = repository.changes.listen((_) => changes++);
+    addTearDown(sub.cancel);
+    await repository.refreshTrips();
+    await repository.refreshTrips();
+    await pumpEventQueue();
+    expect(changes, 1);
+  });
+
   group('loadTrip', () {
     test('opens a trip without a connection once it was loaded', () async {
       serveTrips([serverTrip('one')]);
@@ -261,6 +293,22 @@ void main() {
       expect(second.getOrElse(() => draft).serverId, 'server-1');
       expect(api.count('POST', EndPoints.saveTrip), 1);
       expect(store.trips, hasLength(1));
+    });
+
+    test('returns what was ticked while it was sent', () async {
+      final draft = await repository.keepPlan(samplePlan, sampleRequest);
+      final answer = Completer<Object?>();
+      api.onCall = (_, __, ___) => answer.future;
+      final saving = repository.saveToAccount(draft);
+      await pumpEventQueue();
+      await repository.changeCompanion(
+        draft,
+        (companion) => companion.withStop(0, 0, isVisited: true),
+      );
+      answer.complete({'success': true, 'tripId': 'server-1'});
+      final saved = (await saving).getOrElse(() => draft);
+      expect(saved.serverId, 'server-1');
+      expect(saved.companion.isVisited(0, 0), isTrue);
     });
 
     test('looks in the account after a save that got no answer', () async {

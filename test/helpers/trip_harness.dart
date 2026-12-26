@@ -68,6 +68,7 @@ class TripHarness {
     when(() => trips.delete(any())).thenAnswer((_) async {});
     when(() => trips.restore(any())).thenAnswer((_) async {});
     when(() => trips.changes).thenAnswer((_) => const Stream.empty());
+    when(() => trips.storedTrip(any())).thenAnswer((_) async => null);
     when(() => trips.changeCompanion(any(), any())).thenAnswer((call) async {
       final trip = call.positionalArguments[0] as Trip;
       final change =

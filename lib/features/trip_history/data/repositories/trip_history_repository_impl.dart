@@ -83,6 +83,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
           }
         }
         for (final server in list.trips) {
+          if (_owner() != owner) return Left(_signedOut());
           var mine = stored.remove(server.serverId);
           if (mine == null) {
             // The server may have stored a trip without us hearing about it.
@@ -96,6 +97,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
         if (list.isComplete) {
           for (final gone in stored.values) {
             if (!before.contains(gone.serverId)) continue;
+            if (_owner() != owner) return Left(_signedOut());
             // The plan stays readable. The traveler can delete it.
             gone.hasDays
                 ? await _change(
@@ -118,9 +120,11 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
 
   @override
   Future<void> downloadDays() async {
+    final owner = _owner();
     final trips = await getStoredTrips();
     for (final trip
         in trips.where((trip) => !trip.hasDays).take(_maxDownloads)) {
+      if (_owner() != owner) return;
       final failure = (await loadTrip(trip)).fold((f) => f, (_) => null);
       if (failure != null &&
           (failure.isConnectivity || failure.isUnauthorized)) {
@@ -132,7 +136,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
   @override
   Future<Either<Failure, Trip>> loadTrip(Trip trip) async {
     final owner = _owner();
-    final stored = await _tryLoad(trip.id) ?? trip;
+    final stored = await storedTrip(trip.id) ?? trip;
     final serverId = stored.serverId;
     if (stored.hasDays || serverId == null) return Right(stored);
     final result = await _request(
@@ -182,7 +186,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
   @override
   Future<Either<Failure, Trip>> saveToAccount(Trip trip) async {
     final owner = _owner();
-    final current = await _tryLoad(trip.id) ?? trip;
+    final current = await storedTrip(trip.id) ?? trip;
     final request = current.request;
     if (current.isInAccount) return Right(current);
     if (request == null) {
@@ -211,7 +215,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
     return result.fold(
       (failure) async {
         // The list of the account may have brought the trip in the meantime.
-        final stored = await _tryLoad(current.id);
+        final stored = await storedTrip(current.id);
         if (stored != null && stored.isInAccount) return Right(stored);
         if (_isRefusal(failure)) {
           await _change(
@@ -247,7 +251,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
           previousPlan: () => null,
         );
     // A newer version of the plan is not what the account has.
-    await _change(
+    final changed = await _change(
       trip.id,
       (stored) => stored.plan == trip.plan ? saved(stored) : stored,
     );
@@ -257,7 +261,8 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
         await delete(other);
       }
     }
-    return saved(trip);
+    // The traveler may have ticked a stop while the answer was on its way.
+    return changed != null && changed.isInAccount ? changed : saved(trip);
   }
 
   /// Looks in the account for [trip], whose last save got no answer.
@@ -290,7 +295,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
         ServerFailure(message: AppMessages.current.errorTripRegenerateFailed),
       );
     }
-    final wasOnPhone = await _tryLoad(trip.id) != null;
+    final wasOnPhone = await storedTrip(trip.id) != null;
     // The endpoint for new versions knows no governorates, so a custom trip
     // is asked for again.
     final result = request.isCustom
@@ -307,7 +312,7 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
           return isInAccount ? stored : stored.withNewPlan(plan);
         });
         if (isInAccount) {
-          final companion = (await _tryLoad(trip.id) ?? trip).companion;
+          final companion = (await storedTrip(trip.id) ?? trip).companion;
           return Right(
             await keepPlan(
               plan,
@@ -364,8 +369,13 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
   /// started with. Returns null when it is not on the phone.
   Future<Trip?> _change(String id, Trip Function(Trip stored) change) async {
     try {
-      final changed = await _store.update(id, change);
-      if (changed != null) _changes.add(null);
+      var isDifferent = false;
+      final changed = await _store.update(id, (stored) {
+        final next = change(stored);
+        isDifferent = next != stored;
+        return next;
+      });
+      if (isDifferent) _changes.add(null);
       return changed;
     } on Object catch (error, stackTrace) {
       _report('change', error, stackTrace);
@@ -373,7 +383,8 @@ class TripHistoryRepositoryImpl implements TripHistoryRepository {
     }
   }
 
-  Future<Trip?> _tryLoad(String id) async {
+  @override
+  Future<Trip?> storedTrip(String id) async {
     try {
       return await _store.load(id);
     } on Object catch (error, stackTrace) {

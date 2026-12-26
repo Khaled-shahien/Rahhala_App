@@ -104,6 +104,15 @@ class _PackingListScreenState extends State<PackingListScreen> {
     );
   }
 
+  /// The list keeps the words of the language it was made in.
+  static final List<AppLocalizations> _languages = [
+    for (final locale in AppLocalizations.supportedLocales)
+      lookupAppLocalizations(locale),
+  ];
+
+  static bool _hasIdea(List<PackingItem> items, PackingIdea idea) =>
+      _languages.any((l10n) => _contains(items, packingIdeaName(l10n, idea)));
+
   static bool _contains(List<PackingItem> items, String name) =>
       items.any((item) => foldForSearch(item.name) == foldForSearch(name));
 
@@ -122,8 +131,7 @@ class _PackingListScreenState extends State<PackingListScreen> {
               final items = companion.packing;
               final ideas = [
                 for (final idea in packingIdeasFor(state.trip))
-                  if (!_contains(items, packingIdeaName(l10n, idea)))
-                    packingIdeaName(l10n, idea),
+                  if (!_hasIdea(items, idea)) packingIdeaName(l10n, idea),
               ];
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),

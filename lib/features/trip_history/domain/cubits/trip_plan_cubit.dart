@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
@@ -72,9 +74,34 @@ class TripPlanState extends Equatable {
 class TripPlanCubit extends Cubit<TripPlanState> {
   TripPlanCubit({required Trip trip, required TripHistoryRepository repository})
       : _repository = repository,
-        super(TripPlanState(trip: trip));
+        super(TripPlanState(trip: trip)) {
+    // The same trip can change elsewhere: a new version that was asked for
+    // before the page was opened again, or an "Undo" that is still offered.
+    _changes = repository.changes.listen((_) => unawaited(_readAgain()));
+  }
 
   final TripHistoryRepository _repository;
+  late final StreamSubscription<void> _changes;
+
+  /// Rises with every change made here, which is newer than a read that began
+  /// before it.
+  int _edits = 0;
+
+  @override
+  Future<void> close() {
+    unawaited(_changes.cancel());
+    return super.close();
+  }
+
+  Future<void> _readAgain() async {
+    final id = state.trip.id;
+    final edits = _edits;
+    final stored = await _repository.storedTrip(id);
+    // The page of a trip that was deleted keeps showing it.
+    if (stored == null || isClosed) return;
+    if (edits != _edits || id != state.trip.id) return;
+    emit(state.copyWith(trip: stored));
+  }
 
   Future<void> load() async {
     if (state.isLoading || state.trip.hasDays) return;
@@ -110,13 +137,16 @@ class TripPlanCubit extends Cubit<TripPlanState> {
     ));
   }
 
-  Future<void> regenerate() async {
-    if (state.isSaving || state.isRegenerating) return;
+  /// Returns how it ended, also when the page was left in the meantime.
+  /// Returns null when there is nothing to tell.
+  Future<TripPlanState?> regenerate() async {
+    if (state.isSaving || state.isRegenerating) return null;
     final before = state.trip;
     emit(state.copyWith(isRegenerating: true));
     final result = await _repository.regenerate(before);
-    if (isClosed) return;
-    emit(result.fold(
+    final isSignedOut = result.fold((f) => f.isUnauthorized, (_) => false);
+    if (isClosed && isSignedOut) return null;
+    final next = result.fold(
       (failure) => state.copyWith(
         isRegenerating: false,
         notice: TripNotice(TripNoticeKind.failed, failure.message),
@@ -127,7 +157,9 @@ class TripPlanCubit extends Cubit<TripPlanState> {
         source: trip.id == before.id ? null : () => before,
         notice: TripNotice(TripNoticeKind.regenerated),
       ),
-    ));
+    );
+    if (!isClosed) emit(next);
+    return next;
   }
 
   /// Brings back the plan that the last new version replaced. It also works
@@ -136,21 +168,32 @@ class TripPlanCubit extends Cubit<TripPlanState> {
     if (!state.canUndo || state.isSaving || state.isRegenerating) return;
     final source = state.source;
     if (state.trip.previousPlan == null && source != null) {
+      // The date and the bag belong to the journey, not to one version of it.
+      final added = state.trip.companion;
+      final trip = await _repository.changeCompanion(
+        source,
+        (companion) =>
+            companion.startingOn(added.startDate).withPacking(added.packing),
+      );
       await _repository.delete(state.trip);
-      if (!isClosed) emit(state.copyWith(trip: source, source: () => null));
+      if (!isClosed) emit(state.copyWith(trip: trip, source: () => null));
       return;
     }
     final trip = await _repository.undoRegenerate(state.trip);
     if (!isClosed) emit(state.copyWith(trip: trip));
   }
 
-  /// Changes what the traveler added. The page shows it at once.
+  /// Changes what the traveler added. The page shows it at once. It also works
+  /// after the page was left, for a notice with "Undo".
   Future<void> changeCompanion(
     TripCompanion Function(TripCompanion companion) change,
   ) async {
     final trip = state.trip;
-    emit(
-        state.copyWith(trip: trip.copyWith(companion: change(trip.companion))));
+    _edits++;
+    if (!isClosed) {
+      final changed = trip.copyWith(companion: change(trip.companion));
+      emit(state.copyWith(trip: changed));
+    }
     await _repository.changeCompanion(trip, change);
   }
 }
