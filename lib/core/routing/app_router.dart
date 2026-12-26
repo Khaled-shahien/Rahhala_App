@@ -7,7 +7,7 @@ import 'package:rahhala_app/core/auth/session_manager.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/startup/app_bootstrap_cubit.dart';
-import 'package:rahhala_app/core/theme/app_theme.dart';
+import 'package:rahhala_app/core/widgets/message_view.dart';
 import 'package:rahhala_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:rahhala_app/features/splash/presentation/pages/splash_screen.dart';
 import 'package:rahhala_app/features/onboarding/presentation/pages/onboarding_screen.dart';
@@ -106,80 +106,16 @@ class AppRouter {
         name: AppRouteNames.editProfile,
         builder: (context, state) => const EditProfilePage(),
       ),
-      GoRoute(
-        path: AppRoutes.wishlist,
-        name: AppRouteNames.wishlist,
-        builder: (context, state) =>
-            _comingSoonPage(context, context.l10n.homeWishlist),
-      ),
-      GoRoute(
-        path: AppRoutes.search,
-        name: AppRouteNames.search,
-        builder: (context, state) =>
-            _comingSoonPage(context, context.l10n.homeSearch),
-      ),
-      GoRoute(
-        path: AppRoutes.tripPlanner,
-        name: AppRouteNames.tripPlanner,
-        builder: (context, state) =>
-            _comingSoonPage(context, context.l10n.routerTripPlanner),
-      ),
-      GoRoute(
-        path: AppRoutes.destinations,
-        name: AppRouteNames.destinations,
-        builder: (context, state) =>
-            _comingSoonPage(context, context.l10n.routerDestinations),
-      ),
-      GoRoute(
-        path: '${AppRoutes.destinationDetails}/:id',
-        name: AppRouteNames.destinationDetails,
-        builder: (context, state) {
-          final id = state.pathParameters['id']!;
-          return _comingSoonPage(
-            context,
-            context.l10n.routerDestinationDetails(id),
-          );
-        },
-      ),
     ],
-    errorBuilder: (context, state) {
-      final l10n = context.l10n;
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.commonError),
-          backgroundColor: ThemeColor.primary,
-          foregroundColor: Colors.white,
-        ),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 80,
-                color: Colors.red,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.routerPageNotFound,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${l10n.commonError}: ${state.error?.message ?? l10n.commonUnknownError}',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => context.go(AppRoutes.home),
-                child: Text(l10n.routerGoHome),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(),
+      body: MessageView(
+        icon: Icons.wrong_location_outlined,
+        title: context.l10n.routerPageNotFound,
+        actionLabel: context.l10n.routerGoHome,
+        onAction: () => context.go(AppRoutes.home),
+      ),
+    ),
   );
 
   static String? _redirect(BuildContext context, GoRouterState state) {
@@ -209,52 +145,12 @@ class AppRouter {
       AppRoutes.profile,
       AppRoutes.editProfile,
       AppRoutes.resetPasswordLoggedIn,
-      AppRoutes.wishlist,
-      AppRoutes.tripPlanner,
     };
 
     if (!authSession.hasToken && protectedRoutes.contains(path)) {
       return AppRoutes.welcome;
     }
     return null;
-  }
-
-  static Widget _comingSoonPage(BuildContext context, String featureName) {
-    final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.routerFeatureTitle(featureName)),
-        backgroundColor: ThemeColor.primary,
-        foregroundColor: Colors.white,
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.construction,
-              size: 80,
-              color: ThemeColor.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              featureName,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.commonComingSoon,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () => context.pop(),
-              child: Text(l10n.commonBack),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -275,13 +171,6 @@ class AppRoutes {
 
   static const String profile = '/profile';
   static const String editProfile = '/edit-profile';
-
-  static const String wishlist = '/wishlist';
-  static const String search = '/search';
-  static const String tripPlanner = '/trip-planner';
-
-  static const String destinations = '/destinations';
-  static const String destinationDetails = '/destination-details';
 }
 
 class AppRouteNames {
@@ -299,9 +188,4 @@ class AppRouteNames {
   static const String home = 'home';
   static const String profile = 'profile';
   static const String editProfile = 'editProfile';
-  static const String wishlist = 'wishlist';
-  static const String search = 'search';
-  static const String tripPlanner = 'tripPlanner';
-  static const String destinations = 'destinations';
-  static const String destinationDetails = 'destinationDetails';
 }

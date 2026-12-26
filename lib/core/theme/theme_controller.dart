@@ -1,29 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Remembers whether the app is light, dark or as the phone is set.
 class AppThemeController extends ChangeNotifier {
+  /// Holds true for dark and false for light. Without it the app follows the
+  /// phone, as in every earlier version.
   static const String _themeKey = 'isDarkMode';
   ThemeMode _themeMode = ThemeMode.system;
 
   ThemeMode get themeMode => _themeMode;
 
-  bool get isDarkMode => _themeMode == ThemeMode.dark;
-
   Future<void> initialize() async {
     final prefs = await SharedPreferences.getInstance();
-    final isDark = prefs.getBool(_themeKey);
-    if (isDark != null) {
-      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
-    } else {
-      _themeMode = ThemeMode.system;
-    }
+    _themeMode = switch (prefs.getBool(_themeKey)) {
+      true => ThemeMode.dark,
+      false => ThemeMode.light,
+      null => ThemeMode.system,
+    };
     notifyListeners();
   }
 
-  Future<void> toggleTheme(bool isDark) async {
-    _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (mode == _themeMode) return;
+    _themeMode = mode;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_themeKey, isDark);
+    if (mode == ThemeMode.system) {
+      await prefs.remove(_themeKey);
+    } else {
+      await prefs.setBool(_themeKey, mode == ThemeMode.dark);
+    }
   }
 }

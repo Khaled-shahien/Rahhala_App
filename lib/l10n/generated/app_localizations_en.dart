@@ -9,73 +9,34 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Rahhala App';
+  String get appTitle => 'Rahhala';
 
   @override
   String get commonCancel => 'Cancel';
 
   @override
-  String get commonBack => 'Go Back';
-
-  @override
   String get commonError => 'Error';
-
-  @override
-  String get commonSuccess => 'Success';
-
-  @override
-  String get commonComingSoon => 'Coming Soon...';
-
-  @override
-  String get commonGotIt => 'Got it';
 
   @override
   String get commonUnknownError => 'Unknown error';
 
   @override
-  String get commonOr => 'Or';
-
-  @override
   String get commonDelete => 'Delete';
 
   @override
-  String get commonLogin => 'Login';
+  String get commonLogin => 'Log in';
 
   @override
-  String get commonTryAgain => 'Try Again';
+  String get commonTryAgain => 'Try again';
 
   @override
-  String get routerPageNotFound => 'Page Not Found';
+  String get routerPageNotFound => 'Page not found';
 
   @override
-  String get routerGoHome => 'Go Home';
+  String get routerGoHome => 'Go to the start page';
 
   @override
-  String routerFeatureTitle(Object featureName) {
-    return '$featureName';
-  }
-
-  @override
-  String routerFeatureUnderDevelopment(Object featureName) {
-    return '$featureName - Coming soon!';
-  }
-
-  @override
-  String get routerTripPlanner => 'Trip Planner';
-
-  @override
-  String get routerDestinations => 'Destinations';
-
-  @override
-  String routerDestinationDetails(Object id) {
-    return 'Destination Details ($id)';
-  }
-
-  @override
-  String get splashAppName => 'Rahhala';
-
-  @override
-  String get splashSubtitle => 'Your Travel Companion';
+  String get splashSubtitle => 'Your travel companion';
 
   @override
   String get onboardingSkip => 'Skip';
@@ -87,56 +48,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStart => 'Start';
 
   @override
-  String get onboardingTagline => 'Thoughtfully crafted journeys, just for you';
-
-  @override
-  String get onboardingTitle1 => 'Discover';
-
-  @override
-  String get onboardingSubtitle1 => 'Amazing\nDestinations';
+  String get onboardingTitle1 => 'Discover amazing places';
 
   @override
   String get onboardingDesc1 =>
-      'From the Nile to the desert — your\nEgyptian journey begins.';
+      'From the Nile to the desert, your journey starts here.';
 
   @override
-  String get onboardingTitle2 => 'Designing';
-
-  @override
-  String get onboardingSubtitle2 => 'Your Trip';
+  String get onboardingTitle2 => 'Design your trip';
 
   @override
   String get onboardingDesc2 =>
-      'Finding destinations and experiences\nthat match your vibe.';
+      'Find the places and experiences that suit you, day by day.';
 
   @override
-  String get onboardingTitle3 => 'Ready to';
-
-  @override
-  String get onboardingSubtitle3 => 'Explore ?';
+  String get onboardingTitle3 => 'Ready to explore?';
 
   @override
   String get onboardingDesc3 =>
-      'Your personalized adventure awaits —\nlet\'s start the journey!';
+      'Your plan stays on your phone, also without internet.';
 
   @override
-  String get authWelcomeBackTitle => 'Welcome Back';
+  String get authWelcomeBackTitle => 'Welcome back';
 
   @override
   String get authWelcomeBackSubtitle =>
-      'Log in to continue exploring curated trips.';
+      'Log in to find your trips and favourite places.';
 
   @override
   String get authEmailLabel => 'Email';
 
   @override
-  String get authEmailHint => 'Enter your email';
-
-  @override
   String get authPasswordLabel => 'Password';
-
-  @override
-  String get authPasswordHint => 'Enter your password';
 
   @override
   String get authHidePassword => 'Hide password';
@@ -145,53 +88,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authShowPassword => 'Show password';
 
   @override
-  String get authForgotPassword => 'Forgot Password?';
+  String get authForgotPassword => 'Forgot your password?';
 
   @override
-  String get authLoggingIn => 'Logging In...';
+  String get authLoggingIn => 'Logging in...';
 
   @override
-  String get authLogIn => 'Log In';
-
-  @override
-  String get authWelcomeBackNotifTitle => 'Welcome Back';
-
-  @override
-  String get authWelcomeBackNotifMessage =>
-      'Let\'s explore something new today.';
+  String get authLogIn => 'Log in';
 
   @override
   String authWelcomeBackUser(Object name) {
-    return 'Welcome Back, $name!';
+    return 'Welcome back, $name!';
   }
 
   @override
-  String get authSecureSignIn => 'Secure sign-in to continue your journey.';
-
-  @override
-  String get authCreateAccountTitle => 'Create Account';
+  String get authCreateAccountTitle => 'Create an account';
 
   @override
   String get authCreateAccountSubtitle =>
-      'Fill in your information below to sign up';
+      'Your trips and favourite places stay with you on every phone.';
 
   @override
-  String get authFullNameLabel => 'Full Name';
+  String get authFullNameLabel => 'Full name';
 
   @override
-  String get authFullNameHint => 'Enter your full name';
+  String get authPhoneLabel => 'Phone number';
 
   @override
-  String get authPhoneLabel => 'Phone Number';
-
-  @override
-  String get authPhoneHint => 'Enter your phone number';
-
-  @override
-  String get authConfirmPasswordLabel => 'Confirm Password';
-
-  @override
-  String get authConfirmPasswordHint => 'Re-enter your password';
+  String get authConfirmPasswordLabel => 'Confirm the password';
 
   @override
   String get authCountryLabel => 'Country';
@@ -200,64 +124,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCountryHint => 'Select your country';
 
   @override
-  String get authCreatingAccount => 'Creating...';
+  String get authCreatingAccount => 'Creating the account...';
 
   @override
-  String get authCreateAccount => 'Create Account';
+  String get authCreateAccount => 'Create an account';
 
   @override
   String get authAlreadyHaveAccount => 'Already have an account?';
 
   @override
-  String get authSignUp => 'Sign Up';
-
-  @override
-  String get authGuest => 'Guest';
-
-  @override
-  String get authGetStarted => 'Get Started';
-
-  @override
-  String get authWelcomeSlogan => 'Every place has a story..Start yours today!';
+  String get authWelcomeSlogan => 'Every place has a story. Start yours today.';
 
   @override
   String get authDontHaveAccount => 'Don\'t have an account?';
 
   @override
-  String get authForgotPasswordTitle => 'Forgot Password';
+  String get authForgotPasswordTitle => 'Forgot your password?';
 
   @override
   String get authForgotPasswordDesc =>
-      'Enter your email address below and we\'ll send you a verification code to reset your password.';
-
-  @override
-  String get authEmailAddress => 'Email Address';
+      'Enter your email address. We send you a code to choose a new password.';
 
   @override
   String get authSendingCode => 'Sending...';
 
   @override
-  String get authSendCode => 'Send Code';
+  String get authSendCode => 'Send the code';
 
   @override
-  String get authRememberedPassword => 'Remembered your password?';
+  String get authVerifyCodeTitle => 'Enter the code';
 
   @override
-  String get authBackToLogin => 'Back to Login';
-
-  @override
-  String get authVerifyCodeTitle => 'Verify Code';
-
-  @override
-  String get authVerifyCodeSignUpDesc =>
-      'Enter the 6-digit verification code sent to your email to activate your account.';
-
-  @override
-  String get authVerifyCodeResetDesc =>
-      'Enter the 6-digit verification code sent to your email to reset your password.';
-
-  @override
-  String get authVerified => 'Verified';
+  String get authVerified => 'Code accepted';
 
   @override
   String get authEnterOtp => 'Please enter the 6-digit code.';
@@ -266,69 +164,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authContinue => 'Continue';
 
   @override
-  String get authResetPasswordTitle => 'Reset Password';
+  String get authResetPasswordTitle => 'New password';
 
   @override
-  String get authResetPasswordHint =>
-      'Use 8+ chars with upper/lowercase, number & symbol';
+  String get authNewPassword => 'New password';
 
   @override
-  String get authNewPassword => 'New Password';
+  String get authConfirmNewPassword => 'Confirm the new password';
 
   @override
-  String get authNewPasswordHint => 'Enter new password';
+  String get authResetting => 'Saving...';
 
   @override
-  String get authConfirmNewPassword => 'Confirm new password';
+  String get authResetPassword => 'Save the new password';
 
   @override
-  String get authConfirmNewPasswordHint => 'Re-enter new password';
-
-  @override
-  String get authResetting => 'Resetting...';
-
-  @override
-  String get authResetPassword => 'Reset Password';
-
-  @override
-  String get authUpdating => 'Updating...';
-
-  @override
-  String get authUpdateAccountPassword => 'Update your account password';
+  String get authUpdating => 'Saving...';
 
   @override
   String get authNewPasswordMustDiffer =>
-      'Your new password must be different from previous used password';
+      'Choose a password that you have not used here before.';
 
   @override
   String get authCurrentPassword => 'Current password';
 
   @override
-  String get authCurrentPasswordHint => 'Enter current password';
-
-  @override
-  String get authPasswordRequired => 'Password is required';
+  String get authPasswordRequired => 'Please enter the password.';
 
   @override
   String get passwordRule8Chars => '8 or more characters';
 
   @override
-  String get passwordRuleUppercase => 'At least 1 uppercase letter';
+  String get passwordRuleUppercase => 'An uppercase letter (A to Z)';
 
   @override
-  String get passwordRuleLowercase => 'At least 1 lowercase letter';
+  String get passwordRuleLowercase => 'A lowercase letter (a to z)';
 
   @override
-  String get passwordRuleNumber => 'At least 1 number';
+  String get passwordRuleNumber => 'A number';
 
   @override
-  String get passwordRuleSpecial => 'At least 1 special character';
+  String get passwordRuleSpecial => 'A symbol such as ! or @';
 
   @override
   String get profileTitle => 'Profile';
-
-  @override
-  String get profileNoEmail => 'No email';
 
   @override
   String get profileAccount => 'Account';
@@ -337,68 +216,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePreferences => 'Preferences';
 
   @override
-  String get profileSupport => 'Support';
-
-  @override
-  String get profileDangerZone => 'Danger zone';
-
-  @override
   String get profileEdit => 'Edit profile';
-
-  @override
-  String get profilePlanHistory => 'Plan History';
 
   @override
   String get profileChangePassword => 'Change password';
 
   @override
-  String get profileNotification => 'Notification';
-
-  @override
   String get profileLanguage => 'Language';
-
-  @override
-  String get profilePlans => 'Plans';
 
   @override
   String get profileAppearance => 'Appearance';
 
   @override
-  String get profileHelpSupport => 'Help and Support';
+  String get profileLogout => 'Log out';
 
   @override
-  String get profileLogout => 'Logout';
+  String get profileDeleteAccount => 'Delete account';
 
   @override
-  String get profileDeleteAccount => 'Delete Account';
+  String get profileDeleteAccountConfirm => 'Delete your account for good?';
 
   @override
-  String get profileDeleteAccountConfirm => 'Delete your account permanently?';
-
-  @override
-  String get profileLogoutConfirm => 'Log out from your account?';
+  String get profileLogoutConfirm => 'Log out of your account?';
 
   @override
   String get profileDeleteAction => 'Delete';
 
   @override
-  String get profileLogoutAction => 'Logout';
+  String get profileLogoutAction => 'Log out';
 
   @override
-  String get profileLanguageBottomSheetTitle => 'Choose app language';
-
-  @override
-  String get profileLanguageBottomSheetSubtitle =>
-      'Changes are applied instantly';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageArabic => 'Arabic';
-
-  @override
-  String get homeWelcomeGuest => 'Welcome, Guest!';
+  String get homeWelcomeGuest => 'Welcome!';
 
   @override
   String homeWelcomeUser(Object name) {
@@ -406,206 +254,132 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeExploreDestinations => 'Explore amazing destinations';
-
-  @override
-  String get homeWishlist => 'Wishlist';
-
-  @override
-  String get homeSearch => 'Search';
-
-  @override
-  String get homeWishlistSoon => 'Wishlist page - Coming soon!';
-
-  @override
-  String get homeSearchSoon => 'Search - Coming soon!';
-
-  @override
-  String get navHome => 'Home';
-
-  @override
-  String get navWishlist => 'Wish list';
+  String get navHome => 'Explore';
 
   @override
   String get navProfile => 'Profile';
 
   @override
-  String get homePageContent => 'Home Page Content';
+  String get tripTypeCustom => 'A trip inside Egypt';
 
   @override
-  String homeComingSoonShort(Object title) {
-    return '$title - Coming soon';
-  }
+  String get tripTypeCustomDesc => 'Choose the place and the number of days.';
 
   @override
-  String get tripTypeSelectTitle => 'Select Trip Type';
-
-  @override
-  String get tripTypeSelectSubtitle => 'Choose how you want to plan your trip';
-
-  @override
-  String get tripTypeCustom => 'Custom Trip';
-
-  @override
-  String get tripTypeCustomDesc =>
-      'Plan your trip yourself with full control over every detail';
-
-  @override
-  String get tripTypeGeneral => 'General Trip';
+  String get tripTypeGeneral => 'A trip to any country';
 
   @override
   String get tripTypeGeneralDesc =>
-      'Let AI create a personalized trip plan for you';
+      'Choose the country, the budget and what you like. AI writes the plan.';
 
   @override
   String get chatbotName => 'ANIS';
 
   @override
-  String get chatbotSubtitle => 'Your AI travel assistant';
+  String get chatbotWelcome => 'I am ANIS, your travel assistant';
 
   @override
-  String get chatbotWelcome => 'Welcome to ANIS!';
+  String get chatbotHelp => 'Ask me anything about your next trip.';
 
   @override
-  String get chatbotHelp =>
-      'I am here to help you plan your next trip. Try one of the suggestions below:';
+  String get chatbotSuggestion1 => 'Plan 5 days in Cairo';
 
   @override
-  String get chatbotSuggestion1 => 'Plan a trip to Dubai';
+  String get chatbotSuggestion2 => 'Plan a cultural tour in Luxor';
 
   @override
-  String get chatbotSuggestion2 => 'What are the best hotels in Mecca?';
+  String get chatbotSuggestion3 => 'Which beaches near Hurghada are the best?';
 
   @override
-  String get chatbotSuggestion3 =>
-      'Suggest family-friendly entertainment places';
-
-  @override
-  String get chatbotClearTitle => 'Clear Conversation';
+  String get chatbotClearTitle => 'Delete this conversation?';
 
   @override
   String get chatbotClearMessage =>
-      'Are you sure you want to delete all messages? This action cannot be undone.';
+      'All messages are deleted. This cannot be undone.';
 
   @override
-  String get chatbotTypeMessage => 'Type your message...';
+  String get chatbotTypeMessage => 'Write a message';
 
   @override
-  String get nearbyTitle => 'Nearby Places';
+  String get nearbyTitle => 'Nearby places';
 
   @override
-  String get nearbySubtitle => 'Around your location';
+  String get nearbyGettingLocation => 'Finding out where you are...';
 
   @override
-  String get nearbyGettingLocation => 'Getting your location...';
+  String get nearbyFindingPlaces => 'Looking for places around you...';
 
   @override
-  String get nearbyFindingPlaces => 'Finding nearby places...';
-
-  @override
-  String get nearbyPermissionTitle => 'See what\'s Good nearby';
+  String get nearbyPermissionTitle => 'What is around you?';
 
   @override
   String get nearbyPermissionDesc =>
-      'Allow location access\nto discover places around you';
+      'Rahhala needs your location to show cafes, restaurants and sights nearby.';
 
   @override
-  String get nearbyAllowAccess => 'Allow access';
+  String get nearbyAllowAccess => 'Allow location';
 
   @override
-  String get nearbyLoginRequired => 'Login Required';
+  String get nearbyLoginRequired => 'Log in to see what is around you';
 
   @override
-  String get nearbyLoginMessage =>
-      'You need to login first to discover nearby places.';
+  String get nearbyLoginMessage => 'Nearby places need an account.';
 
   @override
-  String get nearbyPermDenied => 'Location permission was denied.';
+  String get nearbyPermDenied => 'Rahhala may not use your location';
 
   @override
   String get nearbyPermPermanentDenied =>
-      'Location permission permanently denied.\nPlease enable it from device settings.';
+      'Allow location for Rahhala in the settings of the phone, then come back.';
 
   @override
-  String nearbyPlacesFound(Object count) {
-    return '$count places found';
+  String nearbyPlacesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places nearby',
+      one: '1 place nearby',
+    );
+    return '$_temp0';
   }
 
   @override
-  String nearbyCount(Object count) {
-    return '$count nearby';
-  }
-
-  @override
-  String get nearbyNoPlaces => 'No places found in this category';
-
-  @override
-  String get nearbyGo => 'Go';
+  String get nearbyNoPlaces => 'No places of this kind around you';
 
   @override
   String get nearbyCategoryAll => 'All';
 
   @override
-  String get editProfileTitle => 'Edit Profile';
-
-  @override
-  String get editProfileSave => 'Save Changes';
+  String get editProfileTitle => 'Edit profile';
 
   @override
   String get editProfileSaving => 'Saving...';
 
   @override
-  String get tripHistoryTitle => 'Plan History';
+  String get tripHistoryTitle => 'Planned trips';
 
   @override
-  String tripHistorySavedPlans(Object count) {
-    return '$count saved plans';
-  }
-
-  @override
-  String get tripHistoryNoPlans => 'No Plans Yet';
+  String get tripHistoryNoPlans => 'No trips yet';
 
   @override
   String get tripHistoryNoPlansDesc =>
-      'You haven\'t created any travel plans yet. Generate your first trip and start exploring amazing destinations.';
+      'Choose one of the two ways above. The plan stays on this phone, also without internet.';
 
   @override
-  String get tripHistoryGenerateFirst => 'Generate Your First Trip';
-
-  @override
-  String get tripHistoryLoginPrompt =>
-      'Join us! Log in to unlock more features and view your trips!';
-
-  @override
-  String get tripHistoryLoginNow => 'Login Now';
-
-  @override
-  String tripHistoryDaysCount(Object count) {
-    return '$count days';
+  String tripHistoryDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
-  String tripHistoryCreated(Object timeAgo) {
-    return 'Created $timeAgo';
+  String tripHistoryCreated(String timeAgo) {
+    return 'Planned $timeAgo';
   }
-
-  @override
-  String tripHistoryMonthsAgo(Object count) {
-    return '$count months ago';
-  }
-
-  @override
-  String tripHistoryWeeksAgo(Object count) {
-    return '$count weeks ago';
-  }
-
-  @override
-  String tripHistoryDaysAgo(Object count) {
-    return '$count days ago';
-  }
-
-  @override
-  String get tripHistoryToday => 'Today';
 
   @override
   String get tripInfoWhereToGo => 'Where do you want to go?';
@@ -614,47 +388,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripInfoSelectCountry => 'Select a country';
 
   @override
-  String get tripInfoWhenToGo => 'When do you want to go?';
+  String get tripInfoWhenToGo => 'In which season?';
 
   @override
-  String get tripInfoTotalDays => 'Total days';
+  String get tripBudgetTitle => 'What is your budget?';
 
   @override
-  String get tripInfoSelectSeason => 'Select a season';
+  String get tripBudgetLess5000 => 'Less than 5,000 EGP';
 
   @override
-  String get tripInfoSeasonWinter => 'Winter (December - February)';
+  String get tripBudgetFrom5kTo10k => '5,000 to 10,000 EGP';
 
   @override
-  String get tripInfoSeasonSpring => 'Spring (March - May)';
+  String get tripBudgetFrom10kTo15k => '10,000 to 15,000 EGP';
 
   @override
-  String get tripInfoSeasonSummer => 'Summer (June - August)';
+  String get tripBudgetFrom15kTo20k => '15,000 to 20,000 EGP';
 
   @override
-  String get tripInfoSeasonAutumn => 'Autumn (September - November)';
+  String get tripBudgetMoreThan20k => 'More than 20,000 EGP';
 
   @override
-  String get tripBudgetTitle => 'Your Budget range';
-
-  @override
-  String get tripBudgetLess5000 => 'Less 5000';
-
-  @override
-  String get tripBudgetFrom5kTo10k => 'From 5000 to 10000';
-
-  @override
-  String get tripBudgetFrom10kTo15k => 'From 10000 to 15000';
-
-  @override
-  String get tripBudgetFrom15kTo20k => 'From 15000 to 20000';
-
-  @override
-  String get tripBudgetMoreThan20k => 'More than 20000';
-
-  @override
-  String get tripInterestsTitle =>
-      'What are you most\nexcited to do on your trip?';
+  String get tripInterestsTitle => 'What do you like?';
 
   @override
   String get tripInterestNature => 'Nature';
@@ -669,10 +424,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripInterestHistorical => 'Historical sites';
 
   @override
-  String get tripInterestMorning => 'Morning';
+  String get tripInterestMorning => 'Morning activities';
 
   @override
-  String get tripInterestNight => 'Night activity';
+  String get tripInterestNight => 'Night life';
 
   @override
   String get tripInterestShopping => 'Shopping';
@@ -690,46 +445,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customTripSelectGovernorate => 'Select a governorate';
 
   @override
-  String get customTripSelectGovernorateTitle => 'Select Governorate';
-
-  @override
   String get customTripHowManyDays => 'How many days?';
 
   @override
-  String get customTripTotalDays => 'Total days';
-
-  @override
-  String get editProfileSubtitle => 'Update your personal information';
-
-  @override
-  String get editProfilePersonalInfo => 'Personal Information';
-
-  @override
-  String get editProfileFullName => 'Full Name';
-
-  @override
-  String get editProfileFullNameHint => 'Enter your full name';
+  String get editProfileFullName => 'Full name';
 
   @override
   String get editProfileEmail => 'Email';
 
   @override
-  String get editProfileEmailHint => 'Your email';
+  String get editProfileBirthDate => 'Date of birth';
 
   @override
-  String get editProfileBirthDate => 'Birth Date';
-
-  @override
-  String get editProfileBirthDateHint => 'Select date';
+  String get editProfileBirthDateHint => 'Choose a date';
 
   @override
   String get editProfileGender => 'Gender';
 
   @override
-  String get editProfileGenderHint => 'Select';
-
-  @override
-  String get editProfileSelectGender => 'Select Gender';
+  String get editProfileGenderHint => 'Choose';
 
   @override
   String get editProfileGenderMale => 'Male';
@@ -741,13 +475,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileGenderOther => 'Other';
 
   @override
-  String get editProfileContactInfo => 'Contact Information';
-
-  @override
-  String get editProfilePhone => 'Phone Number';
-
-  @override
-  String get editProfilePhoneHint => 'Enter your phone number';
+  String get editProfilePhone => 'Phone number';
 
   @override
   String get editProfileCountry => 'Country';
@@ -756,10 +484,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileCountryHint => 'Select your country';
 
   @override
-  String get editProfileSearchCountry => 'Search country';
+  String get editProfileSearchCountry => 'Search for a country';
 
   @override
-  String get editProfileSaveChanges => 'Save Changes';
+  String get editProfileSaveChanges => 'Save the changes';
 
   @override
   String get editProfileChooseGallery => 'Choose from gallery';
@@ -768,26 +496,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileTakePhoto => 'Take a photo';
 
   @override
-  String get editProfileUploadError => 'Failed to upload photo';
-
-  @override
   String get editProfileSaved => 'Saved';
 
   @override
   String get editProfileUpdated => 'Updated';
 
   @override
-  String get favouritesTitle => 'Your Favorites';
+  String get favouritesTitle => 'Your favourites';
 
   @override
-  String get favouritesSubtitle => 'All your saved journeys in one place';
+  String get favouritesSubtitle => 'The places you want to remember';
 
   @override
-  String get favouritesEmpty => 'No favourites yet.';
-
-  @override
-  String get favouritesLoginPrompt =>
-      'Please log in to view and manage your favourites.';
+  String get favouritesEmpty => 'No favourites yet';
 
   @override
   String favouritesSavedOn(Object date) {
@@ -798,10 +519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLoadingMorePlaces => 'Loading more places...';
 
   @override
-  String get homeEndOfList => 'You\'ve seen it all!';
-
-  @override
-  String get homeNoPlaces => 'No places available right now.';
+  String get homeNoPlaces => 'No places at the moment';
 
   @override
   String get homeLoadMoreError =>
@@ -812,45 +530,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not update your favourites. Please try again.';
 
   @override
-  String get reviewLoginRequired => 'Please log in to share your review!';
+  String get reviewLoginRequired => 'Log in to write a review.';
 
   @override
-  String get reviewSubmitTitle => 'Submit your review';
+  String get reviewSubmitTitle => 'How was it?';
 
   @override
-  String get reviewYourRate => 'Your Rate';
+  String get reviewHint => 'What should others know?';
 
   @override
-  String get reviewYourRating => 'Your Rating';
+  String get reviewUpdateHint => 'What should others know?';
 
   @override
-  String get reviewHint => 'Your review...';
+  String get reviewEditTitle => 'Edit your review';
 
   @override
-  String get reviewUpdateHint => 'Update your review...';
+  String get reviewUpdate => 'Save';
 
   @override
-  String get reviewEditTitle => 'Edit Review';
+  String get reviewSelectRating => 'Choose the number of stars first.';
 
   @override
-  String get reviewUpdate => 'Update Review';
+  String get reviewEnterComment => 'Please write a few words.';
 
   @override
-  String get reviewSelectRating =>
-      'Please select a rating before submitting your review.';
+  String get reviewSubmit => 'Send';
 
   @override
-  String get reviewEnterComment => 'Please enter your comment.';
+  String get reviewDeleteTitle => 'Delete your review?';
 
   @override
-  String get reviewSubmit => 'Submit';
-
-  @override
-  String get reviewDeleteTitle => 'Delete Review';
-
-  @override
-  String get reviewDeleteMessage =>
-      'Are you sure you want to delete this review?';
+  String get reviewDeleteMessage => 'This cannot be undone.';
 
   @override
   String get reviewEditTooltip => 'Edit review';
@@ -859,83 +569,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDeleteTooltip => 'Delete review';
 
   @override
-  String get imageSearchHint => 'Search by image';
+  String get imageSearchHint => 'Search with a photo';
 
   @override
   String get imageSearchSearching => 'Searching...';
 
   @override
-  String get imageSearchMatchingPlaces => 'Matching Places';
+  String get imageSearchMatchingPlaces => 'Similar places';
 
   @override
-  String get imageSearchNoMatches => 'No matching places found';
+  String get imageSearchNoMatches => 'No similar places found';
 
   @override
-  String get imageSearchTryAnotherImage => 'Try Another Image';
+  String get imageSearchTryAnotherImage => 'Try another photo';
 
   @override
-  String get imageSearchNoCamera => 'No camera is available.';
+  String get tripLoadingSubtitle => 'Planning your trip';
 
   @override
-  String get imageSearchCameraUnavailable =>
-      'Camera is unavailable. Check permission and try again.';
+  String get tripLoadingPreference => 'Reading your answers...';
 
   @override
-  String get imageSearchPhotoAccessRequired => 'Photo access is required.';
+  String get tripLoadingHiddenGems => 'Looking for special places...';
 
   @override
-  String get imageSearchNoPhotos => 'No photos found.';
+  String get tripLoadingItinerary => 'Putting the days together...';
 
   @override
-  String get imageSearchPhotoOpenError => 'Could not open this photo.';
+  String get tripLoadingExperiences => 'Adding times and costs...';
 
   @override
-  String get tripLoadingBrand => 'Rahhala AI';
-
-  @override
-  String get tripLoadingSubtitle => 'Crafting your unique travel experience...';
-
-  @override
-  String get tripLoadingPreference => 'Analyzing your travel preferences...';
-
-  @override
-  String get tripLoadingHiddenGems =>
-      'Discovering hidden gems for your trip...';
-
-  @override
-  String get tripLoadingItinerary => 'Designing your personalized itinerary...';
-
-  @override
-  String get tripLoadingExperiences => 'Finding exclusive experiences...';
-
-  @override
-  String get tripLoadingAlmostReady =>
-      'Your AI-powered adventure is almost ready!';
+  String get tripLoadingAlmostReady => 'Almost ready...';
 
   @override
   String get errorNetwork =>
       'No internet connection. Check your network and try again.';
 
   @override
-  String get errorTimeout => 'The request took too long. Please try again.';
+  String get errorTimeout => 'This took too long. Please try again.';
 
   @override
-  String get errorSessionExpired =>
-      'Your session has expired. Please log in again.';
+  String get errorSessionExpired => 'Please log in again to continue.';
 
   @override
-  String get errorForbidden => 'You don\'t have permission to do this.';
+  String get errorForbidden => 'Your account may not do this.';
 
   @override
-  String get errorNotFound => 'We couldn\'t find what you were looking for.';
+  String get errorNotFound => 'This is no longer available.';
 
   @override
   String get errorServer =>
       'Something went wrong on our side. Please try again later.';
 
   @override
-  String get errorParsing =>
-      'We received an unexpected response. Please try again.';
+  String get errorParsing => 'The answer could not be read. Please try again.';
 
   @override
   String get errorCancelled => 'The request was cancelled.';
@@ -944,14 +631,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Something went wrong. Please try again.';
 
   @override
-  String get errorValidation => 'Please check the information you entered.';
+  String get errorValidation => 'Please check what you entered.';
 
   @override
   String get errorLoginMissingToken => 'Login failed. Please try again.';
 
   @override
   String get errorSessionSaveFailed =>
-      'You signed in, but the session couldn\'t be saved. Please try again.';
+      'The login could not be saved on this phone. Please try again.';
 
   @override
   String get errorImageSearchFailed =>
@@ -959,203 +646,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCameraUnavailable =>
-      'Could not access the camera. Please try again.';
+      'The camera could not be opened. Please try again.';
 
   @override
   String get errorGalleryUnavailable =>
-      'Could not access the gallery. Please try again.';
+      'The photos could not be opened. Please try again.';
 
   @override
   String get errorProfileLoadFailed =>
-      'Could not load profile details. Please try again.';
+      'Your profile could not be loaded. Please try again.';
 
   @override
   String get errorProfileSaveFailed =>
-      'Could not save profile. Please try again.';
+      'Your changes could not be saved. Please try again.';
 
   @override
   String get errorPhotoUploadFailed =>
-      'Failed to upload photo. Please try again.';
+      'The photo could not be uploaded. Please try again.';
 
   @override
-  String get errorTripsLoadFailed => 'Failed to load trips.';
+  String get errorTripsLoadFailed => 'Your trips could not be loaded.';
 
   @override
-  String get errorTripDetailsLoadFailed => 'Failed to load trip details.';
+  String get errorTripDetailsLoadFailed => 'This trip could not be loaded.';
 
   @override
-  String get errorTripRegenerateFailed => 'Failed to regenerate trip.';
+  String get errorTripRegenerateFailed => 'Another version could not be made.';
 
   @override
-  String get errorTripSaveFailed => 'Failed to save trip.';
+  String get errorTripSaveFailed => 'The trip could not be saved.';
 
   @override
   String get errorPlaceDetailsLoadFailed =>
-      'Failed to load place details. Please try again.';
+      'This place could not be loaded. Please try again.';
 
   @override
-  String get errorLocationServiceDisabled => 'Location services are disabled.';
+  String get errorLocationServiceDisabled =>
+      'Turn on location on your phone first.';
 
   @override
   String get errorLocationUnavailable =>
-      'Unable to get your location. Please try again.';
+      'We could not find out where you are. Please try again.';
 
   @override
-  String get errorChatContextFailed =>
-      'Couldn\'t start a new conversation. Please try again.';
+  String get validationNameRequired => 'Please enter your name.';
 
   @override
-  String get validationNameRequired => 'Full name is required';
+  String get validationNameTooShort => 'The name needs at least 3 letters.';
 
   @override
-  String get validationNameTooShort => 'Name must be at least 3 characters';
+  String get validationEmailRequired => 'Please enter your email address.';
 
   @override
-  String get validationEmailRequired => 'Email is required';
+  String get validationEmailInvalid => 'This email address is not complete.';
 
   @override
-  String get validationEmailInvalid => 'Invalid email format';
+  String get validationPhoneRequired => 'Please enter your phone number.';
 
   @override
-  String get validationPhoneRequired => 'Phone number is required';
-
-  @override
-  String get validationPhoneInvalid => 'Invalid phone number';
+  String get validationPhoneInvalid => 'This phone number is not complete.';
 
   @override
   String get validationPasswordTooShort =>
-      'Password must be at least 8 characters';
+      'The password needs at least 8 characters.';
 
   @override
-  String get validationPasswordUppercase =>
-      'Password must include at least one uppercase letter';
+  String get validationPasswordUppercase => 'Add an uppercase letter.';
 
   @override
-  String get validationPasswordLowercase =>
-      'Password must include at least one lowercase letter';
+  String get validationPasswordLowercase => 'Add a lowercase letter.';
 
   @override
-  String get validationPasswordNumber =>
-      'Password must include at least one number';
+  String get validationPasswordNumber => 'Add a number.';
 
   @override
-  String get validationPasswordSpecial =>
-      'Password must include at least one special character';
+  String get validationPasswordSpecial => 'Add a symbol such as ! or @.';
 
   @override
   String get validationConfirmPasswordRequired =>
-      'Please confirm your password';
+      'Please enter the password again.';
 
   @override
-  String get validationPasswordsMismatch => 'Passwords do not match';
+  String get validationPasswordsMismatch => 'The passwords are not the same.';
 
   @override
-  String validationSelectField(String field) {
-    return 'Please select a $field';
-  }
-
-  @override
-  String get favouritesLoginRequired =>
-      'Please log in to view your favourites.';
+  String get favouritesLoginRequired => 'Log in to see your favourites.';
 
   @override
   String get favouritesRemoved => 'Removed from favourites.';
 
   @override
   String get favouritesRemoveFailed =>
-      'Unable to remove this place now. Please try again.';
+      'This place could not be removed. Please try again.';
 
   @override
-  String get reviewSubmitted => 'Your review has been submitted successfully!';
+  String get reviewSubmitted => 'Thank you for your review.';
 
   @override
-  String get reviewUpdated => 'Your review has been updated successfully!';
+  String get reviewUpdated => 'Your review was changed.';
 
   @override
-  String get reviewDeleted => 'Your review has been deleted successfully!';
+  String get reviewDeleted => 'Your review was deleted.';
 
   @override
-  String get reviewUpdateFailed => 'Unable to update review. Please try again.';
+  String get reviewUpdateFailed =>
+      'Your review could not be changed. Please try again.';
 
   @override
-  String get reviewDeleteFailed => 'Unable to delete review. Please try again.';
+  String get reviewDeleteFailed =>
+      'Your review could not be deleted. Please try again.';
 
   @override
-  String get customTripSelectRegion => 'Please select a region';
+  String get tripNavGpsDisabled => 'Turn on location on your phone first.';
 
   @override
-  String get aiTripSelectDestination => 'Please select a destination.';
-
-  @override
-  String get aiTripSelectSeason => 'Please select a travel season.';
-
-  @override
-  String get aiTripSelectBudget => 'Please select a budget range.';
-
-  @override
-  String get aiTripSelectInterest => 'Please select at least one interest.';
-
-  @override
-  String aiTripDaysRange(int min, int max) {
-    return 'Trip length must be between $min and $max days.';
-  }
-
-  @override
-  String get tripNavGpsDisabled => 'GPS is disabled. Please enable it.';
-
-  @override
-  String get tripNavPermissionDenied => 'Location permission denied.';
+  String get tripNavPermissionDenied => 'Guidance needs to know where you are.';
 
   @override
   String get tripNavPermissionDeniedForever =>
-      'Location permission denied permanently.';
+      'Allow location for Rahhala in the settings.';
 
   @override
   String get tripNavLiveUpdatesFailed =>
-      'Unable to read live location updates.';
-
-  @override
-  String get tripNavNoDestination =>
-      'Cannot start navigation without destination.';
+      'Your position is not updated at the moment.';
 
   @override
   String get tripNavNoRoute =>
-      'No valid route found. Check internet and try again.';
+      'No way was found. Check the connection and try again.';
 
   @override
   String get tripNavLocationUnavailable =>
-      'Location is unavailable. Please enable GPS and permissions.';
+      'We could not find out where you are.';
 
   @override
-  String get tripNavStartFailed => 'Could not start navigation.';
-
-  @override
-  String get tripNavArrived => 'You have reached your destination.';
+  String get tripNavArrived => 'You have reached the last stop of the day.';
 
   @override
   String get tripNavNextLegFailed =>
-      'Could not load next leg route. Please try again.';
+      'The way to the next stop could not be loaded.';
 
   @override
-  String tripNavReachedLeg(String from, String to) {
-    return 'Reached $from. Continuing to $to.';
-  }
-
-  @override
-  String get tripNavRouteRecalculated => 'Route recalculated.';
-
-  @override
-  String get commonRetry => 'Retry';
-
-  @override
-  String get offlineBanner => 'You\'re offline. Some features may not work.';
+  String get tripNavRouteRecalculated => 'Here is a new way.';
 
   @override
   String get updateRequiredTitle => 'Update required';
 
   @override
   String get updateRequiredMessage =>
-      'A new version of Rahhala is required to continue.';
+      'Install the new version of Rahhala to go on.';
 
   @override
   String get updateNow => 'Update now';
@@ -1165,81 +803,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceMessage =>
-      'We\'re making improvements. Please check back soon.';
-
-  @override
-  String get a11yNavHome => 'Home';
-
-  @override
-  String get a11yNavFavourites => 'Favourites';
-
-  @override
-  String get a11yNavNearby => 'Nearby places';
-
-  @override
-  String get a11yNavTrips => 'Plan a trip';
+      'We are making improvements. Please come back soon.';
 
   @override
   String get a11yNavProfile => 'Profile';
 
   @override
-  String get a11yOpenAssistant => 'Open ANIS travel assistant';
+  String get a11yOpenAssistant => 'Ask ANIS, the travel assistant';
 
   @override
   String get a11yProfilePhoto => 'Profile photo';
 
   @override
-  String get tripDetailsSave => 'Save trip';
+  String get tripDetailsSave => 'Save to my account';
 
   @override
   String get tripDetailsSaving => 'Saving...';
 
   @override
-  String get tripDetailsSaved => 'Trip saved successfully.';
+  String get tripDetailsSaved => 'The trip is in your account.';
 
   @override
-  String get tripDetailsSaveFailed => 'Failed to save trip.';
-
-  @override
-  String get tripDetailsRegenerateTitle => 'Regenerate Trip Plan';
+  String get tripDetailsRegenerateTitle => 'Make another version';
 
   @override
   String get tripDetailsRegenerateBody =>
-      'Would you like to regenerate the entire trip plan with new suggestions for all days and activities?';
+      'All days are planned again. You can bring the current version back afterwards.';
 
   @override
-  String get tripDetailsRegenerate => 'Regenerate';
+  String get tripDetailsRegenerate => 'Plan again';
 
   @override
-  String get tripDetailsRegenerated => 'Trip plan regenerated successfully!';
+  String get tripDetailsRegenerated => 'Here is another version.';
 
   @override
-  String get tripDetailsRegenerateFailed => 'Failed to regenerate trip.';
+  String get tripDetailsBudgetTips => 'Saving money';
 
   @override
-  String get tripDetailsBudgetTips => 'Budget tips';
+  String get tripDetailsTravelTips => 'Good to know';
 
   @override
-  String get tripDetailsTravelTips => 'Travel tips';
-
-  @override
-  String get tripDetailsEmergencyContact => 'Emergency Contact';
-
-  @override
-  String get tripDetailsEmergencyContacts => 'Emergency Contacts';
-
-  @override
-  String get tripDetailsNoInfo => 'No information available';
-
-  @override
-  String get tripDetailsDayRoute => 'Day\'s route';
-
-  @override
-  String get tripDetailsTransportRoutes => 'Transportation Routes';
-
-  @override
-  String get tripDetailsHeadline =>
-      'Every place, every moment\nchosen just for you.';
+  String get tripDetailsEmergencyContacts => 'Emergency numbers';
 
   @override
   String tripDetailsDay(int day) {
@@ -1248,49 +852,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tripDetailsTotalCost(String cost) {
-    return 'Total cost: $cost';
+    return 'About $cost';
   }
 
   @override
   String get tripNavFollowRoute => 'Follow the route';
 
   @override
-  String tripNavContinueFor(String duration) {
-    return 'Continue for $duration';
+  String tripNavContinueFor(String distance) {
+    return '$distance to the next turn';
   }
 
   @override
-  String get tripNavRecenter => 'Recenter';
+  String get tripNavRecenter => 'Show where I am';
 
   @override
-  String get tripNavTotalDistance => 'Total distance';
+  String get tripNavRerouting => 'Looking for a new way...';
 
   @override
-  String get tripNavRemaining => 'Remaining';
+  String get tripNavStart => 'Start guidance';
 
   @override
-  String get tripNavEta => 'ETA';
+  String get tripNavEnd => 'Stop guidance';
 
   @override
-  String get tripNavRerouting => 'Rerouting...';
+  String get tripNavMute => 'Turn the voice off';
 
   @override
-  String get tripNavStart => 'Start navigation';
-
-  @override
-  String get tripNavEnd => 'End trip';
-
-  @override
-  String get tripNavMute => 'Mute';
-
-  @override
-  String get tripNavUnmute => 'Unmute';
-
-  @override
-  String get tripNavVoiceMuted => 'Voice instructions muted';
-
-  @override
-  String get tripNavVoiceEnabled => 'Voice instructions enabled';
+  String get tripNavUnmute => 'Turn the voice on';
 
   @override
   String get nearbyOpenNow => 'Open now';
@@ -1325,7 +914,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripStillPreparingBody =>
-      'You will find the plan in Plan History when it is ready.';
+      'You will find the plan under Trips when it is ready.';
 
   @override
   String get tripReady => 'Your trip is ready';
@@ -1352,4 +941,509 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripDetailsRestorePrevious => 'Bring back the previous version';
+
+  @override
+  String get appearanceSystem => 'Same as the phone';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get linkOpenFailed => 'No app on this phone can open this.';
+
+  @override
+  String get openSettings => 'Settings';
+
+  @override
+  String get openInMaps => 'Open in Maps';
+
+  @override
+  String dayAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: 'yesterday',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanceMeters(String meters) {
+    return '$meters m';
+  }
+
+  @override
+  String distanceKilometers(String kilometers) {
+    return '$kilometers km';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get navFavourites => 'Favourites';
+
+  @override
+  String get navNearby => 'Nearby';
+
+  @override
+  String get navTrips => 'Trips';
+
+  @override
+  String get authAccountCreated => 'Your account is ready.';
+
+  @override
+  String get authCheckingCode => 'Checking the code...';
+
+  @override
+  String get authCodeHint =>
+      'The code can take a minute. Look in the spam folder too.';
+
+  @override
+  String get authCodeLabel => '6-digit code';
+
+  @override
+  String get authCodeSent => 'A new code is on its way.';
+
+  @override
+  String authCodeSentTo(String email) {
+    return 'We sent a code to $email.';
+  }
+
+  @override
+  String get authContinueAsGuest => 'Continue as guest';
+
+  @override
+  String get authLogInOrSignUp => 'Log in or sign up';
+
+  @override
+  String get authPasswordChanged => 'Your password was changed.';
+
+  @override
+  String get validationCountryRequired => 'Please choose a country.';
+
+  @override
+  String get homeTitle => 'Where to next?';
+
+  @override
+  String get homeSearchHint => 'Search for a place or country';
+
+  @override
+  String get homeClearSearch => 'Clear the search';
+
+  @override
+  String get homeLoadFailed => 'The places could not be loaded.';
+
+  @override
+  String get homeNoMatches => 'No matching places';
+
+  @override
+  String get homeNoMatchesHint => 'Try another word or choose all countries.';
+
+  @override
+  String get homeShowAllPlaces => 'Show all places';
+
+  @override
+  String homePlacesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favouritesLoginToSave => 'Log in to keep your favourite places.';
+
+  @override
+  String get favouritesGuestTitle => 'Keep the places you like';
+
+  @override
+  String get favouritesGuestMessage =>
+      'With an account, your favourite places are on every phone you use.';
+
+  @override
+  String get favouritesEmptyHint =>
+      'Tap the heart on a place to find it here again.';
+
+  @override
+  String get favouritesExplore => 'Explore places';
+
+  @override
+  String placeAddFavourite(String name) {
+    return 'Add $name to favourites';
+  }
+
+  @override
+  String placeRemoveFavourite(String name) {
+    return 'Remove $name from favourites';
+  }
+
+  @override
+  String get placeActivities => 'Things to do';
+
+  @override
+  String get placeHotels => 'Hotels';
+
+  @override
+  String get placeRestaurants => 'Restaurants';
+
+  @override
+  String get placeReviews => 'Reviews';
+
+  @override
+  String get placeNoReviews => 'No reviews yet. Be the first to write one.';
+
+  @override
+  String ratingOutOfFive(String rating) {
+    return '$rating out of 5 stars';
+  }
+
+  @override
+  String ratingGive(int stars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewSending => 'Sending...';
+
+  @override
+  String nearbyDirectionsTo(String name) {
+    return 'Directions to $name';
+  }
+
+  @override
+  String get nearbyRefresh => 'Search again';
+
+  @override
+  String get nearbyYouAreHere => 'You are here';
+
+  @override
+  String get profileLogoutNote => 'Your trips in the account stay safe.';
+
+  @override
+  String get profileDeleteAccountNote =>
+      'Your account and everything in it are deleted, also the trips on this phone. This cannot be undone.';
+
+  @override
+  String get profileAccountDeleted => 'Your account was deleted.';
+
+  @override
+  String get profileLicences => 'Open source licences';
+
+  @override
+  String get profileGuestTitle => 'You are here as a guest';
+
+  @override
+  String get profileGuestMessage =>
+      'Log in to keep your trips and favourite places in an account.';
+
+  @override
+  String get editProfileChangePhoto => 'Change photo';
+
+  @override
+  String get editProfileDiscardTitle => 'Leave without saving?';
+
+  @override
+  String get editProfileDiscard => 'Leave';
+
+  @override
+  String get chatbotSend => 'Send';
+
+  @override
+  String get chatbotTyping => 'ANIS is writing';
+
+  @override
+  String get chatbotSuggestion4 => 'Plan a local food tour in Alexandria';
+
+  @override
+  String get chatbotSuggestion5 => 'Plan a weekend on a small budget';
+
+  @override
+  String get chatbotSuggestion6 => 'When is the best time to visit Siwa?';
+
+  @override
+  String get chatbotSuggestion7 => 'Suggest a trip that suits children';
+
+  @override
+  String get chatbotSuggestion8 => 'What should I pack for the desert?';
+
+  @override
+  String get chatbotSuggestion9 => 'Suggest quiet places away from the crowds';
+
+  @override
+  String get tripsTitle => 'My trips';
+
+  @override
+  String get tripsSubtitle => 'Plan the next one';
+
+  @override
+  String get tripsGuestNote => 'These trips are only on this phone.';
+
+  @override
+  String tripDelete(String name) {
+    return 'Delete the trip to $name';
+  }
+
+  @override
+  String tripStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get tripPlanIt => 'Plan my trip';
+
+  @override
+  String get tripFewerDays => 'One day less';
+
+  @override
+  String get tripMoreDays => 'One day more';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get seasonWinterMonths => 'December to February';
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSpringMonths => 'March to May';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonSummerMonths => 'June to August';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonAutumnMonths => 'September to November';
+
+  @override
+  String get tripInterestsHint => 'Choose one or more.';
+
+  @override
+  String get tripLoadingLeaveHint =>
+      'This can take a minute. You can leave this page; we tell you when the plan is ready.';
+
+  @override
+  String get tripShare => 'Share the plan';
+
+  @override
+  String tripShareTitle(String destination, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$destination: $_temp0';
+  }
+
+  @override
+  String get tripMore => 'More';
+
+  @override
+  String get tripMakingNewVersion => 'Making another version';
+
+  @override
+  String get tripLoginToSave => 'Log in to save it to an account';
+
+  @override
+  String get tripStartDate => 'Start date';
+
+  @override
+  String get tripChooseStart => 'When do you leave?';
+
+  @override
+  String get tripChooseStartHint => 'Add a date to see the plan day by day.';
+
+  @override
+  String get tripChangeDate => 'Change the date';
+
+  @override
+  String get tripRemoveDate => 'Remove the date';
+
+  @override
+  String tripDateRange(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String tripStartsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Starts in $days days',
+      one: 'Starts tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTodayIsDay(int day) {
+    return 'Today is day $day';
+  }
+
+  @override
+  String get tripIsOver => 'This trip is over';
+
+  @override
+  String tripStopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripStopsVisited(int done, int total) {
+    return '$done of $total visited';
+  }
+
+  @override
+  String get tripStopVisited => 'Visited';
+
+  @override
+  String get tripStopDirections => 'Directions';
+
+  @override
+  String tripTransport(String method, String from, String to) {
+    return '$method from $from to $to';
+  }
+
+  @override
+  String get tripOpenRouteMap => 'Open the map of this day';
+
+  @override
+  String get tripCall => 'Call';
+
+  @override
+  String get packingTitle => 'Packing list';
+
+  @override
+  String get packingEmptyHint => 'Write down what to take with you.';
+
+  @override
+  String packingProgress(int packed, int total) {
+    return '$packed of $total packed';
+  }
+
+  @override
+  String get packingDone => 'Everything is packed';
+
+  @override
+  String get packingAddLabel => 'What do you want to take?';
+
+  @override
+  String get packingAdd => 'Add';
+
+  @override
+  String get packingAddAll => 'Add all';
+
+  @override
+  String get packingIdeas => 'Ideas for this trip';
+
+  @override
+  String packingAlreadyThere(String name) {
+    return '$name is already in the list.';
+  }
+
+  @override
+  String packingRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String packingRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String get packingDocuments => 'Passport or ID';
+
+  @override
+  String get packingMoney => 'Cash and cards';
+
+  @override
+  String get packingCharger => 'Phone charger';
+
+  @override
+  String get packingPowerBank => 'Power bank';
+
+  @override
+  String get packingMedicines => 'Medicines';
+
+  @override
+  String get packingClothes => 'Clothes';
+
+  @override
+  String get packingWalkingShoes => 'Walking shoes';
+
+  @override
+  String get packingToiletries => 'Toiletries';
+
+  @override
+  String get packingJacket => 'Warm jacket';
+
+  @override
+  String get packingUmbrella => 'Umbrella';
+
+  @override
+  String get packingSunscreen => 'Sunscreen';
+
+  @override
+  String get packingHat => 'Hat and sunglasses';
+
+  @override
+  String get packingSwimwear => 'Swimwear';
+
+  @override
+  String get packingBookingCopies => 'Copies of bookings';
+
+  @override
+  String get packingPlugAdapter => 'Plug adapter';
+
+  @override
+  String tripNavNextStop(String name) {
+    return 'Next stop: $name';
+  }
 }

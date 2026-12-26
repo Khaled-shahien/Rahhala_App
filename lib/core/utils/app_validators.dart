@@ -41,7 +41,7 @@ class AppValidators {
     if (value == null || value.trim().isEmpty) {
       return _l10n.validationPhoneRequired;
     }
-    if (value.trim().length < 10) {
+    if (value.replaceAll(RegExp('[^0-9]'), '').length < 10) {
       return _l10n.validationPhoneInvalid;
     }
     return null;
@@ -73,9 +73,9 @@ class AppValidators {
     return null;
   }
 
-  static String? validateDropdown(String? value, String fieldName) {
-    if (value == null || value.isEmpty) {
-      return _l10n.validationSelectField(fieldName);
+  static String? validateCountry(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return _l10n.validationCountryRequired;
     }
     return null;
   }

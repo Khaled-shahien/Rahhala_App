@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rahhala_app/core/crash/app_error_reporter.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_locale_controller.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
@@ -55,52 +54,45 @@ class RahhalaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(375, 812),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (_, __) {
-        final localeController = sl<AppLocaleController>();
-        final themeController = sl<AppThemeController>();
-        return ListenableBuilder(
-          listenable: Listenable.merge([localeController, themeController]),
-          builder: (context, child) {
-            return MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              onGenerateTitle: (context) => context.l10n.appTitle,
-              routerConfig: AppRouter.router,
-              locale: localeController.locale,
-              supportedLocales: AppLocaleController.supportedLocales,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                CountryLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              localeResolutionCallback: (locale, supportedLocales) {
-                if (locale == null) {
-                  return AppLocaleController.fallbackLocale;
-                }
+    final localeController = sl<AppLocaleController>();
+    final themeController = sl<AppThemeController>();
+    return ListenableBuilder(
+      listenable: Listenable.merge([localeController, themeController]),
+      builder: (context, child) {
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          routerConfig: AppRouter.router,
+          locale: localeController.locale,
+          supportedLocales: AppLocaleController.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            CountryLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          localeResolutionCallback: (locale, supportedLocales) {
+            if (locale == null) {
+              return AppLocaleController.fallbackLocale;
+            }
 
-                for (final supportedLocale in supportedLocales) {
-                  if (supportedLocale.languageCode == locale.languageCode) {
-                    return supportedLocale;
-                  }
-                }
+            for (final supportedLocale in supportedLocales) {
+              if (supportedLocale.languageCode == locale.languageCode) {
+                return supportedLocale;
+              }
+            }
 
-                return AppLocaleController.fallbackLocale;
-              },
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: themeController.themeMode,
-              builder: (context, child) => TripReadyListener(
-                cubit: sl<TripCreationCubit>(),
-                navigatorKey: AppRouter.router.routerDelegate.navigatorKey,
-                child: child ?? const SizedBox.shrink(),
-              ),
-            );
+            return AppLocaleController.fallbackLocale;
           },
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeController.themeMode,
+          builder: (context, child) => TripReadyListener(
+            cubit: sl<TripCreationCubit>(),
+            navigatorKey: AppRouter.router.routerDelegate.navigatorKey,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     );

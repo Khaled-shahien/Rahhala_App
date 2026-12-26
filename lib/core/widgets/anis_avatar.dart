@@ -1,37 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/constants/app_assets.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/features/chatbot/presentation/pages/chat_bot_screen.dart';
 
+/// The picture of ANIS, the travel assistant.
 class AnisAvatar extends StatelessWidget {
-  const AnisAvatar({
-    super.key,
-    required this.size,
-    this.scale = 1.38,
-  });
+  const AnisAvatar({super.key, required this.size});
 
   final double size;
-  final double scale;
 
   @override
-  Widget build(BuildContext context) {
-    final dimension = size.r;
-    // The source PNG is large (≈1.6 MB). Decode it at display size instead
-    // of full resolution to save memory and decode time.
-    final cacheSize =
-        (dimension * scale * MediaQuery.devicePixelRatioOf(context)).round();
-    return SizedBox.square(
-      dimension: dimension,
-      child: ClipOval(
-        child: Transform.scale(
-          scale: scale,
-          child: Image.asset(
-            AppAssets.anis,
-            fit: BoxFit.cover,
-            cacheWidth: cacheSize,
-            excludeFromSemantics: true,
-          ),
+  Widget build(BuildContext context) => Image.asset(
+        AppAssets.anis,
+        width: size,
+        height: size,
+        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+        excludeFromSemantics: true,
+      );
+}
+
+/// Opens the conversation with ANIS.
+class AnisButton extends StatelessWidget {
+  const AnisButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: context.l10n.a11yOpenAssistant,
+        padding: const EdgeInsets.all(2),
+        constraints: const BoxConstraints.tightFor(width: 56, height: 56),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ChatBotScreen()),
         ),
-      ),
-    );
-  }
+        icon: const AnisAvatar(size: 52),
+      );
 }
