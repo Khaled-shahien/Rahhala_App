@@ -1,14 +1,11 @@
 import 'package:equatable/equatable.dart';
+import 'package:rahhala_app/core/utils/json_readers.dart';
 
+/// The id the backend gives a plan that it has not stored yet.
+const String unsavedTripId = '00000000-0000-0000-0000-000000000000';
+
+/// The answer of the endpoints that create or save a plan.
 class TripPlanResponse extends Equatable {
-  final bool success;
-  final TripPlan response;
-  final int savedId;
-  final String? tripId; // New field to store the returned tripId from Save_Trip
-  final String? message; // Store the message returned from Save_Trip endpoint
-  final Map<String, dynamic>?
-      geminiRequest; // Store the request data returned from API
-
   const TripPlanResponse({
     required this.success,
     required this.response,
@@ -18,36 +15,39 @@ class TripPlanResponse extends Equatable {
     this.geminiRequest,
   });
 
-  factory TripPlanResponse.fromJson(Map<String, dynamic> json) {
-    // Parse tripData first
-    final tripDataJson = json['tripData'] as Map<String, dynamic>? ?? {};
+  final bool success;
+  final TripPlan response;
+  final int savedId;
 
+  /// Id of the stored trip, or [unsavedTripId].
+  final String? tripId;
+  final String? message;
+
+  /// What was asked for, as the backend sends it back.
+  final Map<String, dynamic>? geminiRequest;
+
+  factory TripPlanResponse.fromJson(Map<String, dynamic> json) {
+    final tripData = readMap(json['tripData']);
     return TripPlanResponse(
-      success: json['success'] ?? false,
-      response: TripPlan.fromJson(tripDataJson),
-      savedId: json['savedId'] ?? 0,
-      tripId: tripDataJson['tripId']?.toString() ?? json['tripId']?.toString(),
-      message: json['message']?.toString(),
-      geminiRequest: json['geminiRequest'] as Map<String, dynamic>?,
+      success: readBool(json['success']),
+      response: TripPlan.fromJson(tripData),
+      savedId: readInt(json['savedId']),
+      tripId: readOptionalString(tripData['tripId']) ??
+          readOptionalString(json['tripId']),
+      message: readOptionalString(json['message']),
+      geminiRequest:
+          json['geminiRequest'] is Map ? readMap(json['geminiRequest']) : null,
     );
   }
 
-  /// Constructor for parsing Save_Trip response
+  /// Reads the answer of `Save_Trip`, which holds no plan.
   factory TripPlanResponse.fromSaveTripResponse(Map<String, dynamic> json) {
     return TripPlanResponse(
-      success: json['success'] ?? false,
-      response: const TripPlan(
-        destination: '',
-        days: [],
-        totalEstimatedCost: '',
-        budgetTips: '',
-        travelTips: '',
-        emergencyContact: '',
-      ),
+      success: readBool(json['success']),
+      response: const TripPlan.empty(),
       savedId: 0,
-      tripId: json['tripId']?.toString(),
-      message: json['message']?.toString(),
-      geminiRequest: null,
+      tripId: readOptionalString(json['tripId']),
+      message: readOptionalString(json['message']),
     );
   }
 
@@ -56,15 +56,8 @@ class TripPlanResponse extends Equatable {
       [success, response, savedId, tripId, message, geminiRequest];
 }
 
+/// A day by day travel plan. Empty texts mean that the plan does not say.
 class TripPlan extends Equatable {
-  final String destination;
-  final String? countryImage; // New field for country image
-  final List<DailyPlan> days;
-  final String totalEstimatedCost;
-  final String budgetTips;
-  final String travelTips;
-  final String emergencyContact;
-
   const TripPlan({
     required this.destination,
     this.countryImage,
@@ -75,20 +68,50 @@ class TripPlan extends Equatable {
     required this.emergencyContact,
   });
 
+  const TripPlan.empty()
+      : destination = '',
+        countryImage = null,
+        days = const [],
+        totalEstimatedCost = '',
+        budgetTips = '',
+        travelTips = '',
+        emergencyContact = '';
+
+  final String destination;
+  final String? countryImage;
+  final List<DailyPlan> days;
+  final String totalEstimatedCost;
+  final String budgetTips;
+  final String travelTips;
+  final String emergencyContact;
+
   factory TripPlan.fromJson(Map<String, dynamic> json) {
+    final days = readMapList(json['days']);
     return TripPlan(
-      destination: json['destination'] ?? 'Unknown Destination',
-      countryImage: json['countryImage']?.toString(),
-      days: (json['days'] as List<dynamic>?)
-              ?.map((dayJson) => DailyPlan.fromJson(dayJson))
-              .toList() ??
-          [],
-      totalEstimatedCost: json['totalEstimatedCost']?.toString() ?? "0",
-      budgetTips: json['budgetTips'] ?? '',
-      travelTips: json['travelTips'] ?? '',
-      emergencyContact: json['emergencycontact']?.toString() ?? '',
+      destination: readString(json['destination']),
+      countryImage: readOptionalString(json['countryImage']),
+      days: [
+        for (final (index, day) in days.indexed)
+          DailyPlan.fromJson(day, fallbackDay: index + 1),
+      ],
+      totalEstimatedCost: readString(json['totalEstimatedCost']),
+      budgetTips: readText(json['budgetTips']),
+      travelTips: readText(json['travelTips']),
+      emergencyContact:
+          readText(json['emergencycontact'] ?? json['emergencyContact']),
     );
   }
+
+  /// The shape the backend expects back when a plan is saved.
+  Map<String, dynamic> toJson() => {
+        'destination': destination,
+        'countryImage': countryImage,
+        'days': [for (final day in days) day.toJson()],
+        'totalEstimatedCost': totalEstimatedCost,
+        'budgetTips': budgetTips,
+        'travelTips': travelTips,
+        'emergencycontact': emergencyContact,
+      };
 
   @override
   List<Object?> get props => [
@@ -98,16 +121,11 @@ class TripPlan extends Equatable {
         totalEstimatedCost,
         budgetTips,
         travelTips,
-        emergencyContact
+        emergencyContact,
       ];
 }
 
 class DailyPlan extends Equatable {
-  final int day;
-  final String title;
-  final String estimatedDayCost;
-  final List<Activity> activities;
-
   const DailyPlan({
     required this.day,
     required this.title,
@@ -115,31 +133,33 @@ class DailyPlan extends Equatable {
     required this.activities,
   });
 
-  factory DailyPlan.fromJson(Map<String, dynamic> json) {
+  final int day;
+  final String title;
+  final String estimatedDayCost;
+  final List<Activity> activities;
+
+  factory DailyPlan.fromJson(Map<String, dynamic> json, {int fallbackDay = 0}) {
     return DailyPlan(
-      day: json['day'] ?? 0,
-      title: json['title'] ?? 'No Title',
-      estimatedDayCost: json['estimatedDayCost']?.toString() ?? "0",
-      activities: (json['activities'] as List<dynamic>?)
-              ?.map((activityJson) => Activity.fromJson(activityJson))
-              .toList() ??
-          [],
+      day: readInt(json['day'], fallback: fallbackDay),
+      title: readString(json['title']),
+      estimatedDayCost: readString(json['estimatedDayCost']),
+      activities:
+          readMapList(json['activities']).map(Activity.fromJson).toList(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'day': day,
+        'title': title,
+        'estimatedDayCost': estimatedDayCost,
+        'activities': [for (final activity in activities) activity.toJson()],
+      };
 
   @override
   List<Object?> get props => [day, title, estimatedDayCost, activities];
 }
 
 class Activity extends Equatable {
-  final String time;
-  final String place;
-  final String? coordinates;
-  final String description;
-  final String estimatedCost;
-  final String? image;
-  final List<Transportation> transportation;
-
   const Activity({
     required this.time,
     required this.place,
@@ -150,20 +170,54 @@ class Activity extends Equatable {
     required this.transportation,
   });
 
+  final String time;
+  final String place;
+
+  /// `lat: 25.7188, lng: 32.6573`, as the backend sends it.
+  final String? coordinates;
+  final String description;
+  final String estimatedCost;
+  final String? image;
+  final List<Transportation> transportation;
+
   factory Activity.fromJson(Map<String, dynamic> json) {
     return Activity(
-      time: json['time'] ?? 'N/A',
-      place: json['place'] ?? 'Unknown Place',
-      coordinates: json['coordinates']?.toString(),
-      description: json['description'] ?? '',
-      estimatedCost: json['estimatedCost']?.toString() ?? "0",
-      image: json['image']?.toString(),
-      transportation: (json['transportation'] as List<dynamic>?)
-              ?.map((tJson) => Transportation.fromJson(tJson))
-              .toList() ??
-          [],
+      time: readString(json['time']),
+      place: readString(json['place']),
+      coordinates: _readCoordinates(json['coordinates']),
+      description: readText(json['description']),
+      estimatedCost: readString(json['estimatedCost']),
+      image: readOptionalString(json['image']),
+      transportation: readMapList(json['transportation'])
+          .map(Transportation.fromJson)
+          .toList(),
     );
   }
+
+  /// Coordinates usually come as text, but an object or a pair of numbers
+  /// means the same.
+  static String? _readCoordinates(Object? value) {
+    if (value is Map) {
+      final map = readMap(value);
+      final lat = map['lat'] ?? map['latitude'];
+      final lng = map['lng'] ?? map['lon'] ?? map['longitude'];
+      return lat == null || lng == null ? null : 'lat: $lat, lng: $lng';
+    }
+    if (value is List) {
+      return value.length == 2 ? 'lat: ${value[0]}, lng: ${value[1]}' : null;
+    }
+    return readOptionalString(value);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'time': time,
+        'place': place,
+        'coordinates': coordinates,
+        'description': description,
+        'estimatedCost': estimatedCost,
+        'transportation': [for (final part in transportation) part.toJson()],
+        'image': image,
+      };
 
   @override
   List<Object?> get props => [
@@ -173,16 +227,11 @@ class Activity extends Equatable {
         description,
         estimatedCost,
         image,
-        transportation
+        transportation,
       ];
 }
 
 class Transportation extends Equatable {
-  final String from;
-  final String to;
-  final String method;
-  final String estimatedCost;
-
   const Transportation({
     required this.from,
     required this.to,
@@ -190,14 +239,26 @@ class Transportation extends Equatable {
     required this.estimatedCost,
   });
 
+  final String from;
+  final String to;
+  final String method;
+  final String estimatedCost;
+
   factory Transportation.fromJson(Map<String, dynamic> json) {
     return Transportation(
-      from: json['from'] ?? 'N/A',
-      to: json['to'] ?? 'N/A',
-      method: json['method'] ?? 'N/A',
-      estimatedCost: json['estimatedCost']?.toString() ?? "0",
+      from: readString(json['from']),
+      to: readString(json['to']),
+      method: readString(json['method']),
+      estimatedCost: readString(json['estimatedCost']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'from': from,
+        'to': to,
+        'method': method,
+        'estimatedCost': estimatedCost,
+      };
 
   @override
   List<Object?> get props => [from, to, method, estimatedCost];

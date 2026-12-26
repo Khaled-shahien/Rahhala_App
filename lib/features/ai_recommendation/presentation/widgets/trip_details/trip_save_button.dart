@@ -8,26 +8,33 @@ class TripSaveButton extends StatelessWidget {
     super.key,
     required this.isSaving,
     required this.onSave,
+    this.isSaved = false,
   });
 
   final bool isSaving;
+
+  /// A saved trip cannot be saved again.
+  final bool isSaved;
   final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final label = isSaved
+        ? context.l10n.tripDetailsInAccount
+        : isSaving
+            ? context.l10n.tripDetailsSaving
+            : context.l10n.tripDetailsSave;
 
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         child: Semantics(
           button: true,
-          label: isSaving
-              ? context.l10n.tripDetailsSaving
-              : context.l10n.tripDetailsSave,
+          label: label,
           child: ElevatedButton.icon(
-            onPressed: isSaving ? null : onSave,
+            onPressed: isSaving || isSaved ? null : onSave,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               disabledBackgroundColor: isDark
@@ -48,14 +55,14 @@ class TripSaveButton extends StatelessWidget {
                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   )
-                : const Icon(
-                    Icons.bookmark_add_outlined,
+                : Icon(
+                    isSaved
+                        ? Icons.bookmark_added_outlined
+                        : Icons.bookmark_add_outlined,
                     color: Colors.white,
                   ),
             label: Text(
-              isSaving
-                  ? context.l10n.tripDetailsSaving
-                  : context.l10n.tripDetailsSave,
+              label,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16.sp,

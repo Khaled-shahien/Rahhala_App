@@ -22,6 +22,7 @@ class SessionManager extends ChangeNotifier {
 
   final AuthSessionService _authSessionService;
   final List<FutureOr<void> Function()> _resetCallbacks = [];
+  final List<FutureOr<void> Function()> _accountDeletedCallbacks = [];
 
   SessionEndReason? _pendingReason;
   Future<void>? _ending;
@@ -31,6 +32,13 @@ class SessionManager extends ChangeNotifier {
   /// doesn't stop the others.
   void registerResetCallback(FutureOr<void> Function() callback) {
     _resetCallbacks.add(callback);
+  }
+
+  /// Registers a callback that removes what this phone keeps of an account
+  /// after that account was deleted. It runs while the session still exists,
+  /// so that it can find the data of the right person.
+  void registerAccountDeletedCallback(FutureOr<void> Function() callback) {
+    _accountDeletedCallbacks.add(callback);
   }
 
   bool get hasSession => _authSessionService.hasToken;
@@ -63,8 +71,17 @@ class SessionManager extends ChangeNotifier {
   }
 
   Future<void> _end(SessionEndReason reason) async {
+    if (reason == SessionEndReason.accountDeleted) {
+      await _runAll(_accountDeletedCallbacks);
+    }
     await _authSessionService.clearSession();
-    for (final callback in _resetCallbacks) {
+    await _runAll(_resetCallbacks);
+    _pendingReason = reason;
+    notifyListeners();
+  }
+
+  Future<void> _runAll(List<FutureOr<void> Function()> callbacks) async {
+    for (final callback in callbacks) {
       try {
         await callback();
       } catch (e, stackTrace) {
@@ -75,7 +92,5 @@ class SessionManager extends ChangeNotifier {
         );
       }
     }
-    _pendingReason = reason;
-    notifyListeners();
   }
 }

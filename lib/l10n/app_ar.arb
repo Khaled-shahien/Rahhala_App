@@ -436,5 +436,15 @@
   "nearbyCategoryCafe": "مقاهٍ",
   "nearbyCategoryShopping": "تسوق",
   "nearbyCategoryEmergency": "طوارئ",
-  "nearbyCategorySupermarket": "سوبر ماركت"
+  "nearbyCategorySupermarket": "سوبر ماركت",
+  "commonUndo": "تراجع",
+  "errorTripNotCreated": "تعذر إعداد الخطة هذه المرة. حاول مرة أخرى.",
+  "tripStillPreparingTitle": "ما زلنا نجهّز رحلتك",
+  "tripStillPreparingBody": "ستجد الخطة في سجل الخطط عندما تجهز.",
+  "tripReady": "رحلتك جاهزة",
+  "tripOpen": "فتح",
+  "tripDetailsInAccount": "محفوظة في حسابك",
+  "tripHistoryOffline": "هذه الرحلات الموجودة على هاتفك. تعذر الوصول إلى حسابك.",
+  "tripHistoryOnThisPhone": "على هذا الهاتف فقط",
+  "tripHistoryDeleted": "حُذفت الرحلة"
 }

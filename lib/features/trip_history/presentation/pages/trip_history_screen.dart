@@ -1,18 +1,20 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/constants/app_assets.dart';
 import 'package:rahhala_app/core/constants/app_colors.dart';
+import 'package:rahhala_app/features/ai_recommendation/presentation/pages/trip_details_screen.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/home_page.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/login_page.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
-import 'package:rahhala_app/core/logging/app_logger.dart';
-import 'package:rahhala_app/features/trip_history/data/models/trip_history_model.dart';
+import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_history_cubit.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_history_state.dart';
-import 'package:rahhala_app/features/trip_history/presentation/pages/trip_history_detail_screen.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 
 class TripHistoryScreen extends StatelessWidget {
@@ -21,7 +23,7 @@ class TripHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => TripHistoryCubit(repository: sl())..loadTrips(),
+      create: (_) => sl<TripHistoryCubit>()..loadTrips(),
       child: const _TripHistoryView(),
     );
   }
@@ -44,16 +46,14 @@ class _TripHistoryView extends StatelessWidget {
             Expanded(
               child: BlocBuilder<TripHistoryCubit, TripHistoryState>(
                 builder: (context, state) {
-                  if (state is TripHistoryLoading) {
-                    return _buildShimmer(isDark);
-                  } else if (state is TripHistoryLoaded) {
-                    final trips = state.response.trips;
-                    if (trips.isEmpty) return _buildEmpty(context, isDark);
-                    return _buildList(context, trips);
-                  } else if (state is TripHistoryFailure) {
-                    return _buildError(context, state.message, isDark);
+                  if (state.trips.isNotEmpty) {
+                    return _buildList(context, state);
                   }
-                  return const SizedBox.shrink();
+                  if (state.isLoading) return _buildShimmer(isDark);
+                  if (state.error != null) {
+                    return _buildError(context, state, isDark);
+                  }
+                  return _buildEmpty(context, isDark);
                 },
               ),
             ),
@@ -113,11 +113,8 @@ class _TripHistoryView extends StatelessWidget {
               ),
               BlocBuilder<TripHistoryCubit, TripHistoryState>(
                 builder: (context, state) {
-                  final count = state is TripHistoryLoaded
-                      ? state.response.totalTrips
-                      : 0;
                   return Text(
-                    context.l10n.tripHistorySavedPlans(count),
+                    context.l10n.tripHistorySavedPlans(state.trips.length),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 13.sp,
@@ -133,19 +130,67 @@ class _TripHistoryView extends StatelessWidget {
     );
   }
 
-  Widget _buildList(BuildContext context, List<TripHistoryItem> trips) {
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      physics: const BouncingScrollPhysics(),
-      itemCount: trips.length,
-      itemBuilder: (_, i) => _TripHistoryCard(
-        trip: trips[i],
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => TripHistoryDetailScreen(tripId: trips[i].tripId),
+  Future<void> _open(BuildContext context, Trip trip) async {
+    final cubit = context.read<TripHistoryCubit>();
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => TripDetailsScreen(trip: trip)),
+    );
+    // The trip can have been saved or changed.
+    if (!cubit.isClosed) await cubit.reloadStored();
+  }
+
+  Future<void> _delete(BuildContext context, Trip trip) async {
+    final cubit = context.read<TripHistoryCubit>();
+    showAppNotification(
+      context: context,
+      title: context.l10n.tripHistoryDeleted,
+      message: trip.plan.destination,
+      actionLabel: context.l10n.commonUndo,
+      onAction: () => unawaited(cubit.undoDelete(trip)),
+    );
+    await cubit.delete(trip);
+  }
+
+  Widget _buildList(BuildContext context, TripHistoryState state) {
+    final trips = state.trips;
+    final cubit = context.read<TripHistoryCubit>();
+    return RefreshIndicator(
+      onRefresh: cubit.loadTrips,
+      child: ListView(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          if (state.error != null) _buildOfflineNote(context, state),
+          for (final trip in trips)
+            _TripHistoryCard(
+              key: ValueKey(trip.id),
+              trip: trip,
+              onTap: () => unawaited(_open(context, trip)),
+              onDelete: trip.isInAccount
+                  ? null
+                  : () => unawaited(_delete(context, trip)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The trips on the phone stay useful when the account cannot be read.
+  Widget _buildOfflineNote(BuildContext context, TripHistoryState state) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(context.l10n.tripHistoryOffline)),
+          TextButton(
+            onPressed: () =>
+                unawaited(context.read<TripHistoryCubit>().loadTrips()),
+            child: Text(context.l10n.commonTryAgain),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -219,7 +264,11 @@ class _TripHistoryView extends StatelessWidget {
     );
   }
 
-  Widget _buildError(BuildContext context, String message, bool isDark) {
+  Widget _buildError(
+    BuildContext context,
+    TripHistoryState state,
+    bool isDark,
+  ) {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 32.w),
@@ -231,7 +280,9 @@ class _TripHistoryView extends StatelessWidget {
                 color: isDark ? Colors.grey.shade600 : Colors.grey.shade400),
             SizedBox(height: 16.h),
             Text(
-              context.l10n.tripHistoryLoginPrompt,
+              state.requiresLogin
+                  ? context.l10n.tripHistoryLoginPrompt
+                  : state.error!,
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 15.sp,
@@ -240,6 +291,10 @@ class _TripHistoryView extends StatelessWidget {
             SizedBox(height: 24.h),
             ElevatedButton(
               onPressed: () {
+                if (!state.requiresLogin) {
+                  unawaited(context.read<TripHistoryCubit>().loadTrips());
+                  return;
+                }
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => const LoginPage()),
                   (route) => false,
@@ -255,7 +310,9 @@ class _TripHistoryView extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 14.h),
               ),
               child: Text(
-                context.l10n.tripHistoryLoginNow,
+                state.requiresLogin
+                    ? context.l10n.tripHistoryLoginNow
+                    : context.l10n.commonTryAgain,
                 style: TextStyle(color: Colors.white, fontSize: 15.sp),
               ),
             )
@@ -286,27 +343,25 @@ class _TripHistoryView extends StatelessWidget {
 }
 
 class _TripHistoryCard extends StatelessWidget {
-  final TripHistoryItem trip;
+  const _TripHistoryCard({
+    super.key,
+    required this.trip,
+    required this.onTap,
+    this.onDelete,
+  });
+
+  final Trip trip;
   final VoidCallback onTap;
 
-  const _TripHistoryCard({required this.trip, required this.onTap});
+  /// Set for a trip that is only on this phone.
+  final VoidCallback? onDelete;
 
-  String _timeAgo(BuildContext context, String createdAt) {
-    try {
-      final date = DateTime.parse(createdAt);
-      final diff = DateTime.now().difference(date);
-      if (diff.inDays >= 30) {
-        return context.l10n.tripHistoryMonthsAgo((diff.inDays / 30).floor());
-      }
-      if (diff.inDays >= 7) {
-        return context.l10n.tripHistoryWeeksAgo((diff.inDays / 7).floor());
-      }
-      if (diff.inDays > 0) return context.l10n.tripHistoryDaysAgo(diff.inDays);
-      return context.l10n.tripHistoryToday;
-    } catch (e) {
-      AppLogger.instance.w('TripHistoryCard: Failed to parse date', error: e);
-      return '';
-    }
+  String _timeAgo(BuildContext context, DateTime date) {
+    final days = DateTime.now().difference(date).inDays;
+    if (days >= 30) return context.l10n.tripHistoryMonthsAgo(days ~/ 30);
+    if (days >= 7) return context.l10n.tripHistoryWeeksAgo(days ~/ 7);
+    if (days > 0) return context.l10n.tripHistoryDaysAgo(days);
+    return context.l10n.tripHistoryToday;
   }
 
   @override
@@ -337,9 +392,9 @@ class _TripHistoryCard extends StatelessWidget {
                 topStart: Radius.circular(16.r),
                 bottomStart: Radius.circular(16.r),
               ),
-              child: trip.countryImage != null && trip.countryImage!.isNotEmpty
+              child: trip.plan.countryImage != null
                   ? CachedNetworkImage(
-                      imageUrl: trip.countryImage!,
+                      imageUrl: trip.plan.countryImage!,
                       width: 100.w,
                       height: 100.h,
                       fit: BoxFit.cover,
@@ -362,7 +417,7 @@ class _TripHistoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      trip.destination,
+                      trip.plan.destination,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
@@ -402,7 +457,7 @@ class _TripHistoryCard extends StatelessWidget {
                         SizedBox(width: 8.w),
                         _infoChip(
                           Icons.attach_money_rounded,
-                          trip.totalEstimatedCost,
+                          trip.plan.totalEstimatedCost,
                           isDark
                               ? const Color(0xFF003300)
                               : const Color(0xFFE8F5E9),
@@ -414,8 +469,10 @@ class _TripHistoryCard extends StatelessWidget {
                     ),
                     SizedBox(height: 6.h),
                     Text(
-                      context.l10n.tripHistoryCreated(
-                          _timeAgo(context, trip.createdAt)),
+                      trip.isInAccount
+                          ? context.l10n.tripHistoryCreated(
+                              _timeAgo(context, trip.createdAt))
+                          : context.l10n.tripHistoryOnThisPhone,
                       style: TextStyle(
                           fontSize: 11.sp,
                           color: isDark
@@ -426,12 +483,19 @@ class _TripHistoryCard extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: 12.w),
-              child: Icon(Icons.chevron_right_rounded,
-                  color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
-                  size: 20.sp),
-            ),
+            if (onDelete != null)
+              IconButton(
+                onPressed: onDelete,
+                tooltip: context.l10n.commonDelete,
+                icon: const Icon(Icons.delete_outline),
+              )
+            else
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: 12.w),
+                child: Icon(Icons.chevron_right_rounded,
+                    color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
+                    size: 20.sp),
+              ),
           ],
         ),
       ),

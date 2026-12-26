@@ -10,6 +10,8 @@ import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/routing/app_router.dart';
 import 'package:rahhala_app/core/theme/app_theme.dart';
 import 'package:rahhala_app/core/theme/theme_controller.dart';
+import 'package:rahhala_app/features/trip_history/domain/cubits/trip_creation_cubit.dart';
+import 'package:rahhala_app/features/trip_history/presentation/widgets/trip_ready_listener.dart';
 import 'package:rahhala_app/l10n/generated/app_localizations.dart';
 
 /// Entry point of the Rahhala travel application
@@ -92,6 +94,11 @@ class RahhalaApp extends StatelessWidget {
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: themeController.themeMode,
+              builder: (context, child) => TripReadyListener(
+                cubit: sl<TripCreationCubit>(),
+                navigatorKey: AppRouter.router.routerDelegate.navigatorKey,
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
         );

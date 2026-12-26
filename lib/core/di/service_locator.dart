@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:rahhala_app/core/analytics/analytics_service.dart';
 import 'package:rahhala_app/core/analytics/firebase_analytics_service.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
@@ -36,7 +37,12 @@ import 'package:rahhala_app/features/nearby/data/services/geolocator_location_se
 import 'package:rahhala_app/features/nearby/domain/cubit/nearby_cubit.dart';
 import 'package:rahhala_app/features/nearby/domain/repositories/nearby_repository.dart';
 import 'package:rahhala_app/features/nearby/domain/services/location_service.dart';
+import 'package:rahhala_app/features/trip_history/data/file_trip_store.dart';
 import 'package:rahhala_app/features/trip_history/data/repositories/trip_history_repository_impl.dart';
+import 'package:rahhala_app/features/trip_history/domain/cubits/trip_creation_cubit.dart';
+import 'package:rahhala_app/features/trip_history/domain/cubits/trip_plan_cubit.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
+import 'package:rahhala_app/features/trip_history/domain/trip_store.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_history_cubit.dart';
 import 'package:rahhala_app/features/trip_history/domain/trip_history_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,13 +88,6 @@ import 'package:rahhala_app/features/ai_recommendation/domain/repositories/trip_
 import 'package:rahhala_app/features/ai_recommendation/presentation/cubit/navigation_voice_cubit.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_location_tracking_service.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/widgets/trip_details/trip_navigation_voice_service.dart';
-
-// Custom Trip imports
-import 'package:rahhala_app/features/custom_trip/data/sources/trip_api_service.dart';
-import 'package:rahhala_app/features/custom_trip/data/repositories/trip_repository.dart';
-import 'package:rahhala_app/features/custom_trip/domain/repositories/trip_repository_interface.dart';
-import 'package:rahhala_app/features/custom_trip/domain/usecases/generate_trip_plan_usecase.dart';
-import 'package:rahhala_app/features/custom_trip/presentation/cubit/custom_trip_cubit.dart';
 
 // ChatBot imports
 import 'package:rahhala_app/features/chatbot/data/sources/chat_bot_api_service.dart';
@@ -247,7 +246,6 @@ Future<void> setupServiceLocator() async {
   );
   sl.registerFactory<AiTripCubit>(
     () => AiTripCubit(
-      geminiRepository: sl<GeminiRepository>(),
       tripOptionsRepository: sl<TripOptionsRepository>(),
     ),
   );
@@ -272,16 +270,6 @@ Future<void> setupServiceLocator() async {
       routePollingService: sl<RoutePollingService>(),
     ),
   );
-
-  // Custom Trip registration
-  sl.registerLazySingleton<TripApiService>(
-      () => TripApiService(dio: sl<Dio>()));
-  sl.registerLazySingleton<TripRepositoryInterface>(
-      () => TripRepository(apiService: sl<TripApiService>()));
-  sl.registerLazySingleton<GenerateTripPlanUsecase>(
-      () => GenerateTripPlanUsecase(sl<TripRepositoryInterface>()));
-  sl.registerFactory<CustomTripCubit>(() =>
-      CustomTripCubit(generateTripPlanUsecase: sl<GenerateTripPlanUsecase>()));
 
   sl.registerLazySingleton<ImageSearchRepository>(
     () => ImageSearchRepositoryImpl(api: sl<ApiConsumer>()),
@@ -327,8 +315,31 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<DiscardContextUseCase>(
     () => DiscardContextUseCase(sl<ChatBotRepository>()),
   );
+  sl.registerLazySingleton<TripStore>(
+    () => FileTripStore(
+      directory: getApplicationSupportDirectory,
+      owner: _signedInAccount,
+    ),
+  );
   sl.registerLazySingleton<TripHistoryRepository>(
-    () => TripHistoryRepositoryImpl(api: sl<ApiConsumer>()),
+    () => TripHistoryRepositoryImpl(
+      api: sl<ApiConsumer>(),
+      plans: sl<GeminiRepository>(),
+      store: sl<TripStore>(),
+      owner: _signedInAccount,
+    ),
+  );
+  sl.registerLazySingleton<TripCreationCubit>(
+    () => TripCreationCubit(
+      plans: sl<GeminiRepository>(),
+      trips: sl<TripHistoryRepository>(),
+    ),
+  );
+  sl.registerFactoryParam<TripPlanCubit, Trip, void>(
+    (trip, _) => TripPlanCubit(
+      trip: trip,
+      repository: sl<TripHistoryRepository>(),
+    ),
   );
   sl.registerFactory<TripHistoryCubit>(
     () => TripHistoryCubit(repository: sl<TripHistoryRepository>()),
@@ -387,6 +398,12 @@ Future<void> setupServiceLocator() async {
   _registerSessionResetCallbacks();
 }
 
+/// Names the account that is signed in, or null for a guest.
+String? _signedInAccount() {
+  final session = sl<AuthSessionService>();
+  return session.hasToken ? session.email ?? session.username : null;
+}
+
 const String _installMarkerKey = 'install_marker_v1';
 
 /// The iOS Keychain survives uninstalling the app, but SharedPreferences
@@ -421,6 +438,8 @@ Future<void> _clearStaleKeychainOnFreshInstall(
 /// session expiry.
 void _registerSessionResetCallbacks() {
   sl<SessionManager>()
+    ..registerAccountDeletedCallback(() => sl<TripStore>().deleteAll())
+    ..registerResetCallback(() => sl<TripCreationCubit>().reset())
     ..registerResetCallback(() => sl<ChatBotCubit>().clearConversation())
     ..registerResetCallback(() => PaintingBinding.instance.imageCache.clear())
     ..registerResetCallback(() => sl<AnalyticsService>().setUser(null));
