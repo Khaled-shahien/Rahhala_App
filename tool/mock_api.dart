@@ -98,67 +98,67 @@ const _places = <String, List<String>>{
   'luxor': [
     'Luxor',
     'Egypt',
-    '3.png',
+    'luxor.png',
     'A city on the Nile built over ancient Thebes. The Karnak and Luxor '
         'temples stand on the east bank, the Valley of the Kings on the west.',
   ],
   'aswan': [
     'Aswan',
     'Egypt',
-    '7.png',
+    'aswan.png',
     'A quiet city in the south of Egypt with granite islands in the Nile, '
         'the Philae temple and colourful Nubian villages.',
   ],
   'dahab': [
     'Dahab',
     'Egypt',
-    '9.png',
+    'dahab.png',
     'A small town on the Gulf of Aqaba, known for diving, wind surfing and '
         'evenings by the sea.',
   ],
   'hurghada': [
     'Hurghada',
     'Egypt',
-    'Rectangle 121.png',
+    'hurghada.png',
     'A Red Sea resort with coral reefs and boat trips to nearby islands.',
   ],
   'siwa': [
     'Siwa',
     'Egypt',
-    '8.png',
+    'siwa.png',
     'An oasis in the Western Desert with salt lakes, palm groves and springs.',
   ],
   'hvar': [
     'Hvar',
     'Croatia',
-    'Rectangle 119.png',
+    'hvar.png',
     'An island in the Adriatic Sea with a harbour, a fortress and lavender '
         'fields.',
   ],
   'madrid': [
     'Madrid',
     'Spain',
-    'Rectangle 120.png',
+    'madrid.png',
     'The capital of Spain. The temple of Debod, a gift from Egypt, stands in '
         'one of its parks.',
   ],
   'sharm': [
     'Sharm El Sheikh',
     'Egypt',
-    'test.png',
+    'sharm.png',
     'A resort at the southern tip of Sinai next to the Ras Mohammed park.',
   ],
   'edfu': [
     'Edfu',
     'Egypt',
-    '1.png',
+    'edfu.png',
     'A town between Luxor and Aswan with one of the best kept temples of '
         'Egypt.',
   ],
   'dendera': [
     'Dendera',
     'Egypt',
-    '2.png',
+    'dendera.png',
     'A temple of Hathor north of Luxor, known for its painted ceiling.',
   ],
 };
@@ -289,7 +289,7 @@ Future<void> _handle(HttpRequest request) async {
       _reset();
       return ok({'message': 'Your account is gone.'});
     case '/api/user/edit_photo':
-      _user['profileImageUrl'] = '$base/images/8.png';
+      _user['profileImageUrl'] = '$base/images/siwa.png';
       return ok({'message': 'Photo updated.'});
     case '/api/home/favourites':
       return ok({
@@ -423,17 +423,17 @@ Map<String, dynamic> _details(String base, String id) {
     'description': _places[id]![3],
     'hotels': id == 'luxor'
         ? [
-            item('Nile view hotel', '7.png', 4.4),
-            item('West bank guest house', '8.png', 4.7),
+            item('Nile view hotel', 'aswan.png', 4.4),
+            item('West bank guest house', 'siwa.png', 4.7),
           ]
         : <Object>[],
     'restaurants': id == 'luxor'
-        ? [item('Corniche restaurant', 'test.png', 4.2)]
+        ? [item('Corniche restaurant', 'sharm.png', 4.2)]
         : <Object>[],
     'activities': id == 'luxor'
         ? [
-            item('Balloon ride', '7.png', 4.8),
-            item('Karnak temple', '2.png', 4.9),
+            item('Balloon ride', 'aswan.png', 4.8),
+            item('Karnak temple', 'dendera.png', 4.9),
           ]
         : <Object>[],
     'reviews': reviews,
@@ -474,12 +474,12 @@ Map<String, dynamic> _nearby(HttpRequest request, String base) {
         'photoUrl': '$base/images/$image',
       };
   final results = [
-    place('Riverside Café', 'Cafes', .002, .001, 240, 'test.png', 4.5, true),
-    place('Old Market', 'Attractions', -.004, .003, 610, '2.png', 4.2, true),
-    place('Museum of the City', 'Attractions', .008, -.004, 980, '1.png', 4.7,
+    place('Riverside Café', 'Cafes', .002, .001, 240, 'sharm.png', 4.5, true),
+    place('Old Market', 'Attractions', -.004, .003, 610, 'dendera.png', 4.2, true),
+    place('Museum of the City', 'Attractions', .008, -.004, 980, 'edfu.png', 4.7,
         false),
-    place('Palm Garden Hotel', 'Hotels', .012, .009, 1700, '8.png', 4.1, true),
-    place('Fish & Nile', 'Restaurants', -.006, -.008, 1100, '9.png', 4.4, true),
+    place('Palm Garden Hotel', 'Hotels', .012, .009, 1700, 'siwa.png', 4.1, true),
+    place('Fish & Nile', 'Restaurants', -.006, -.008, 1100, 'dahab.png', 4.4, true),
   ];
   final sections = <String, List<Map<String, dynamic>>>{};
   for (final result in results) {
@@ -498,42 +498,42 @@ const _stops = [
   [
     'Karnak Temple',
     'lat: 25.7188, lng: 32.6573',
-    '2.png',
+    'dendera.png',
     'Walk through the hall of 134 columns and along the sacred lake.',
     '450 EGP'
   ],
   [
     'Luxor Temple',
     'lat: 25.6995, lng: 32.6391',
-    '1.png',
+    'edfu.png',
     'See the avenue of sphinxes when the lights come on.',
     '400 EGP'
   ],
   [
     'Valley of the Kings',
     'lat: 25.7402, lng: 32.6014',
-    '3.png',
+    'luxor.png',
     'Three royal tombs are part of the ticket. Bring water.',
     '600 EGP'
   ],
   [
     'Hatshepsut Temple',
     'lat: 25.7380, lng: 32.6066',
-    '8.png',
+    'siwa.png',
     'Three terraces against the cliffs of Deir el-Bahari.',
     '360 EGP'
   ],
   [
     'Nile felucca',
     'lat: 25.6980, lng: 32.6355',
-    '7.png',
+    'aswan.png',
     'An hour on the river at sunset.',
     '300 EGP'
   ],
   [
     'Luxor Museum',
     'lat: 25.7077, lng: 32.6447',
-    'test.png',
+    'sharm.png',
     'A small collection with very good lighting and signs.',
     '300 EGP'
   ],
@@ -543,7 +543,7 @@ Map<String, dynamic> _plan(String destination, int days, {int variant = 0}) {
   const times = ['Morning', 'Afternoon', 'Evening'];
   return {
     'destination': destination,
-    'countryImage': '/images/3.png',
+    'countryImage': '/images/luxor.png',
     'days': [
       for (var day = 0; day < days; day++)
         {
@@ -689,7 +689,7 @@ Map<String, dynamic> _absolute(String base, Map<String, dynamic> data) =>
 
 Future<void> _image(HttpRequest request) async {
   final name = Uri.decodeComponent(request.uri.pathSegments.last);
-  final file = File('assets/images/$name');
+  final file = File('tool/pictures/$name');
   if (name.contains('..') || !file.existsSync()) {
     request.response.statusCode = 404;
     return request.response.close();
