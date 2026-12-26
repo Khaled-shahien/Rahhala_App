@@ -5,6 +5,7 @@ import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/bidi.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/core/utils/western_digits.dart';
 import 'package:rahhala_app/core/widgets/form_fields.dart';
 import 'package:rahhala_app/features/auth/domain/verify_otp/verify_otp_cubit.dart';
@@ -45,8 +46,8 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
   }
 
   void _submit(BuildContext context) {
-    if (!_formKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
+    if (!validateForm(_formKey)) return;
+    closeKeyboard();
     if (widget.flow == VerifyFlow.resetPassword) {
       // The server checks the code together with the new password, so Back
       // has to lead here again to correct it.
@@ -98,6 +99,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                   labelText: l10n.authCodeLabel,
                   floatingLabelAlignment: FloatingLabelAlignment.center,
                 ),
+                autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                 validator: (value) =>
                     value?.length == _length ? null : l10n.authEnterOtp,
                 onChanged: (value) {

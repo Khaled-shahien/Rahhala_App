@@ -6,6 +6,7 @@ import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/localization/country_names.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/app_validators.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/core/utils/western_digits.dart';
 import 'package:rahhala_app/core/widgets/choice_sheet.dart';
 import 'package:rahhala_app/core/widgets/confirm_dialog.dart';
@@ -152,8 +153,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   void _save(BuildContext context) {
-    if (!_formKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
+    if (!validateForm(_formKey)) return;
+    closeKeyboard();
     context.read<EditProfileCubit>().save(
           fullName: _name.text.trim(),
           phoneNumber: _phone.text.trim(),
@@ -256,7 +257,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
           maxWidth: 480,
           child: Form(
             key: _formKey,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

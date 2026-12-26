@@ -5,6 +5,7 @@ import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/app_validators.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/core/widgets/form_fields.dart';
 import 'package:rahhala_app/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:rahhala_app/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -35,8 +36,8 @@ class _ResetPasswordLoggedInPageState extends State<ResetPasswordLoggedInPage> {
   }
 
   void _submit(BuildContext context) {
-    if (!_formKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
+    if (!validateForm(_formKey)) return;
+    closeKeyboard();
     context.read<ProfileCubit>().changePassword(
           oldPassword: _current.text,
           newPassword: _password.text,

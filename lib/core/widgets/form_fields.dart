@@ -1,6 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+
+/// Checks the form of [formKey]. When something is missing, the first field
+/// that needs the reader comes into view.
+bool validateForm(GlobalKey<FormState> formKey) {
+  final invalid = formKey.currentState!.validateGranularly();
+  if (invalid.isEmpty) return true;
+  final fields = invalid
+      .map((field) => (field.context, field.context.findRenderObject()))
+      .where((field) => field.$2 is RenderBox && field.$1.mounted)
+      .map((field) =>
+          (field.$1, (field.$2! as RenderBox).localToGlobal(Offset.zero).dy))
+      .toList()
+    ..sort((a, b) => a.$2.compareTo(b.$2));
+  if (fields.isNotEmpty) {
+    unawaited(Scrollable.ensureVisible(
+      fields.first.$1,
+      alignment: 0.1,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    ));
+  }
+  return false;
+}
 
 /// A line of text in a form.
 class AppTextField extends StatelessWidget {
@@ -46,6 +71,8 @@ class AppTextField extends StatelessWidget {
         enabled: isEnabled,
         obscureText: obscureText,
         validator: validator,
+        // A message goes as soon as the answer is right.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         textInputAction: textInputAction,
@@ -151,6 +178,7 @@ class PickerField extends StatelessWidget {
         showCursor: false,
         enableInteractiveSelection: false,
         validator: validator,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         onTap: onTap,
         decoration: InputDecoration(
           labelText: label,

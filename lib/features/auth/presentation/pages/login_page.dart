@@ -7,6 +7,7 @@ import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/routing/app_router.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/app_validators.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/core/widgets/form_fields.dart';
 import 'package:rahhala_app/features/auth/domain/login/login_cubit.dart';
 import 'package:rahhala_app/features/auth/domain/login/login_state.dart';
@@ -36,8 +37,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _submit(BuildContext context) {
-    if (!_formKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
+    if (!validateForm(_formKey)) return;
+    closeKeyboard();
     context.read<LoginCubit>().loginUser(
           email: _email.text.trim().toLowerCase(),
           password: _password.text,

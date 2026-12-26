@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/core/widgets/login_prompt.dart';
 import 'package:rahhala_app/features/home/presentation/details_cubit/review_cubit.dart';
 import 'package:rahhala_app/features/home/presentation/widgets/rating_stars.dart';
@@ -40,7 +41,7 @@ class _SubmitReviewState extends State<SubmitReview> {
       _commentError = comment.isEmpty ? l10n.reviewEnterComment : null;
     });
     if (_ratingError != null || _commentError != null) return;
-    FocusScope.of(context).unfocus();
+    closeKeyboard();
     context.read<ReviewCubit>().submitReview(widget.placeId, comment, _rating);
   }
 

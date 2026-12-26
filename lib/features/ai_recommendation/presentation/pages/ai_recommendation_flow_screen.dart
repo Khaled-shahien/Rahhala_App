@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/features/ai_recommendation/domain/ai_trip_cubit.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/pages/trip_budget_range_screen.dart';
 import 'package:rahhala_app/features/ai_recommendation/presentation/pages/trip_info_screen.dart';
@@ -32,7 +33,7 @@ class _AIRecommendationFlowScreenState
   }
 
   void _goTo(int step) {
-    FocusScope.of(context).unfocus();
+    closeKeyboard();
     if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(step);
     } else {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:rahhala_app/core/theme/status_bar.dart';
 import 'package:rahhala_app/core/auth/auth_session_service.dart';
 import 'package:rahhala_app/core/auth/session_manager.dart';
 import 'package:rahhala_app/core/constants/app_assets.dart';
@@ -95,11 +95,9 @@ class _WelcomePageState extends State<WelcomePage> {
       ),
     );
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return AnnotatedRegion(
       // The sky of the picture is light in both themes.
-      value: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: Colors.transparent,
-      ),
+      value: statusBarOn(Brightness.light),
       child: Scaffold(
         body: LayoutBuilder(
           builder: (context, constraints) =>

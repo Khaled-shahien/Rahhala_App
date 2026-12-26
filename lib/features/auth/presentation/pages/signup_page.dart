@@ -6,6 +6,7 @@ import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/localization/country_names.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/app_validators.dart';
+import 'package:rahhala_app/core/utils/keyboard.dart';
 import 'package:rahhala_app/core/utils/western_digits.dart';
 import 'package:rahhala_app/core/widgets/country_picker_sheet.dart';
 import 'package:rahhala_app/core/widgets/form_fields.dart';
@@ -54,8 +55,8 @@ class _SignUpPageState extends State<SignUpPage> {
       );
 
   void _submit(BuildContext context) {
-    if (!_formKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
+    if (!validateForm(_formKey)) return;
+    closeKeyboard();
     final fullName = _name.text.trim();
     final email = _email.text.trim().toLowerCase();
     context.read<RegisterCubit>().registerUser(
