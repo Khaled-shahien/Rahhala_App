@@ -64,10 +64,14 @@ class MapAttribution extends StatelessWidget {
               child: Semantics(
                 link: true,
                 onTap: open,
-                child: Text(
-                  '© OpenStreetMap',
-                  textDirection: TextDirection.ltr,
-                  style: theme.textTheme.labelSmall,
+                // Very large letters would hide the stops behind them.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Text(
+                    '© OpenStreetMap',
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.labelSmall,
+                  ),
                 ),
               ),
             ),

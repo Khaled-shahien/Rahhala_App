@@ -186,8 +186,15 @@ void main() {
   testWidgets('the names of the tabs stay in one piece', (tester) async {
     await setUpWholeApp();
     for (final (language, label) in [
-      ('ar', texts('ar').navFavourites),
-      ('en', texts().navFavourites),
+      for (final (language, l10n) in [('ar', texts('ar')), ('en', texts())])
+        for (final label in [
+          l10n.navHome,
+          l10n.navFavourites,
+          l10n.navNearby,
+          l10n.navTrips,
+          l10n.navProfile,
+        ])
+          (language, label),
     ]) {
       for (final width in [320.0, 360.0, 411.0]) {
         await pumpPage(
@@ -208,7 +215,7 @@ void main() {
         expect(
           paragraph.size.height,
           lessThan(paragraph.getMaxIntrinsicHeight(1000) * 1.5),
-          reason: '$language $width',
+          reason: '$label $width',
         );
       }
     }
