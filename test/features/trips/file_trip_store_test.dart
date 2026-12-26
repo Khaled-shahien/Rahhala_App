@@ -58,11 +58,29 @@ void main() {
     expect(files().single, isNot(contains('mona')));
   });
 
-  test('nothing is written while nobody is signed in', () async {
+  test('a guest has trips too, which nobody else sees', () async {
+    await store.save(_trip('of mona'));
     owner = null;
-    await store.save(_trip('a'));
     expect(await store.loadAll(), isEmpty);
-    expect(files(), isEmpty);
+    await store.save(_trip('of the guest'));
+
+    final next = FileTripStore(directory: () async => root, owner: () => owner);
+    expect((await next.loadAll()).single.id, 'of the guest');
+  });
+
+  test('the trips of a guest move to the account at sign-in', () async {
+    await store.save(_trip('of mona'));
+    owner = null;
+    await store.save(_trip('of the guest'));
+
+    owner = 'mona@example.com';
+    expect(
+      (await store.loadAll()).map((trip) => trip.id),
+      unorderedEquals(['of mona', 'of the guest']),
+    );
+    // The next guest starts with an empty list.
+    owner = null;
+    expect(await store.loadAll(), isEmpty);
   });
 
   test('a damaged file does not hide the other trips', () async {

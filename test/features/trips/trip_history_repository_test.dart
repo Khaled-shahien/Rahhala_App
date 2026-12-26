@@ -9,6 +9,7 @@ import 'package:rahhala_app/core/network/end_points.dart';
 import 'package:rahhala_app/features/ai_recommendation/data/repositories/gemini_repository_impl.dart';
 import 'package:rahhala_app/features/trip_history/data/repositories/trip_history_repository_impl.dart';
 import 'package:rahhala_app/features/trip_history/domain/entities/trip.dart';
+import 'package:rahhala_app/features/trip_history/domain/entities/trip_companion.dart';
 
 import 'trip_fakes.dart';
 
@@ -432,6 +433,85 @@ void main() {
       final custom = await repository.keepPlan(samplePlan, customRequest);
       await repository.regenerate(custom);
       expect(api.calls.single.$2, EndPoints.generateSpecificPlan);
+    });
+  });
+
+  group('what the traveler adds', () {
+    test('is kept on the phone, also for a trip of the account', () async {
+      serveTrips([serverTrip('one')]);
+      await repository.refreshTrips();
+      final trip = store.trips['one']!;
+      await repository.changeCompanion(
+        trip,
+        (companion) => companion.startingOn(DateTime(2027, 1, 5)),
+      );
+      // The list of the account knows nothing about it.
+      await repository.refreshTrips();
+      expect(
+        (await create().getStoredTrips()).single.companion.startDate,
+        DateTime(2027, 1, 5),
+      );
+    });
+
+    test('starts from what is stored and not from an old copy', () async {
+      final trip = await repository.keepPlan(samplePlan, sampleRequest);
+      await repository.changeCompanion(
+        trip,
+        (companion) => companion.withStop(0, 0, isVisited: true),
+      );
+      final next = await repository.changeCompanion(
+        trip,
+        (companion) => companion.withPacking(const [PackingItem('Hat')]),
+      );
+      expect(next.companion.isVisited(0, 0), isTrue);
+      expect(next.companion.packing.single.name, 'Hat');
+    });
+
+    test('stays on the screen when the phone is full', () async {
+      final trip = await repository.keepPlan(samplePlan, sampleRequest);
+      store.isBroken = true;
+      final next = await repository.changeCompanion(
+        trip,
+        (companion) => companion.withStop(0, 0, isVisited: true),
+      );
+      expect(next.companion.isVisited(0, 0), isTrue);
+    });
+
+    test('goes along with a new version, without the ticks', () async {
+      api.onCall = (_, __, ___) => {
+            'success': true,
+            'tripData': {...samplePlan.toJson(), 'destination': 'Aswan'},
+          };
+      final trip = await repository.keepPlan(samplePlan, sampleRequest);
+      await repository.changeCompanion(
+        trip,
+        (companion) => companion
+            .startingOn(DateTime(2027, 1, 5))
+            .withStop(0, 0, isVisited: true),
+      );
+      final next = (await repository.regenerate(trip)).getOrElse(() => trip);
+      expect(next.companion.startDate, DateTime(2027, 1, 5));
+      expect(next.companion.isVisited(0, 0), isFalse);
+      final undone = await repository.undoRegenerate(next);
+      expect(undone.companion.isVisited(0, 0), isTrue);
+    });
+  });
+
+  group('a guest', () {
+    setUp(() => owner = null);
+
+    test('keeps plans on this phone', () async {
+      final trip = await repository.keepPlan(samplePlan, sampleRequest);
+      expect(await repository.getStoredTrips(), [trip]);
+    });
+
+    test('is not sent to the server for a list', () async {
+      final result = await repository.refreshTrips();
+      expect(
+        result.fold((failure) => failure.type, (_) => null),
+        FailureType.unauthorized,
+      );
+      expect(api.calls, isEmpty);
     });
   });
 }

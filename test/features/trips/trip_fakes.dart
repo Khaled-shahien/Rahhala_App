@@ -150,5 +150,13 @@ class FakeApi implements ApiConsumer {
       _answer('POST', path, data);
 
   @override
+  Future<dynamic> delete(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) =>
+      _answer('DELETE', path, data);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
