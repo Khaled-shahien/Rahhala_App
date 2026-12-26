@@ -159,25 +159,20 @@ class _RouteMapViewState extends State<_RouteMapView>
         ),
       ],
       child: Scaffold(
-        body: Column(
+        // Below the body, so that messages show up above it.
+        bottomNavigationBar: const _BottomPanel(),
+        body: Stack(
           children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  _buildMap(context),
-                  const MapAttribution(
-                    alignment: AlignmentDirectional.bottomStart,
-                  ),
-                  const PositionedDirectional(
-                    end: 12,
-                    bottom: 12,
-                    child: _MapButtons(),
-                  ),
-                  const SafeArea(child: _TopBar()),
-                ],
-              ),
+            _buildMap(context),
+            const MapAttribution(
+              alignment: AlignmentDirectional.bottomStart,
             ),
-            const _BottomPanel(),
+            const PositionedDirectional(
+              end: 12,
+              bottom: 12,
+              child: _MapButtons(),
+            ),
+            const SafeArea(child: _TopBar()),
           ],
         ),
       ),
@@ -417,10 +412,6 @@ class _BottomPanel extends StatelessWidget {
                       state.isNavigating
                           ? cubit.target.name
                           : l10n.tripStopsCount(cubit.stops.length),
-                      textDirection: state.isNavigating
-                          ? textDirectionOf(cubit.target.name)
-                          : null,
-                      textAlign: TextAlign.start,
                       style: theme.textTheme.titleLarge,
                     ),
                     Text(

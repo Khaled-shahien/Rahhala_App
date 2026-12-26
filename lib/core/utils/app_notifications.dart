@@ -38,6 +38,8 @@ void showNoticeOn(
         content: _Notice(title: title, message: message, kind: kind),
         duration: Duration(seconds: onAction == null ? 4 : 8),
         persist: false,
+        // A short action stays beside the text.
+        actionOverflowThreshold: 0.45,
         action: onAction == null || actionLabel == null
             ? null
             : SnackBarAction(label: actionLabel, onPressed: onAction),

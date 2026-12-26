@@ -8,7 +8,9 @@ import 'package:rahhala_app/core/localization/app_locale_controller.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/core/routing/app_router.dart';
 import 'package:rahhala_app/core/theme/app_theme.dart';
+import 'package:rahhala_app/core/theme/status_bar.dart';
 import 'package:rahhala_app/core/theme/theme_controller.dart';
+import 'package:rahhala_app/core/utils/western_digits.dart';
 import 'package:rahhala_app/features/trip_history/domain/cubits/trip_creation_cubit.dart';
 import 'package:rahhala_app/features/trip_history/presentation/widgets/trip_ready_listener.dart';
 import 'package:rahhala_app/l10n/generated/app_localizations.dart';
@@ -39,6 +41,7 @@ void main() async {
     return true;
   };
 
+  useWesternDigitsInDates();
   // Initialize dependency injection
   await setupServiceLocator();
   await sl<AppLocaleController>().initialize();
@@ -91,7 +94,12 @@ class RahhalaApp extends StatelessWidget {
           builder: (context, child) => TripReadyListener(
             cubit: sl<TripCreationCubit>(),
             navigatorKey: AppRouter.router.routerDelegate.navigatorKey,
-            child: child ?? const SizedBox.shrink(),
+            // For the pages without an app bar, which would otherwise keep
+            // the clock of the page before them.
+            child: AnnotatedRegion(
+              value: statusBarOn(Theme.of(context).brightness),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

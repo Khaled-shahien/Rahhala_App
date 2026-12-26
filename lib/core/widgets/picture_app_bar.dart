@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rahhala_app/core/theme/status_bar.dart';
 import 'package:rahhala_app/core/widgets/app_image.dart';
 
 /// An app bar under a large picture that scrolls away. Without a picture it
@@ -39,8 +40,48 @@ class PictureAppBar extends StatelessWidget {
       ],
       bottom: bottom,
       flexibleSpace:
-          hasPicture ? FlexibleSpaceBar(background: AppImage(imageUrl)) : null,
+          hasPicture ? FlexibleSpaceBar(background: _Picture(imageUrl)) : null,
     );
+  }
+}
+
+/// The picture, dark at the top so that the status bar stays readable.
+class _Picture extends StatelessWidget {
+  const _Picture(this.url);
+
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    final space =
+        context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+    final picture = Stack(
+      fit: StackFit.expand,
+      children: [
+        AppImage(url),
+        const Align(
+          alignment: Alignment.topCenter,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x99000000), Color(0x00000000)],
+              ),
+            ),
+            child: SizedBox(height: 96, width: double.infinity),
+          ),
+        ),
+      ],
+    );
+    final isMostlyClosed =
+        space != null && space.currentExtent < space.minExtent + 40;
+    return isMostlyClosed
+        ? picture
+        : AnnotatedRegion(
+            value: statusBarOn(Brightness.dark),
+            child: picture,
+          );
   }
 }
 

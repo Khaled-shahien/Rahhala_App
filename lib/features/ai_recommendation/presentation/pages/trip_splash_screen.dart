@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
+import 'package:rahhala_app/core/theme/status_bar.dart';
 import 'package:rahhala_app/core/constants/app_assets.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
@@ -146,7 +146,7 @@ class _TripSplashScreenState extends State<TripSplashScreen> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             foregroundColor: Colors.white,
-            systemOverlayStyle: SystemUiOverlayStyle.light,
+            systemOverlayStyle: statusBarOn(Brightness.dark),
           ),
           body: SafeArea(
             child: Center(
