@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
 import 'package:rahhala_app/features/image_search/domain/image_search_cubit.dart';
-import 'package:rahhala_app/features/image_search/presentation/pages/pinterest_camera_screen.dart';
+import 'package:rahhala_app/features/image_search/domain/image_search_state.dart';
+import 'package:rahhala_app/features/image_search/presentation/image_search_flow.dart';
+import 'package:rahhala_app/features/image_search/presentation/pages/image_search_results_screen.dart';
 
 class ImageSearchBar extends StatefulWidget {
   const ImageSearchBar({super.key});
@@ -22,23 +26,29 @@ class _ImageSearchBarState extends State<ImageSearchBar> {
     super.dispose();
   }
 
-  void _openCamera(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
+  Future<void> _showResults(BuildContext context) async {
+    final cubit = context.read<ImageSearchCubit>();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
-          value: context.read<ImageSearchCubit>(),
-          child: const PinterestCameraScreen(),
+          value: cubit,
+          child: const ImageSearchResultsScreen(),
         ),
       ),
     );
+    if (!cubit.isClosed) cubit.reset();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<ImageSearchCubit>(),
-      child: Builder(
-        builder: (context) {
+      child: BlocConsumer<ImageSearchCubit, ImageSearchState>(
+        listenWhen: (previous, state) =>
+            previous is ImageSearchInitial && state is! ImageSearchInitial,
+        listener: (context, _) => unawaited(_showResults(context)),
+        buildWhen: (_, __) => false,
+        builder: (context, _) {
           return Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 3.h),
             decoration: BoxDecoration(
@@ -91,19 +101,17 @@ class _ImageSearchBarState extends State<ImageSearchBar> {
                 SizedBox(width: 8.w),
 
                 /// Camera Icon
-                GestureDetector(
-                  onTap: () => _openCamera(context),
-                  child: Container(
-                    padding: EdgeInsets.all(6.r),
-                    decoration: BoxDecoration(
-                      //color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(8.r),
+                IconButton(
+                  onPressed: () => unawaited(
+                    pickPhotoAndSearch(
+                      context,
+                      context.read<ImageSearchCubit>(),
                     ),
-                    child: Icon(
-                      Icons.camera_alt_outlined,
-                      color: Colors.grey.shade600,
-                      size: 22.sp,
-                    ),
+                  ),
+                  tooltip: context.l10n.imageSearchHint,
+                  icon: Icon(
+                    Icons.camera_alt_outlined,
+                    color: Colors.grey.shade600,
                   ),
                 ),
               ],

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/crash/app_error_reporter.dart';
 import 'package:rahhala_app/core/localization/app_messages.dart';
@@ -6,68 +8,71 @@ import 'package:rahhala_app/features/image_search/domain/image_search_state.dart
 import 'package:rahhala_app/features/image_search/domain/services/image_acquisition_service.dart';
 
 class ImageSearchCubit extends Cubit<ImageSearchState> {
-  final ImageSearchRepository repository;
-  final ImageAcquisitionService imageAcquisitionService;
-
   ImageSearchCubit({
     required this.repository,
     required this.imageAcquisitionService,
-  }) : super(ImageSearchInitial());
+  }) : super(const ImageSearchInitial());
 
-  /// Search using a file path directly (e.g. from camera capture).
+  final ImageSearchRepository repository;
+  final ImageAcquisitionService imageAcquisitionService;
+
+  /// The photo of the last search, for the preview and for a new attempt.
+  String? get photoPath => _photoPath;
+  String? _photoPath;
+
+  /// Grows with every search. An answer to an older one is dropped.
+  int _search = 0;
+
   Future<void> searchByPath(String path) async {
-    try {
-      emit(ImageSearchLoading());
-
-      final result = await repository.searchByImage(path);
-
+    final search = ++_search;
+    _photoPath = path;
+    emit(const ImageSearchLoading());
+    final result = await repository.searchByImage(path);
+    if (isClosed || search != _search) return;
+    emit(
       result.fold(
-        (failure) => emit(ImageSearchFailure(failure.message)),
-        (response) => emit(ImageSearchSuccess(response)),
-      );
-    } catch (e) {
-      AppErrorReporter.record('Image search failed', error: e);
-      emit(ImageSearchFailure(
-        AppMessages.current.errorImageSearchFailed,
-      ));
-    }
+        (failure) => ImageSearchFailure(failure.message),
+        ImageSearchSuccess.new,
+      ),
+    );
   }
 
-  /// Pick an image from the camera and search.
-  Future<void> pickFromCameraAndSearch() async {
-    try {
-      final image = await imageAcquisitionService.captureFromCamera();
-      if (image == null) return; // User cancelled
-
-      await searchByPath(image.path);
-    } catch (e) {
-      AppErrorReporter.record('Camera pick failed', error: e);
-      emit(ImageSearchFailure(
+  /// Takes a photo and searches with it. Nothing happens when the camera is
+  /// closed without a photo.
+  Future<void> pickFromCameraAndSearch() => _pickAndSearch(
+        imageAcquisitionService.captureFromCamera,
         AppMessages.current.errorCameraUnavailable,
-      ));
-    }
-  }
+      );
 
-  /// Pick an image from the gallery and search.
-  Future<void> pickFromGalleryAndSearch() async {
-    try {
-      final image = await imageAcquisitionService.pickFromGallery();
-      if (image == null) return; // User cancelled
-
-      await searchByPath(image.path);
-    } catch (e) {
-      AppErrorReporter.record('Gallery pick failed', error: e);
-      emit(ImageSearchFailure(
+  /// Chooses a photo and searches with it.
+  Future<void> pickFromGalleryAndSearch() => _pickAndSearch(
+        imageAcquisitionService.pickFromGallery,
         AppMessages.current.errorGalleryUnavailable,
-      ));
+      );
+
+  Future<void> _pickAndSearch(
+    Future<File?> Function() pick,
+    String unavailable,
+  ) async {
+    final File? photo;
+    try {
+      photo = await pick();
+    } catch (e, stackTrace) {
+      AppErrorReporter.record(
+        'Photo pick failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (!isClosed) emit(ImageSearchFailure(unavailable));
+      return;
     }
+    if (photo == null || isClosed) return;
+    await searchByPath(photo.path);
   }
 
-  /// Backward-compatible method: accepts a file path string.
-  ///
-  /// This preserves the existing call site in [PinterestCameraScreen]
-  /// which passes a path directly.
-  Future<void> pickAndSearch(String path) => searchByPath(path);
-
-  void reset() => emit(ImageSearchInitial());
+  void reset() {
+    _search++;
+    _photoPath = null;
+    emit(const ImageSearchInitial());
+  }
 }

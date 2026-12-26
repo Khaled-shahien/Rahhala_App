@@ -6,10 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
-import 'package:rahhala_app/core/services/image_picker_service.dart';
 import 'package:rahhala_app/core/theme/app_theme.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/app_validators.dart';
+import 'package:rahhala_app/core/widgets/photo_source_sheet.dart';
 import 'package:rahhala_app/features/auth/presentation/widgets/custom_button.dart';
 import 'package:rahhala_app/features/auth/presentation/widgets/custom_form_text_field.dart';
 import 'package:rahhala_app/features/profile/domain/edit_profile/edit_profile_cubit.dart';
@@ -286,13 +286,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> _showPhotoSourceSheet(BuildContext context) async {
-    final source = await showModalBottomSheet<AppImageSource>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => _PhotoSourceSheet(
-        onSelected: (source) => Navigator.pop(sheetContext, source),
-      ),
-    );
+    final source = await showPhotoSourceSheet(context);
     if (!context.mounted || source == null) return;
 
     context.read<EditProfileCubit>().pickAndUploadPhoto(source);
@@ -544,30 +538,6 @@ class _SectionTitle extends StatelessWidget {
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PhotoSourceSheet extends StatelessWidget {
-  const _PhotoSourceSheet({required this.onSelected});
-
-  final ValueChanged<AppImageSource> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return _BottomSheetFrame(
-      children: [
-        ListTile(
-          leading: const Icon(Icons.photo_library_outlined),
-          title: Text(context.l10n.editProfileChooseGallery),
-          onTap: () => onSelected(AppImageSource.gallery),
-        ),
-        ListTile(
-          leading: const Icon(Icons.photo_camera_outlined),
-          title: Text(context.l10n.editProfileTakePhoto),
-          onTap: () => onSelected(AppImageSource.camera),
         ),
       ],
     );

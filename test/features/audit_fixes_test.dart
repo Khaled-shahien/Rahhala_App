@@ -163,7 +163,7 @@ void main() {
       when(() => repository.getHomePlaces(page: 2, pageSize: 8))
           .thenThrow(Exception('network'));
 
-      final cubit = HomeCubit(repository);
+      final cubit = HomeCubit(repository, pageSize: 8);
       addTearDown(cubit.close);
 
       await cubit.getHomeData();
@@ -208,7 +208,7 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    await cubit.pickAndSearch('image.jpg');
+    await cubit.searchByPath('image.jpg');
 
     expect(cubit.state, isA<ImageSearchFailure>());
     expect((cubit.state as ImageSearchFailure).message, 'backend is down');

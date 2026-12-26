@@ -1,35 +1,25 @@
-class ImageSearchResponse {
-  final bool success;
-  final List<String> labels;
-  final List<PlaceResult> places;
+import 'package:rahhala_app/core/utils/json_readers.dart';
 
+class ImageSearchResponse {
   const ImageSearchResponse({
     required this.success,
     required this.labels,
     required this.places,
   });
 
-  factory ImageSearchResponse.fromJson(Map<String, dynamic> json) {
-    return ImageSearchResponse(
-      success: json['success'] ?? false,
-      labels: (json['labels'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
-      places: (json['places'] as List<dynamic>?)
-              ?.map((e) => PlaceResult.fromJson(e))
-              .toList() ??
-          [],
-    );
-  }
+  factory ImageSearchResponse.fromJson(Map<String, dynamic> json) =>
+      ImageSearchResponse(
+        success: readBool(json['success']),
+        labels: readStringList(json['labels']),
+        places: readMapList(json['places']).map(PlaceResult.fromJson).toList(),
+      );
+
+  final bool success;
+  final List<String> labels;
+  final List<PlaceResult> places;
 }
 
 class PlaceResult {
-  final String name;
-  final double rating;
-  final String photoUrl;
-  final String address;
-
   const PlaceResult({
     required this.name,
     required this.rating,
@@ -37,13 +27,17 @@ class PlaceResult {
     required this.address,
   });
 
-  factory PlaceResult.fromJson(Map<String, dynamic> json) {
-    return PlaceResult(
-      name: json['name'] ?? '',
-      rating: double.tryParse(json['rating'].toString()) ?? 0.0,
-      //rating: (json['rating'] ?? 0).toDouble(),
-      photoUrl: json['photoUrl'] ?? '',
-      address: json['address'] ?? '',
-    );
-  }
+  factory PlaceResult.fromJson(Map<String, dynamic> json) => PlaceResult(
+        name: readString(json['name']),
+        rating: readDouble(json['rating']),
+        photoUrl: readString(json['photoUrl']),
+        address: readString(json['address']),
+      );
+
+  final String name;
+
+  /// Zero when nobody rated the place.
+  final double rating;
+  final String photoUrl;
+  final String address;
 }
