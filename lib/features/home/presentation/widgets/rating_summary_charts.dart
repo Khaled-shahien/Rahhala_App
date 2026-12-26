@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'rating_stars.dart';
+import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
+import 'package:rahhala_app/features/home/presentation/widgets/rating_stars.dart';
 
+/// The average rating and how the reviews are spread over the stars.
 class RatingSummaryCard extends StatelessWidget {
-  final double averageRating;
-  final int totalReviews;
-  final Map<int, double> stats;
-
   const RatingSummaryCard({
     super.key,
     required this.averageRating,
@@ -14,99 +11,97 @@ class RatingSummaryCard extends StatelessWidget {
     required this.stats,
   });
 
+  final double averageRating;
+  final int totalReviews;
+
+  /// The part of the reviews (0 to 1) per number of stars.
+  final Map<int, double> stats;
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: EdgeInsets.all(20.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-        border: Border.all(
-          color: colorScheme.onSurface.withValues(alpha: 0.05),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            "$averageRating",
-            style: TextStyle(
-              fontSize: 54.sp,
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          RatingStars(rating: averageRating, size: 26.w),
-          SizedBox(height: 8.h),
-          Text(
-            "Based on $totalReviews reviews",
-            style: TextStyle(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                fontSize: 14.sp),
-          ),
-          SizedBox(height: 20.h),
-          Divider(
-            thickness: 0.8,
-            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-          ),
-          SizedBox(height: 15.h),
-          Column(
-            children: [5, 4, 3, 2, 1].map((starCount) {
-              double ratio = stats[starCount] ?? 0.0;
-              return Padding(
-                padding: EdgeInsets.symmetric(vertical: 4.h),
-                child: Row(
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    averageRating.toStringAsFixed(1),
+                    style: theme.textTheme.displayMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("$starCount",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14.sp,
-                          color: colorScheme.onSurface,
-                        )),
-                    SizedBox(width: 4.w),
-                    Icon(Icons.star,
-                        size: 14.sp, color: const Color(0xFFB08968)),
-                    SizedBox(width: 15.w),
-                    // البار (Chart)
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10.r),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: 8.h,
-                          backgroundColor: isDark
-                              ? colorScheme.surfaceContainerHighest
-                                  .withValues(alpha: 0.3)
-                              : Colors.grey[200],
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFFB08968)),
-                        ),
+                    RatingStars(rating: averageRating, size: 24),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.l10n.ratingBasedOn(totalReviews),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                    SizedBox(width: 15.w),
-                    SizedBox(
-                      width: 35.w,
-                      child: Text("${(ratio * 100).toInt()}%",
-                          style: TextStyle(
-                              fontSize: 13.sp,
-                              color: colorScheme.onSurfaceVariant)),
                     ),
                   ],
                 ),
-              );
-            }).toList(),
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            for (var stars = 5; stars >= 1; stars--)
+              _StarRow(stars: stars, share: (stats[stars] ?? 0).clamp(0, 1)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StarRow extends StatelessWidget {
+  const _StarRow({required this.stars, required this.share});
+
+  final int stars;
+  final num share;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final percent = '${(share * 100).round()}%';
+    return Semantics(
+      label: '$stars ★ $percent',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: [
+            Text('$stars', style: theme.textTheme.titleSmall),
+            const SizedBox(width: 4),
+            Icon(Icons.star_rounded, size: 16, color: starColor(context)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: LinearProgressIndicator(
+                value: share.toDouble(),
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(4),
+                color: starColor(context),
+              ),
+            ),
+            const SizedBox(width: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 40),
+              child: Text(
+                percent,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

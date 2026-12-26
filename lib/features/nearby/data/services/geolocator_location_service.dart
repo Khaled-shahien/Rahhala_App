@@ -37,10 +37,7 @@ class GeolocatorLocationService implements LocationService {
           accuracy: LocationAccuracy.high,
         ),
       );
-      return LocationPoint(
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
+      return _point(position);
     } catch (error) {
       throw LocationServiceException(
         reason: LocationFailureReason.unavailable,
@@ -48,4 +45,21 @@ class GeolocatorLocationService implements LocationService {
       );
     }
   }
+
+  @override
+  Stream<LocationPoint> watchLocation() => Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: 5,
+        ),
+      ).map(_point);
+
+  static LocationPoint _point(Position position) => LocationPoint(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        speed: position.speed,
+      );
+
+  @override
+  Future<void> openSettings() => Geolocator.openAppSettings();
 }

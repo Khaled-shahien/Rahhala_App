@@ -9,10 +9,14 @@ class LocationPoint {
   const LocationPoint({
     required this.latitude,
     required this.longitude,
+    this.speed = 0,
   });
 
   final double latitude;
   final double longitude;
+
+  /// In meters per second, 0 when it is not known.
+  final double speed;
 }
 
 class LocationServiceException implements Exception {
@@ -29,5 +33,13 @@ class LocationServiceException implements Exception {
 }
 
 abstract class LocationService {
+  /// Throws a [LocationServiceException] that says why there is no answer.
   Future<LocationPoint> getCurrentLocation();
+
+  /// The position on the way, again and again. Ask for
+  /// [getCurrentLocation] first, which also asks for the permission.
+  Stream<LocationPoint> watchLocation();
+
+  /// Opens the settings of the app, where the permission can be given back.
+  Future<void> openSettings();
 }

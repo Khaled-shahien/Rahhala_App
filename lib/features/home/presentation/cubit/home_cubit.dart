@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rahhala_app/core/errors/exceptions.dart';
 import 'package:rahhala_app/core/logging/app_logger.dart';
+import 'package:rahhala_app/features/home/domain/favourite_changes.dart';
 import 'package:rahhala_app/features/home/domain/repositories/home_repository.dart';
 import '../../data/models/home_model.dart';
 
@@ -52,7 +55,32 @@ class HomeCubit extends Cubit<HomeState> {
   /// conflicting add/remove calls.
   final Set<String> _pendingFavourites = <String>{};
 
-  HomeCubit(this.repository, {this.pageSize = 50}) : super(HomeInitial());
+  /// Changes of favourites on the other tabs.
+  final FavouriteChanges? changes;
+  StreamSubscription<FavouriteChange>? _subscription;
+
+  HomeCubit(this.repository, {this.pageSize = 50, this.changes})
+      : super(HomeInitial()) {
+    _subscription = changes?.stream.listen(_onFavouriteChanged);
+  }
+
+  void _onFavouriteChanged(FavouriteChange change) {
+    final isOutdated = _places.any((place) =>
+        place.id == change.placeId && place.isFavourite != change.isFavourite);
+    if (!isOutdated || _pendingFavourites.contains(change.placeId)) return;
+    _setFavourite(change.placeId, change.isFavourite);
+    emit(HomeSuccess(
+      places: List.from(_places),
+      hasMore: _hasMore,
+      isLoadingMore: _isLoadingMore,
+    ));
+  }
+
+  void _setFavourite(String placeId, bool isFavourite) => _places = _places
+      .map((place) => place.id == placeId
+          ? place.copyWith(isFavourite: isFavourite)
+          : place)
+      .toList();
 
   Future<void> getHomeData() async {
     final generation = ++_generation;
@@ -137,11 +165,7 @@ class HomeCubit extends Cubit<HomeState> {
       String placeId, bool isCurrentlyFavourite) async {
     if (!_pendingFavourites.add(placeId)) return;
 
-    _places = _places
-        .map((place) => place.id == placeId
-            ? place.copyWith(isFavourite: !isCurrentlyFavourite)
-            : place)
-        .toList();
+    _setFavourite(placeId, !isCurrentlyFavourite);
 
     emit(HomeSuccess(places: List.from(_places), hasMore: _hasMore));
 
@@ -151,14 +175,11 @@ class HomeCubit extends Cubit<HomeState> {
       } else {
         await repository.addFavourite(placeId);
       }
+      changes?.add(placeId, isFavourite: !isCurrentlyFavourite);
     } catch (e) {
       AppLogger.instance.w('HomeCubit: Failed to toggle favourite', error: e);
       if (isClosed) return;
-      _places = _places
-          .map((place) => place.id == placeId
-              ? place.copyWith(isFavourite: isCurrentlyFavourite)
-              : place)
-          .toList();
+      _setFavourite(placeId, isCurrentlyFavourite);
       emit(HomeSuccess(
         places: List.from(_places),
         hasMore: _hasMore,
@@ -167,5 +188,11 @@ class HomeCubit extends Cubit<HomeState> {
     } finally {
       _pendingFavourites.remove(placeId);
     }
+  }
+
+  @override
+  Future<void> close() {
+    _subscription?.cancel();
+    return super.close();
   }
 }
