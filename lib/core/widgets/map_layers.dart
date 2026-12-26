@@ -10,14 +10,25 @@ class MapTiles extends StatelessWidget {
   const MapTiles({super.key});
 
   @override
-  Widget build(BuildContext context) => TileLayer(
-        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        userAgentPackageName: 'com.rahhala.app',
-        tileBuilder: Theme.of(context).brightness == Brightness.dark
-            ? darkModeTileBuilder
-            : null,
-      );
+  Widget build(BuildContext context) {
+    final tiles = TileLayer(
+      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      userAgentPackageName: 'com.rahhala.app',
+    );
+    return Theme.of(context).brightness == Brightness.dark
+        ? ColorFiltered(colorFilter: _night, child: tiles)
+        : tiles;
+  }
 }
+
+/// Swaps light and dark but keeps the hues, so that water stays blue, and
+/// ends at the warm dark of the app instead of at black.
+const ColorFilter _night = ColorFilter.matrix([
+  0.482, -1.201, -0.121, 0, 238, //
+  -0.358, -0.361, -0.121, 0, 236, //
+  -0.358, -1.201, 0.719, 0, 233, //
+  0, 0, 0, 1, 0, //
+]);
 
 /// Names the source of the map, as its licence asks, and leads to it.
 class MapAttribution extends StatelessWidget {

@@ -139,19 +139,24 @@ class _HomePageState extends State<HomePage> {
             : tabs,
         bottomNavigationBar: hasRail
             ? null
-            : NavigationBar(
-                selectedIndex: _tab.index,
-                onDestinationSelected: _onTapped,
-                height: 68,
-                destinations: [
-                  for (final (icon, selected, label) in items)
-                    NavigationDestination(
-                      icon: Icon(icon),
-                      selectedIcon: Icon(selected),
-                      label: label,
-                      tooltip: '',
-                    ),
-                ],
+            : MediaQuery.withClampedTextScaling(
+                // Five names side by side: larger ones would break in two.
+                maxScaleFactor:
+                    (MediaQuery.sizeOf(context).width / 320).clamp(1, 1.3),
+                child: NavigationBar(
+                  selectedIndex: _tab.index,
+                  onDestinationSelected: _onTapped,
+                  height: 68,
+                  destinations: [
+                    for (final (icon, selected, label) in items)
+                      NavigationDestination(
+                        icon: Icon(icon),
+                        selectedIcon: Icon(selected),
+                        label: label,
+                        tooltip: '',
+                      ),
+                  ],
+                ),
               ),
       ),
     );

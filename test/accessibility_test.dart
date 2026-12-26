@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
@@ -181,6 +182,38 @@ void main() {
       await leave(tester);
     });
   }
+
+  testWidgets('the names of the tabs stay in one piece', (tester) async {
+    await setUpWholeApp();
+    for (final (language, label) in [
+      ('ar', texts('ar').navFavourites),
+      ('en', texts().navFavourites),
+    ]) {
+      for (final width in [320.0, 360.0, 411.0]) {
+        await pumpPage(
+          tester,
+          const HomePage(),
+          language: language,
+          size: Size(width, 640),
+          textScale: 2,
+        );
+        await letTimePass(tester, steps: 8);
+        final name = find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(label),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: name, matching: find.byType(RichText)),
+        );
+        expect(
+          paragraph.size.height,
+          lessThan(paragraph.getMaxIntrinsicHeight(1000) * 1.5),
+          reason: '$language $width',
+        );
+      }
+    }
+    await leave(tester);
+  });
 
   for (final MapEntry(key: name, value: page) in _guestPages.entries) {
     testWidgets('$name of a guest can be used by everyone', (tester) async {

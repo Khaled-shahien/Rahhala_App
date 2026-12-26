@@ -137,6 +137,7 @@ class _NearbyPlacesPageState extends State<NearbyPlacesPage> {
         options: MapOptions(
           initialCenter: _here,
           initialZoom: 15,
+          backgroundColor: colors.surfaceContainerHighest,
           onTap: (_, __) => _clearSelection(),
           interactionOptions: const InteractionOptions(
             flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
