@@ -1,17 +1,20 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rahhala_app/core/di/service_locator.dart';
 import 'package:rahhala_app/core/localization/app_localization_extensions.dart';
-import 'package:rahhala_app/core/theme/app_theme.dart';
+import 'package:rahhala_app/core/localization/country_names.dart';
 import 'package:rahhala_app/core/utils/app_notifications.dart';
 import 'package:rahhala_app/core/utils/app_validators.dart';
+import 'package:rahhala_app/core/utils/western_digits.dart';
+import 'package:rahhala_app/core/widgets/choice_sheet.dart';
+import 'package:rahhala_app/core/widgets/confirm_dialog.dart';
+import 'package:rahhala_app/core/widgets/country_picker_sheet.dart';
+import 'package:rahhala_app/core/widgets/form_fields.dart';
+import 'package:rahhala_app/core/widgets/message_view.dart';
+import 'package:rahhala_app/core/widgets/page_width.dart';
 import 'package:rahhala_app/core/widgets/photo_source_sheet.dart';
-import 'package:rahhala_app/features/auth/presentation/widgets/custom_button.dart';
-import 'package:rahhala_app/features/auth/presentation/widgets/custom_form_text_field.dart';
+import 'package:rahhala_app/core/widgets/profile_picture.dart';
 import 'package:rahhala_app/features/profile/domain/edit_profile/edit_profile_cubit.dart';
 import 'package:rahhala_app/features/profile/domain/edit_profile/edit_profile_state.dart';
 
@@ -27,184 +30,210 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
-  final _dobController = TextEditingController();
-  final _genderController = TextEditingController();
-  final _countryController = TextEditingController();
+  final _birthDateLabel = TextEditingController();
+  final _genderLabel = TextEditingController();
+  final _countryLabel = TextEditingController();
 
-  String? _selectedGender;
-  String? _profileImageUrl;
-  bool _initialDataApplied = false;
+  /// What the server knows. Null until it has answered.
+  EditProfileFormData? _stored;
+
+  /// The answers as the server stores them, not as they are shown.
+  String _birthDate = '';
+  String _gender = '';
+  String _country = '';
+  String? _photoUrl;
+
+  /// Set once the changes are saved, so that leaving asks nothing.
+  bool _isDone = false;
+
+  bool get _hasChanges {
+    final stored = _stored;
+    return stored != null &&
+        !_isDone &&
+        (_name.text.trim() != stored.fullName ||
+            _phone.text.trim() != stored.phoneNumber ||
+            _birthDate != stored.birthDate ||
+            _gender != stored.gender ||
+            _country != stored.country);
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
     _phone.dispose();
-    _dobController.dispose();
-    _genderController.dispose();
-    _countryController.dispose();
+    _birthDateLabel.dispose();
+    _genderLabel.dispose();
+    _countryLabel.dispose();
     super.dispose();
+  }
+
+  void _show(EditProfileFormData data) {
+    if (_stored != null) return;
+    setState(() {
+      _stored = data;
+      _name.text = data.fullName;
+      _email.text = data.email;
+      _phone.text = data.phoneNumber;
+      _photoUrl = data.profileImageUrl;
+      _setBirthDate(data.birthDate);
+      _setGender(data.gender);
+      _setCountry(data.country);
+    });
+  }
+
+  void _setBirthDate(String value) {
+    _birthDate = value;
+    final date = DateTime.tryParse(value);
+    _birthDateLabel.text = date == null
+        ? value
+        : MaterialLocalizations.of(context).formatCompactDate(date);
+  }
+
+  void _setGender(String value) {
+    _gender = value;
+    final l10n = context.l10n;
+    _genderLabel.text = switch (value) {
+      'Male' => l10n.editProfileGenderMale,
+      'Female' => l10n.editProfileGenderFemale,
+      'Other' => l10n.editProfileGenderOther,
+      _ => value,
+    };
+  }
+
+  void _setCountry(String value) {
+    _country = value;
+    _countryLabel.text = value.isEmpty ? '' : countryName(context, value);
+  }
+
+  Future<void> _chooseBirthDate() async {
+    final today = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: DateTime.tryParse(_birthDate) ??
+          DateTime(today.year - 18, today.month, today.day),
+      firstDate: DateTime(1900),
+      lastDate: today,
+      initialDatePickerMode: DatePickerMode.year,
+    );
+    if (date == null || !mounted) return;
+    String pad(int number) => number.toString().padLeft(2, '0');
+    setState(
+      () => _setBirthDate('${date.year}-${pad(date.month)}-${pad(date.day)}'),
+    );
+  }
+
+  Future<void> _chooseGender() async {
+    final l10n = context.l10n;
+    final gender = await showChoiceSheet(
+      context,
+      title: l10n.editProfileGender,
+      selected: _gender,
+      choices: [
+        Choice('Male', l10n.editProfileGenderMale),
+        Choice('Female', l10n.editProfileGenderFemale),
+        Choice('Other', l10n.editProfileGenderOther),
+      ],
+    );
+    if (gender != null && mounted) setState(() => _setGender(gender));
+  }
+
+  void _chooseCountry() => showCountrySheet(
+        context,
+        onSelected: (country) => setState(() => _setCountry(country.name)),
+      );
+
+  Future<void> _choosePhoto(BuildContext context) async {
+    final cubit = context.read<EditProfileCubit>();
+    final source = await showPhotoSourceSheet(context);
+    if (source != null && !cubit.isClosed) {
+      await cubit.pickAndUploadPhoto(source);
+    }
+  }
+
+  void _save(BuildContext context) {
+    if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    context.read<EditProfileCubit>().save(
+          fullName: _name.text.trim(),
+          phoneNumber: _phone.text.trim(),
+          country: _country,
+          dob: _birthDate,
+          gender: _gender,
+        );
+  }
+
+  Future<void> _askBeforeLeaving() async {
+    final l10n = context.l10n;
+    final leave = await confirm(
+      context,
+      title: l10n.editProfileDiscardTitle,
+      actionLabel: l10n.editProfileDiscard,
+      isDestructive: true,
+    );
+    if (leave && mounted) Navigator.pop(context);
+  }
+
+  void _onStateChanged(BuildContext context, EditProfileState state) {
+    final l10n = context.l10n;
+    if (state is EditProfileInitial && state.formData != null) {
+      _show(state.formData!);
+    } else if (state is EditProfileSuccess) {
+      final photoUrl = state.formData?.profileImageUrl ?? '';
+      setState(() {
+        if (photoUrl.isNotEmpty) _photoUrl = photoUrl;
+        _isDone = state.shouldClose;
+      });
+      showAppNotification(
+        context: context,
+        title:
+            state.shouldClose ? l10n.editProfileSaved : l10n.editProfileUpdated,
+      );
+      if (state.shouldClose) Navigator.pop(context);
+    } else if (state is EditProfileError) {
+      HapticFeedback.mediumImpact();
+      showAppNotification(
+        context: context,
+        title: state.message,
+        kind: NoticeKind.error,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scaffoldBg = isDark ? const Color(0xFF121212) : Colors.grey[50]!;
-
+    final l10n = context.l10n;
     return BlocProvider(
       create: (_) => sl<EditProfileCubit>()..loadInitialProfile(),
-      child: Scaffold(
-        backgroundColor: scaffoldBg,
-        body: SafeArea(
-          child: BlocConsumer<EditProfileCubit, EditProfileState>(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_name, _phone]),
+        builder: (context, page) => PopScope(
+          canPop: !_hasChanges,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _askBeforeLeaving();
+          },
+          child: page!,
+        ),
+        child: Scaffold(
+          appBar: AppBar(title: Text(l10n.editProfileTitle)),
+          body: BlocConsumer<EditProfileCubit, EditProfileState>(
             listener: _onStateChanged,
             builder: (context, state) {
-              final isInitialLoading =
-                  state is EditProfileLoading && !_initialDataApplied;
-              if (isInitialLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
               if (state is EditProfileLoadFailed) {
-                return Column(
-                  children: [
-                    _Header(title: context.l10n.editProfileTitle),
-                    Expanded(child: _LoadFailed(message: state.message)),
-                  ],
+                return MessageView(
+                  icon: Icons.cloud_off_rounded,
+                  title: state.message,
+                  actionLabel: l10n.commonTryAgain,
+                  onAction: context.read<EditProfileCubit>().loadInitialProfile,
                 );
               }
-
-              final isSaving = state is EditProfileLoading;
-              final isUploading = state is EditProfileUploading;
-
-              return Column(
-                children: [
-                  _Header(title: context.l10n.editProfileTitle),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.all(24.w),
-                      child: Form(
-                        key: _formKey,
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _AvatarPicker(
-                              imageUrl: _profileImageUrl,
-                              isUploading: isUploading,
-                              onTap: () => _showPhotoSourceSheet(context),
-                            ),
-                            SizedBox(height: 36.h),
-                            _SectionTitle(
-                              title: context.l10n.editProfilePersonalInfo,
-                            ),
-                            SizedBox(height: 18.h),
-                            CustomFormTextField(
-                              controller: _name,
-                              labelText: context.l10n.editProfileFullName,
-                              hintText: context.l10n.editProfileFullNameHint,
-                              prefixIcon: Icons.person_outline_rounded,
-                              validator: AppValidators.validateName,
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [AutofillHints.name],
-                            ),
-                            SizedBox(height: 18.h),
-                            AbsorbPointer(
-                              child: CustomFormTextField(
-                                controller: _email,
-                                labelText: context.l10n.editProfileEmail,
-                                hintText: context.l10n.editProfileEmailHint,
-                                keyboardType: TextInputType.emailAddress,
-                                prefixIcon: Icons.email_outlined,
-                                textInputAction: TextInputAction.next,
-                                autofillHints: const [AutofillHints.email],
-                              ),
-                            ),
-                            SizedBox(height: 18.h),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _ReadonlyField(
-                                    onTap: () => _selectDateOfBirth(context),
-                                    child: CustomFormTextField(
-                                      controller: _dobController,
-                                      labelText:
-                                          context.l10n.editProfileBirthDate,
-                                      hintText:
-                                          context.l10n.editProfileBirthDateHint,
-                                      prefixIcon: Icons.cake_outlined,
-                                      validator: (_) => null,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.w),
-                                Expanded(
-                                  child: _ReadonlyField(
-                                    onTap: () => _showGenderPicker(context),
-                                    child: CustomFormTextField(
-                                      controller: _genderController,
-                                      labelText: context.l10n.editProfileGender,
-                                      hintText:
-                                          context.l10n.editProfileGenderHint,
-                                      prefixIcon: Icons.transgender_outlined,
-                                      validator: (_) => null,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 32.h),
-                            _SectionTitle(
-                              title: context.l10n.editProfileContactInfo,
-                            ),
-                            SizedBox(height: 18.h),
-                            CustomFormTextField(
-                              controller: _phone,
-                              labelText: context.l10n.editProfilePhone,
-                              hintText: context.l10n.editProfilePhoneHint,
-                              keyboardType: TextInputType.phone,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'[0-9+]'),
-                                ),
-                              ],
-                              prefixIcon: Icons.phone_outlined,
-                              validator: AppValidators.validatePhone,
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [
-                                AutofillHints.telephoneNumber,
-                              ],
-                            ),
-                            SizedBox(height: 18.h),
-                            _ReadonlyField(
-                              onTap: () => _showCountrySelector(context),
-                              child: CustomFormTextField(
-                                controller: _countryController,
-                                labelText: context.l10n.editProfileCountry,
-                                hintText: context.l10n.editProfileCountryHint,
-                                prefixIcon: Icons.public_rounded,
-                                validator: (value) =>
-                                    AppValidators.validateDropdown(
-                                  value,
-                                  'country',
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 36.h),
-                            CustomButton(
-                              onTap: isSaving ? null : () => _save(context),
-                              text: isSaving
-                                  ? context.l10n.editProfileSaving
-                                  : context.l10n.editProfileSaveChanges,
-                              isLoading: isSaving,
-                            ),
-                            SizedBox(height: 24.h),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              if (_stored == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return _buildForm(
+                context,
+                isSaving: state is EditProfileLoading,
+                isUploading: state is EditProfileUploading,
               );
             },
           ),
@@ -213,409 +242,126 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  void _onStateChanged(BuildContext context, EditProfileState state) {
-    if (state is EditProfileInitial && state.formData != null) {
-      _applyInitialData(state.formData!);
-    } else if (state is EditProfileSuccess) {
-      final imageUrl = state.formData?.profileImageUrl;
-      if (imageUrl != null && imageUrl.isNotEmpty) {
-        setState(() => _profileImageUrl = imageUrl);
-      }
-      showAppNotification(
-        context: context,
-        title: state.shouldClose
-            ? context.l10n.editProfileSaved
-            : context.l10n.editProfileUpdated,
-        message: state.model.message,
-      );
-      if (state.shouldClose) Navigator.pop(context);
-    } else if (state is EditProfileError) {
-      HapticFeedback.mediumImpact();
-      showAppNotification(
-        context: context,
-        title: context.l10n.commonError,
-        message: state.message,
-        isError: true,
-      );
-    }
-  }
-
-  void _applyInitialData(EditProfileFormData data) {
-    if (_initialDataApplied) return;
-
-    setState(() {
-      _initialDataApplied = true;
-      _name.text = data.fullName;
-      _email.text = data.email;
-      _phone.text = data.phoneNumber;
-      _countryController.text = data.country;
-      _dobController.text = data.birthDate;
-      _selectedGender = data.gender;
-      _genderController.text = _genderLabel(data.gender);
-      _profileImageUrl = data.profileImageUrl;
-    });
-  }
-
-  Future<void> _selectDateOfBirth(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _currentBirthDate(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).brightness == Brightness.dark
-              ? ColorScheme.dark(
-                  primary: ThemeColor.primaryColor,
-                  onPrimary: Colors.white,
-                  surface: Theme.of(context).cardColor,
-                  onSurface: Theme.of(context).colorScheme.onSurface,
-                )
-              : const ColorScheme.light(
-                  primary: ThemeColor.charcoalColor,
-                  onPrimary: Colors.white,
-                  onSurface: ThemeColor.charcoalColor,
+  Widget _buildForm(
+    BuildContext context, {
+    required bool isSaving,
+    required bool isUploading,
+  }) {
+    final l10n = context.l10n;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: PageWidth(
+          maxWidth: 480,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Photo(
+                  url: _photoUrl,
+                  isUploading: isUploading,
+                  onChange: () => _choosePhoto(context),
                 ),
-        ),
-        child: child!,
-      ),
-    );
-    if (picked == null) return;
-
-    setState(() => _dobController.text = _formatDate(picked));
-  }
-
-  Future<void> _showPhotoSourceSheet(BuildContext context) async {
-    final source = await showPhotoSourceSheet(context);
-    if (!context.mounted || source == null) return;
-
-    context.read<EditProfileCubit>().pickAndUploadPhoto(source);
-  }
-
-  void _showGenderPicker(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _GenderSheet(
-        selectedGender: _selectedGender,
-        onSelected: (value, label) {
-          setState(() {
-            _selectedGender = value;
-            _genderController.text = label;
-          });
-          Navigator.pop(context);
-        },
-      ),
-    );
-  }
-
-  void _showCountrySelector(BuildContext context) {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: false,
-      countryListTheme: CountryListThemeData(
-        backgroundColor: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-        inputDecoration: InputDecoration(
-          hintText: context.l10n.editProfileSearchCountry,
-          prefixIcon: const Icon(Icons.search),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14.r),
-          ),
-        ),
-      ),
-      onSelect: (country) => setState(() {
-        _countryController.text = country.name;
-      }),
-    );
-  }
-
-  void _save(BuildContext context) {
-    if (!_formKey.currentState!.validate()) {
-      HapticFeedback.selectionClick();
-      return;
-    }
-
-    context.read<EditProfileCubit>().save(
-          fullName: _name.text.trim(),
-          phoneNumber: _phone.text.trim(),
-          country: _countryController.text.trim(),
-          dob: _dobController.text.trim(),
-          gender: _selectedGender ?? '',
-        );
-  }
-
-  DateTime _currentBirthDate() {
-    try {
-      return DateTime.parse(_dobController.text.trim());
-    } catch (_) {
-      return DateTime.now().subtract(const Duration(days: 6570));
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-  }
-
-  String _genderLabel(String value) {
-    return switch (value) {
-      'Male' => context.l10n.editProfileGenderMale,
-      'Female' => context.l10n.editProfileGenderFemale,
-      'Other' => context.l10n.editProfileGenderOther,
-      _ => value,
-    };
-  }
-}
-
-class _LoadFailed extends StatelessWidget {
-  const _LoadFailed({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () =>
-                  context.read<EditProfileCubit>().loadInitialProfile(),
-              child: Text(context.l10n.commonTryAgain),
+                const SizedBox(height: 24),
+                AppTextField(
+                  controller: _name,
+                  label: l10n.editProfileFullName,
+                  icon: Icons.person_outline_rounded,
+                  keyboardType: TextInputType.name,
+                  validator: AppValidators.validateName,
+                  autofillHints: const [AutofillHints.name],
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _email,
+                  label: l10n.editProfileEmail,
+                  icon: Icons.mail_outline_rounded,
+                  isLatin: true,
+                  isEnabled: false,
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: _phone,
+                  label: l10n.editProfilePhone,
+                  icon: Icons.phone_outlined,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: const [DigitsFormatter(allowPlus: true)],
+                  validator: AppValidators.validatePhone,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  isLatin: true,
+                ),
+                const SizedBox(height: 16),
+                PickerField(
+                  controller: _countryLabel,
+                  label: l10n.editProfileCountry,
+                  hint: l10n.editProfileCountryHint,
+                  icon: Icons.public_rounded,
+                  validator: AppValidators.validateCountry,
+                  onTap: _chooseCountry,
+                ),
+                const SizedBox(height: 16),
+                PickerField(
+                  controller: _birthDateLabel,
+                  label: l10n.editProfileBirthDate,
+                  hint: l10n.editProfileBirthDateHint,
+                  icon: Icons.cake_outlined,
+                  onTap: _chooseBirthDate,
+                ),
+                const SizedBox(height: 16),
+                PickerField(
+                  controller: _genderLabel,
+                  label: l10n.editProfileGender,
+                  hint: l10n.editProfileGenderHint,
+                  icon: Icons.badge_outlined,
+                  onTap: _chooseGender,
+                ),
+                const SizedBox(height: 28),
+                SubmitButton(
+                  label: l10n.editProfileSaveChanges,
+                  busyLabel: l10n.editProfileSaving,
+                  isBusy: isSaving,
+                  onPressed: () => _save(context),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-      color: ThemeColor.primaryColor,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
-              size: 22.sp,
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 22.sp,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AvatarPicker extends StatelessWidget {
-  const _AvatarPicker({
-    required this.imageUrl,
+class _Photo extends StatelessWidget {
+  const _Photo({
+    required this.url,
     required this.isUploading,
-    required this.onTap,
+    required this.onChange,
   });
 
-  final String? imageUrl;
+  final String? url;
   final bool isUploading;
-  final VoidCallback onTap;
+  final VoidCallback onChange;
 
   @override
-  Widget build(BuildContext context) {
-    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
-
-    return Center(
-      child: Stack(
-        clipBehavior: Clip.none,
+  Widget build(BuildContext context) => Column(
         children: [
-          GestureDetector(
-            onTap: isUploading ? null : onTap,
-            child: CircleAvatar(
-              radius: 60.r,
-              backgroundColor: ThemeColor.primaryColor.withValues(alpha: 0.12),
-              backgroundImage:
-                  hasImage ? CachedNetworkImageProvider(imageUrl!) : null,
-              child: hasImage
-                  ? null
-                  : Icon(
-                      Icons.person,
-                      size: 55.sp,
-                      color: ThemeColor.primaryColor.withValues(alpha: 0.7),
-                    ),
-            ),
-          ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: IconButton.filled(
-              onPressed: isUploading ? null : onTap,
-              icon: Icon(Icons.camera_alt, size: 18.sp),
-              style: IconButton.styleFrom(
-                backgroundColor: ThemeColor.primaryColor,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ),
-          if (isUploading)
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.black38,
-                ),
-                child: Center(
-                  child: CircularProgressIndicator(color: Colors.white),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReadonlyField extends StatelessWidget {
-  const _ReadonlyField({
-    required this.onTap,
-    required this.child,
-  });
-
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AbsorbPointer(child: child),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 5.w,
-          height: 24.h,
-          decoration: BoxDecoration(
-            color: ThemeColor.primaryColor,
-            borderRadius: BorderRadius.circular(3.r),
-          ),
-        ),
-        SizedBox(width: 10.w),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _GenderSheet extends StatelessWidget {
-  const _GenderSheet({
-    required this.selectedGender,
-    required this.onSelected,
-  });
-
-  final String? selectedGender;
-  final void Function(String value, String label) onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final items = [
-      (Icons.male, 'Male', context.l10n.editProfileGenderMale),
-      (Icons.female, 'Female', context.l10n.editProfileGenderFemale),
-      (Icons.transgender, 'Other', context.l10n.editProfileGenderOther),
-    ];
-
-    return _BottomSheetFrame(
-      children: [
-        Text(
-          context.l10n.editProfileSelectGender,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        SizedBox(height: 16.h),
-        for (final item in items)
-          ListTile(
-            leading: Icon(item.$1),
-            title: Text(item.$3),
-            trailing: selectedGender == item.$2
-                ? const Icon(Icons.check_circle)
-                : null,
-            onTap: () => onSelected(item.$2, item.$3),
-          ),
-      ],
-    );
-  }
-}
-
-class _BottomSheetFrame extends StatelessWidget {
-  const _BottomSheetFrame({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          Stack(
+            alignment: Alignment.center,
             children: [
-              Container(
-                width: 45.w,
-                height: 6.h,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.grey[700] : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(3.r),
-                ),
-              ),
-              SizedBox(height: 16.h),
-              ...children,
+              ProfilePicture(url: url, radius: 52),
+              if (isUploading) const CircularProgressIndicator(),
             ],
           ),
-        ),
-      ),
-    );
-  }
+          const SizedBox(height: 4),
+          TextButton.icon(
+            onPressed: isUploading ? null : onChange,
+            icon: const Icon(Icons.photo_camera_outlined),
+            label: Text(context.l10n.editProfileChangePhoto),
+          ),
+        ],
+      );
 }
