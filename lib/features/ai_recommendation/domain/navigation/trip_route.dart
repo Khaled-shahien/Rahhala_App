@@ -189,6 +189,32 @@ PlaceOnRoute placeOnRoute(LatLng point, List<LatLng> line) {
   );
 }
 
+/// The part of [line] that belongs to each of [steps]. Steps share a part when
+/// it is not known where the first of them ends.
+List<List<LatLng>> partsOfSteps(List<LatLng> line, List<RouteStep> steps) {
+  final parts = <List<LatLng>>[];
+  var rest = line;
+  for (final (index, step) in steps.indexed) {
+    final end = step.end;
+    final place = end == null ? null : placeOnRoute(end, rest);
+    // A line that only joins the stops does not pass the corners.
+    final isKnown = place != null && place.metersAway < 45;
+    if (!isKnown && index < steps.length - 1) continue;
+    final part =
+        isKnown ? [...rest.take(place.segment + 1), place.nearest] : rest;
+    while (parts.length <= index) {
+      parts.add(part);
+    }
+    if (isKnown) {
+      rest = [
+        place.nearest,
+        ...rest.skip(place.segment + 1).skipWhile((p) => p == place.nearest),
+      ];
+    }
+  }
+  return parts;
+}
+
 LatLng _nearestOnSegment(LatLng point, LatLng a, LatLng b) {
   // On this scale the earth is flat once the degrees of longitude are
   // shortened.

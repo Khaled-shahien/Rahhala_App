@@ -12,6 +12,9 @@ import 'package:rahhala_app/features/nearby/domain/services/location_service.dar
 class _Routes implements RouteRepository {
   final List<List<LatLng>> asked = [];
   bool isOffline = false;
+
+  /// Answered instead of a straight line.
+  TripRoute? route;
   Completer<void>? wait;
 
   @override
@@ -20,6 +23,7 @@ class _Routes implements RouteRepository {
     final offline = isOffline;
     await wait?.future;
     if (offline) return null;
+    if (route case final route?) return route;
     return TripRoute(
       points: stops,
       steps: [RouteStep(instruction: 'Go to ${stops.last.latitude}')],
@@ -157,6 +161,39 @@ void main() {
     expect(cubit.target.name, 'Karnak');
     expect(cubit.state.isRerouting, isFalse);
     expect(notices, [NavigationNoticeKind.rerouted]);
+  });
+
+  test('goes on when the position of a corner was missing', () async {
+    // North for a kilometre, then east, then north to the stop.
+    routes.route = const TripRoute(
+      points: [
+        LatLng(25.70, 32.64),
+        LatLng(25.71, 32.64),
+        LatLng(25.71, 32.65),
+        LatLng(25.72, 32.65),
+      ],
+      steps: [
+        RouteStep(instruction: 'North', end: LatLng(25.71, 32.64)),
+        RouteStep(instruction: 'East', end: LatLng(25.71, 32.65)),
+        RouteStep(instruction: 'North again', end: LatLng(25.72, 32.65)),
+      ],
+    );
+    await cubit.start();
+    expect(voice.spoken, ['North']);
+    location.moveTo(25.705);
+    expect(cubit.state.step, 0);
+
+    // A tunnel: the next position is well past the corner.
+    location.moveTo(25.71, 32.645);
+    expect(cubit.state.currentStep!.instruction, 'East');
+    expect(voice.spoken, ['North', 'East']);
+
+    // Two corners at once.
+    await cubit.stop();
+    await cubit.start();
+    location.moveTo(25.715, 32.65);
+    expect(cubit.state.currentStep!.instruction, 'North again');
+    expect(routes.asked, hasLength(2));
   });
 
   test('asks once and not for every position', () async {

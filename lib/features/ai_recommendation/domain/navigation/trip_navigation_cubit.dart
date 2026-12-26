@@ -162,6 +162,9 @@ class TripNavigationCubit extends Cubit<TripNavigationState> {
   bool _isAsking = false;
   DateTime? _failedAt;
 
+  /// The part of the way that belongs to each instruction.
+  List<List<LatLng>> _parts = const [];
+
   /// Rises with every start and stop, so that a late answer is not used.
   int _journey = 0;
 
@@ -289,6 +292,12 @@ class TripNavigationCubit extends Cubit<TripNavigationState> {
   int _stepAt(LatLng position) {
     final steps = state.route.steps;
     var index = state.step;
+    // The position of a corner can be missing, in a tunnel or during a call.
+    // The traveler is then on the part of a later instruction.
+    if (index < _parts.length && !_isOn(_parts[index], position)) {
+      final later = _parts.indexWhere((part) => _isOn(part, position), index);
+      if (later >= 0) index = later;
+    }
     while (index < steps.length - 1) {
       final end = steps[index].end;
       if (end == null || metersBetween(position, end) > _stepDoneMeters) break;
@@ -296,6 +305,9 @@ class TripNavigationCubit extends Cubit<TripNavigationState> {
     }
     return index;
   }
+
+  static bool _isOn(List<LatLng> part, LatLng position) =>
+      placeOnRoute(position, part).metersAway <= _stepDoneMeters;
 
   Future<void> _reachStop(LatLng position) async {
     if (state.target >= stops.length - 1) {
@@ -354,6 +366,7 @@ class TripNavigationCubit extends Cubit<TripNavigationState> {
 
   void _follow(TripRoute route,
       {required int target, NavigationNotice? notice}) {
+    _parts = partsOfSteps(route.points, route.steps);
     emit(state.copyWith(route: route, target: target, step: 0, notice: notice));
     final position = state.position;
     if (position != null) _measure(position);

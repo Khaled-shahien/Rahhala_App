@@ -95,6 +95,35 @@ void main() {
     });
   });
 
+  group('partsOfSteps', () {
+    const line = [LatLng(25, 32), LatLng(25.01, 32), LatLng(25.01, 32.01)];
+    const corner = RouteStep(instruction: 'Turn', end: LatLng(25.01, 32));
+    const unknown = RouteStep(instruction: 'Go on');
+
+    test('cuts the way at the corners', () {
+      const last = RouteStep(instruction: 'Arrive', end: LatLng(25.01, 32.01));
+      expect(partsOfSteps(line, [corner, last]), [
+        [line[0], line[1]],
+        [line[1], line[2]],
+      ]);
+    });
+
+    test('an instruction without a known end shares the next part', () {
+      final parts = partsOfSteps(line, [unknown, corner, unknown]);
+      expect(parts, hasLength(3));
+      expect(parts[0], parts[1]);
+      expect(parts[2].last, line.last);
+      const elsewhere = RouteStep(instruction: 'Turn', end: LatLng(25.5, 32));
+      expect(partsOfSteps(line, [elsewhere, corner])[0], [line[0], line[1]]);
+    });
+
+    test('works for a way without instructions or with one point', () {
+      expect(partsOfSteps(line, const []), isEmpty);
+      expect(partsOfSteps(const [LatLng(25, 32)], [corner, unknown]),
+          hasLength(2));
+    });
+  });
+
   test('zeros and numbers off the map are no place', () {
     expect(pointFrom(0, 0), isNull);
     expect(pointFrom(91, 0), isNull);
